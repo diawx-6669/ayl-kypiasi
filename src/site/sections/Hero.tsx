@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { NightAul } from './NightAul';
 import { prefersReducedMotion } from '../lib/hooks';
 import './hero.css';
 
@@ -40,7 +39,22 @@ export default function Hero() {
 
   return (
     <section id="hero" className="hero" ref={ref}>
-      <NightAul className="hero-scene" />
+      <div className="hero-art" aria-hidden="true">
+        <img src="/img/title_aul_keyart.webp" alt="" width={1376} height={768} fetchPriority="high" decoding="async" />
+      </div>
+      <div className="hero-flies" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: `${45 + ((i * 37) % 55)}%`,
+              top: `${52 + ((i * 23) % 40)}%`,
+              animationDelay: `${(i * 0.73) % 6}s`,
+              animationDuration: `${6 + (i % 5)}s`,
+            }}
+          />
+        ))}
+      </div>
       <div className="hero-shade" />
       <div className="wrap hero-inner">
         <p className="eyebrow hero-eyebrow">Детектив по читательской грамотности · 7–9 классы</p>
