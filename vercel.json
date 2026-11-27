@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/game", "destination": "/game/index.html" },
+    { "source": "/roadmap", "destination": "/roadmap/index.html" }
+  ],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] },
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}

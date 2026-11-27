@@ -1,0 +1,406 @@
+import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import type {
+  AgentMood,
+  AppScreen,
+  CaseData,
+  CaseProgressState,
+  Language,
+  PlayerSaveData,
+  SkillType,
+} from './types/game';
+import { SEASON_CASES } from './data/cases';
+import {
+  createInitialCaseProgress,
+  loadSaveData,
+  persistSaveData,
+  resetSaveData,
+} from './engine/storage';
+import { updateStreakOnClueSolved } from './engine/streak';
+import { evaluateCaseCompletionBadges } from './engine/achievements';
+import { TitleScreen } from './components/TitleScreen';
+import { GameHud } from './components/GameHud';
+import { InvestigationView } from './components/InvestigationView';
+import { VillageMap } from './components/VillageMap';
+import { ArchiveView } from './components/ArchiveModal';
+import { TeacherDashboard } from './components/TeacherDashboard';
+import { Agent } from './components/Agent';
+import { ResetModal } from './components/ResetModal';
+import { HowToPlayModal } from './components/HowToPlayModal';
+import { TapFeedbackLayer } from './components/TapFeedbackLayer';
+import { playClick, syncHowlerMute } from './utils/soundFx';
+import { SiteBar, NetBanner } from '../shared/SiteBar';
+
+export default function App() {
+  const [saveData, setSaveData] = useState<PlayerSaveData>(() => loadSaveData());
+
+  const isAutostart =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('autostart') === '1';
+
+  const [screen, setScreen] = useState<AppScreen>(isAutostart ? 'investigation' : 'title');
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
+
+  const activeCase =
+    SEASON_CASES.find((c) => c.id === saveData.currentCaseId) || SEASON_CASES[0];
+  const activeProgress: CaseProgressState =
+    saveData.caseProgress[activeCase.id] || createInitialCaseProgress();
+
+  const [agentState, setAgentState] = useState<{ message: string; mood: AgentMood }>({
+    message: activeCase.maralNarrationByStage[activeProgress.stage],
+    mood: 'guiding',
+  });
+
+  // Persist save data offline on every state update & sync Howler mute
+  useEffect(() => {
+    persistSaveData(saveData);
+    syncHowlerMute(saveData.soundMuted);
+  }, [saveData]);
+
+  // Sync body state attribute for Game Shell discipline
+  useEffect(() => {
+    document.body.dataset.state = screen === 'title' ? 'title' : 'playing';
+    window.scrollTo({ top: 0 });
+  }, [screen]);
+
+  const handleStartGame = useCallback(
+    (playerName: string) => {
+      setSaveData((prev) => ({
+        ...prev,
+        playerName,
+      }));
+      setScreen('investigation');
+      const currentCase =
+        SEASON_CASES.find((c) => c.id === saveData.currentCaseId) || SEASON_CASES[0];
+      const prog =
+        saveData.caseProgress[currentCase.id] || createInitialCaseProgress();
+      setAgentState({
+        message: currentCase.maralNarrationByStage[prog.stage],
+        mood: 'guiding',
+      });
+    },
+    [saveData.caseProgress, saveData.currentCaseId]
+  );
+
+  const handleSelectCase = (caseId: string) => {
+    const targetCase = SEASON_CASES.find((c) => c.id === caseId);
+    if (!targetCase) return;
+    setSaveData((prev) => ({
+      ...prev,
+      currentCaseId: caseId,
+      caseProgress: {
+        ...prev.caseProgress,
+        [caseId]: prev.caseProgress[caseId] || createInitialCaseProgress(),
+      },
+    }));
+    const prog = saveData.caseProgress[caseId] || createInitialCaseProgress();
+    setAgentState({
+      message: targetCase.maralNarrationByStage[prog.stage],
+      mood: 'guiding',
+    });
+    setScreen('investigation');
+  };
+
+  const handleUpdateProgress = (
+    updater: (prev: CaseProgressState) => CaseProgressState
+  ) => {
+    setSaveData((prev) => {
+      const current = prev.caseProgress[activeCase.id] || createInitialCaseProgress();
+      return {
+        ...prev,
+        caseProgress: {
+          ...prev.caseProgress,
+          [activeCase.id]: updater(current),
+        },
+      };
+    });
+  };
+
+  const handleClueSolved = (skill: SkillType, xp: number) => {
+    setSaveData((prev) => {
+      const { saveData: withStreak } = updateStreakOnClueSolved(prev);
+      return {
+        ...withStreak,
+        xp: withStreak.xp + xp,
+        skills: {
+          ...withStreak.skills,
+          [skill]: withStreak.skills[skill] + 1,
+        },
+        skillStats: {
+          ...withStreak.skillStats,
+          [skill]: {
+            ...withStreak.skillStats[skill],
+            correct: withStreak.skillStats[skill].correct + 1,
+          },
+        },
+      };
+    });
+  };
+
+  const handleMistake = (skill: SkillType) => {
+    setSaveData((prev) => ({
+      ...prev,
+      skillStats: {
+        ...prev.skillStats,
+        [skill]: {
+          ...prev.skillStats[skill],
+          mistakes: prev.skillStats[skill].mistakes + 1,
+        },
+      },
+    }));
+  };
+
+  const handleUseHint = (skill: SkillType) => {
+    setSaveData((prev) => ({
+      ...prev,
+      skillStats: {
+        ...prev.skillStats,
+        [skill]: {
+          ...prev.skillStats[skill],
+          hintsUsed: prev.skillStats[skill].hintsUsed + 1,
+        },
+      },
+    }));
+  };
+
+  const handleCaseCompleted = (caseData: CaseData, classTheory: string) => {
+    setSaveData((prev) => {
+      const prog = prev.caseProgress[caseData.id] || createInitialCaseProgress();
+      const { badges, noHintCases } = evaluateCaseCompletionBadges(prev, caseData, prog);
+      return {
+        ...prev,
+        completedCases: Array.from(new Set([...prev.completedCases, caseData.id])),
+        noHintCases,
+        restoredLocations: Array.from(
+          new Set([...prev.restoredLocations, caseData.resolution.restoredLocationId])
+        ),
+        badges,
+        classTheories: {
+          ...prev.classTheories,
+          [caseData.id]: classTheory,
+        },
+      };
+    });
+  };
+
+  const handleFullReset = () => {
+    const fresh = resetSaveData('Алихан', saveData.language);
+    setSaveData(fresh);
+    setResetModalOpen(false);
+    setAgentState({
+      message: SEASON_CASES[0].maralNarrationByStage.intro,
+      mood: 'guiding',
+    });
+    setScreen('title');
+  };
+
+  const handleRequestMaralHint = () => {
+    const stage = activeProgress.stage;
+    let hintText = activeCase.maralNarrationByStage[stage];
+    let skillUsed: SkillType | null = null;
+    if (stage === 'facts') {
+      hintText = activeCase.factChallenge.hints[Math.min(2, activeProgress.hintsCount)];
+      skillUsed = 'eye';
+    } else if (stage === 'comparison' || stage === 'suspects' || stage === 'theory') {
+      hintText =
+        activeCase.comparisonChallenge.hints[Math.min(2, activeProgress.hintsCount)];
+      skillUsed = 'mind';
+    } else if (stage === 'accusation') {
+      hintText =
+        activeCase.accusation.hints[Math.min(2, activeProgress.hintsCount)];
+      skillUsed = 'intuition';
+    }
+    if (skillUsed) {
+      handleUseHint(skillUsed);
+      handleUpdateProgress((prev) => ({
+        ...prev,
+        hintsCount: prev.hintsCount + 1,
+      }));
+    }
+    setAgentState({ message: hintText, mood: 'thinking' });
+  };
+
+  const currentIdx = SEASON_CASES.findIndex((c) => c.id === activeCase.id);
+  const nextCase = SEASON_CASES[currentIdx + 1];
+
+  const hasExistingProgress =
+    saveData.completedCases.length > 0 ||
+    saveData.streakCount > 0 ||
+    Object.values(saveData.caseProgress).some(
+      (p) => p.openedDocIds.length > 0 || p.stage !== 'intro'
+    );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="h-dvh w-full overflow-hidden flex flex-col bg-[#F4EFE4] text-[#183138]">
+        <SiteBar variant="game" current="game" />
+        <TapFeedbackLayer />
+        {screen === 'title' ? (
+          <TitleScreen
+            playerName={saveData.playerName}
+            language={saveData.language}
+            hasExistingProgress={hasExistingProgress}
+            soundMuted={saveData.soundMuted}
+            onStart={handleStartGame}
+            onToggleLanguage={(lang: Language) =>
+              setSaveData((prev) => ({ ...prev, language: lang }))
+            }
+            onOpenReset={() => setResetModalOpen(true)}
+          />
+        ) : (
+          <>
+            <GameHud
+              saveData={saveData}
+              activeScreen={screen}
+              activeCaseNumber={activeCase.number}
+              onNavigate={(next) => {
+                setScreen(next);
+                if (next === 'map') {
+                  setAgentState({
+                    message:
+                      'На карте видно, какие части аула мы уже восстановили. Выбери любое доступное дело!',
+                    mood: 'guiding',
+                  });
+                } else if (next === 'archive') {
+                  setAgentState({
+                    message:
+                      'В архиве удобно сравнивать документы и твои цветные выделения из разных источников.',
+                    mood: 'guiding',
+                  });
+                } else if (next === 'teacher') {
+                  setAgentState({
+                    message:
+                      'Здесь учитель видит развитие навыков «Глаз», «Ум» и «Чутьё» и педагогические подсказки.',
+                    mood: 'thinking',
+                  });
+                } else if (next === 'investigation') {
+                  setAgentState({
+                    message: activeCase.maralNarrationByStage[activeProgress.stage],
+                    mood: 'guiding',
+                  });
+                }
+              }}
+              onToggleMute={() => {
+                playClick(!saveData.soundMuted);
+                setSaveData((prev) => ({ ...prev, soundMuted: !prev.soundMuted }));
+              }}
+              onOpenHelp={() => setHowToPlayOpen(true)}
+              onOpenReset={() => setResetModalOpen(true)}
+              onBackToTitle={() => setScreen('title')}
+            />
+
+            <main className="flex-1 min-h-0 flex flex-col relative overflow-hidden">
+              {screen === 'investigation' && (
+                <InvestigationView
+                  caseData={activeCase}
+                  progress={activeProgress}
+                  saveData={saveData}
+                  hasNextCase={Boolean(nextCase)}
+                  onUpdateProgress={handleUpdateProgress}
+                  onClueSolved={handleClueSolved}
+                  onMistake={handleMistake}
+                  onUseHint={handleUseHint}
+                  onCaseCompleted={handleCaseCompleted}
+                  onToggleFontScale={() =>
+                    setSaveData((prev) => ({
+                      ...prev,
+                      fontScale: prev.fontScale === 'normal' ? 'large' : 'normal',
+                    }))
+                  }
+                  onGoToMap={() => setScreen('map')}
+                  onNextCase={() => {
+                    if (nextCase) handleSelectCase(nextCase.id);
+                  }}
+                  onOpenHelp={() => setHowToPlayOpen(true)}
+                  onAgentFeedback={(message, mood) => setAgentState({ message, mood })}
+                />
+              )}
+
+              {screen === 'map' && (
+                <VillageMap saveData={saveData} onSelectCase={handleSelectCase} />
+              )}
+
+              {screen === 'archive' && (
+                <ArchiveView
+                  saveData={saveData}
+                  onToggleFontScale={() =>
+                    setSaveData((prev) => ({
+                      ...prev,
+                      fontScale: prev.fontScale === 'normal' ? 'large' : 'normal',
+                    }))
+                  }
+                  onToggleArchive={(caseId, docId) => {
+                    setSaveData((prev) => {
+                      const prog =
+                        prev.caseProgress[caseId] || createInitialCaseProgress();
+                      const exists = prog.archivedDocIds.includes(docId);
+                      return {
+                        ...prev,
+                        caseProgress: {
+                          ...prev.caseProgress,
+                          [caseId]: {
+                            ...prog,
+                            archivedDocIds: exists
+                              ? prog.archivedDocIds.filter((id) => id !== docId)
+                              : [...prog.archivedDocIds, docId],
+                          },
+                        },
+                      };
+                    });
+                  }}
+                  onToggleLineHighlight={(caseId, lineId, color) => {
+                    setSaveData((prev) => {
+                      const prog =
+                        prev.caseProgress[caseId] || createInitialCaseProgress();
+                      const nextHl = { ...prog.highlights };
+                      if (color === null) delete nextHl[lineId];
+                      else nextHl[lineId] = color;
+                      return {
+                        ...prev,
+                        caseProgress: {
+                          ...prev.caseProgress,
+                          [caseId]: { ...prog, highlights: nextHl },
+                        },
+                      };
+                    });
+                  }}
+                />
+              )}
+
+              {screen === 'teacher' && <TeacherDashboard saveData={saveData} />}
+            </main>
+
+            <Agent
+              message={agentState.message}
+              mood={agentState.mood}
+              canRequestHint={
+                screen === 'investigation' &&
+                (activeProgress.stage === 'facts' ||
+                  activeProgress.stage === 'comparison' ||
+                  activeProgress.stage === 'accusation')
+              }
+              soundMuted={saveData.soundMuted}
+              onRequestHint={handleRequestMaralHint}
+            />
+          </>
+        )}
+
+        <ResetModal
+          isOpen={resetModalOpen}
+          language={saveData.language}
+          soundMuted={saveData.soundMuted}
+          onCancel={() => setResetModalOpen(false)}
+          onConfirmReset={handleFullReset}
+        />
+
+        <HowToPlayModal
+          isOpen={howToPlayOpen}
+          soundMuted={saveData.soundMuted}
+          onClose={() => setHowToPlayOpen(false)}
+        />
+        <NetBanner />
+      </div>
+    </MotionConfig>
+  );
+}

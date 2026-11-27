@@ -1,0 +1,10 @@
+{
+  "name": "Ауыл құпиясы — Тайна аула",
+  "short_name": "Ауыл құпиясы",
+  "start_url": "/game",
+  "display": "standalone",
+  "background_color": "#0d1b22",
+  "theme_color": "#0d1b22",
+  "lang": "ru",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

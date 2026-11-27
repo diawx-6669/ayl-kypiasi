@@ -1,0 +1,64 @@
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
+import { SiteBar, NetBanner } from '../shared/SiteBar';
+import { useRevealAll } from './lib/hooks';
+import Hero from './sections/Hero';
+import Pisa from './sections/Pisa';
+import CaseFile from './sections/CaseFile';
+import AulRestore from './sections/AulRestore';
+import OfflineProof from './sections/OfflineProof';
+import Finale from './sections/Finale';
+import JuryMode from './sections/JuryMode';
+
+const L = (f: () => Promise<{ default: ComponentType }>) => lazy(f);
+const HowItWorks = L(() => import('./features/HowItWorks'));
+const ChatGptDetector = L(() => import('./features/ChatGptDetector'));
+const CompareSlider = L(() => import('./features/CompareSlider'));
+const WitnessInterrogation = L(() => import('./features/WitnessInterrogation'));
+const ResidentCards = L(() => import('./features/ResidentCards'));
+const DailyCase = L(() => import('./features/DailyCase'));
+const StoryCard = L(() => import('./features/StoryCard'));
+const Newspaper = L(() => import('./features/Newspaper'));
+const TeacherTools = L(() => import('./features/TeacherTools'));
+const DinnerQuestion = L(() => import('./features/DinnerQuestion'));
+const KzMap = L(() => import('./features/KzMap'));
+const ScaleTimeline = L(() => import('./features/ScaleTimeline'));
+
+function Lz({ C }: { C: LazyExoticComponent<ComponentType> }) {
+  return (
+    <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+      <C />
+    </Suspense>
+  );
+}
+
+export default function App() {
+  useRevealAll();
+  return (
+    <>
+      <a className="skip-link" href="#main">К содержанию</a>
+      <SiteBar current="home" extra={<JuryMode.Button />} />
+      <main id="main">
+        <Hero />
+        <Pisa />
+        <CaseFile />
+        <Lz C={HowItWorks} />
+        <Lz C={ChatGptDetector} />
+        <Lz C={CompareSlider} />
+        <Lz C={WitnessInterrogation} />
+        <AulRestore />
+        <Lz C={ResidentCards} />
+        <Lz C={DailyCase} />
+        <Lz C={StoryCard} />
+        <Lz C={Newspaper} />
+        <Lz C={TeacherTools} />
+        <Lz C={DinnerQuestion} />
+        <OfflineProof />
+        <Lz C={KzMap} />
+        <Lz C={ScaleTimeline} />
+        <Finale />
+      </main>
+      <JuryMode.Overlay />
+      <NetBanner />
+    </>
+  );
+}

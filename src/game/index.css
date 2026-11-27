@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+  }
+
+  html,
+  body {
+    font-family: var(--font-body);
+    background-color: #f4efe4;
+    color: #183138;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Native mobile inertial scroll container without standard scrollbars */
+@utility native-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-y;
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* Authentic tactile paper-fiber surface for dossiers & page transitions */
+.paper-surface {
+  background-color: #fffdf8;
+  background-image:
+    radial-gradient(rgba(24, 49, 56, 0.035) 1px, transparent 0),
+    linear-gradient(180deg, rgba(226, 214, 190, 0.14) 0%, transparent 18%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+/* Semi-transparent paper grain overlay used during page-turn transitions */
+.paper-grain-overlay {
+  background-color: #f6eedc;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(130, 105, 68, 0.05) 0px,
+      rgba(130, 105, 68, 0.05) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(130, 105, 68, 0.035) 0px,
+      rgba(130, 105, 68, 0.035) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    linear-gradient(
+      95deg,
+      rgba(24, 49, 56, 0.12) 0%,
+      rgba(255, 253, 246, 0.5) 28%,
+      rgba(244, 234, 212, 0.85) 100%
+    );
+}
+
+/* Maral apai stationary animations */
+@keyframes maralFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.6deg);
+  }
+}
+
+@keyframes maralGlow {
+  0%, 100% {
+    box-shadow: 0 8px 24px -6px rgba(217, 119, 6, 0.25), 0 0 0 2px rgba(217, 119, 6, 0.2);
+  }
+  50% {
+    box-shadow: 0 12px 28px -4px rgba(217, 119, 6, 0.4), 0 0 0 4px rgba(217, 119, 6, 0.35);
+  }
+}
+
+@keyframes stampPop {
+  0% {
+    transform: scale(1.6) rotate(-14deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.95) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes tapInkRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.75);
+    opacity: 0;
+  }
+}
+
+.animate-maral-float {
+  animation: maralFloat 4.2s ease-in-out infinite;
+}
+
+.animate-maral-glow {
+  animation: maralGlow 3s ease-in-out infinite;
+}
+
+.animate-stamp-pop {
+  animation: stampPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tap-ripple {
+  animation: tapInkRipple 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle tactile push on all interactive buttons */
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-maral-float,
+  .animate-maral-glow,
+  .animate-stamp-pop,
+  .animate-tap-ripple {
+    animation: none !important;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
