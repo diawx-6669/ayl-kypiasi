@@ -1,0 +1,75 @@
+.dc { overflow: hidden; }
+.dc-grid { display: grid; gap: 36px; align-items: center; }
+@media (min-width: 900px) { .dc-grid { grid-template-columns: 1fr 1.05fr; gap: 64px; } }
+
+.dc-streak { display: flex; align-items: center; gap: 18px; margin-top: 28px; padding: 16px 18px; }
+.dc-flame-wrap { position: relative; width: 56px; height: 68px; flex: none; }
+.dc-flame { width: 56px; height: 68px; filter: grayscale(1) opacity(0.35); transition: filter 0.6s; transform-origin: 50% 100%; }
+.dc-flame.is-lit { filter: drop-shadow(0 6px 14px rgba(242, 180, 90, 0.55)); animation: dcFlicker 2.4s ease-in-out infinite; }
+.dc-flame.is-lit .dc-flame-inner { animation: dcInner 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes dcFlicker { 0%, 100% { transform: scale(1, 1) rotate(0); } 30% { transform: scale(0.97, 1.04) rotate(-1.5deg); } 60% { transform: scale(1.03, 0.98) rotate(1deg); } }
+@keyframes dcInner { 50% { transform: scaleY(0.88); } }
+.dc-streak-n { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-weight: 800; font-size: 17px; color: var(--night-1); }
+.dc-streak-label { font-weight: 700; font-size: 16px; margin-bottom: 10px; }
+.dc-days { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.dc-day { display: grid; justify-items: center; gap: 4px; }
+.dc-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed rgba(24, 39, 44, 0.25); background: transparent; transition: background 0.4s, transform 0.4s var(--ease-spring); }
+.dc-day.is-ok .dc-dot { background: radial-gradient(circle at 35% 35%, #ffe3a8, var(--ochre)); border: 0; box-shadow: 0 3px 8px -2px rgba(168, 102, 28, 0.6); }
+.dc-day.is-miss .dc-dot { background: rgba(164, 36, 28, 0.12); border: 1.5px solid rgba(164, 36, 28, 0.5); }
+.dc-day.is-today .dc-dot { outline: 2px solid var(--ink); outline-offset: 2px; }
+.dc-day.is-today.is-ok .dc-dot { animation: dcPop 0.6s var(--ease-spring); }
+@keyframes dcPop { 0% { transform: scale(0.3); } }
+.dc-wd { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); text-transform: uppercase; }
+.dc-day.is-today .dc-wd { color: var(--ink); font-weight: 700; }
+.sr-only-dc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dc-note { font-size: 13px; color: var(--ink-3); margin: 12px 0 0; }
+
+/* index card */
+.dc-card {
+  position: relative; background: var(--paper-2); border-radius: 6px; padding: 30px 22px 24px;
+  box-shadow: var(--shadow-paper); transform: rotate(-0.8deg);
+  background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(31, 111, 105, 0.12) 31px 32px);
+  background-position: 0 92px;
+  border-top: 6px solid var(--thread);
+}
+@media (min-width: 600px) { .dc-card { padding: 34px 34px 28px; } }
+.dc-pin { position: absolute; top: -14px; left: 50%; width: 22px; height: 22px; border-radius: 50%; transform: translateX(-50%); background: radial-gradient(circle at 35% 30%, #ff9b8f, var(--thread) 60%, #5e140f); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); }
+.dc-card-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; flex-wrap: wrap; }
+.dc-source { font-size: 12px; color: var(--teal); margin: 6px 0 14px; }
+.dc-doc { font-family: var(--font-mono); font-size: 15px; line-height: 1.65; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(120, 90, 40, 0.16); border-radius: 8px; padding: 12px 14px; }
+.dc-doc p { margin: 0; }
+.dc-doc p + p { margin-top: 6px; }
+.dc-mark { background: linear-gradient(transparent 55%, rgba(242, 180, 90, 0.75) 55%); color: inherit; padding: 0 2px; animation: dcMark 0.9s var(--ease-out) both; background-size: 100% 100%; background-repeat: no-repeat; }
+@keyframes dcMark { from { background-size: 0% 100%; } }
+.dc-q { font-weight: 700; font-size: 17px; margin: 18px 0 12px; }
+.dc-opts { display: grid; gap: 10px; }
+.dc-opt {
+  display: flex; align-items: center; gap: 12px; text-align: left; min-height: 50px; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+  background: #fff; border: 1.5px solid rgba(24, 39, 44, 0.14); font-size: 16px; font-weight: 500;
+  transition: transform 0.2s var(--ease-out), border-color 0.2s, background 0.3s, opacity 0.3s;
+}
+.dc-opt:not(:disabled):hover { border-color: var(--ochre); transform: translateX(4px); }
+.dc-opt:disabled { cursor: default; }
+.dc-opt-l { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--paper); }
+.dc-opt.is-right { border-color: var(--ok); background: rgba(47, 140, 90, 0.1); }
+.dc-opt.is-right .dc-opt-l { background: var(--ok); color: #fff; }
+.dc-opt.is-wrong { border-color: var(--thread); background: rgba(179, 51, 42, 0.08); animation: dcShake 0.45s; }
+.dc-opt.is-wrong .dc-opt-l { background: var(--thread); color: #fff; }
+.dc-opt.is-dim { opacity: 0.45; }
+@keyframes dcShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.dc-result { position: relative; margin-top: 18px; padding: 16px 16px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(24, 39, 44, 0.1); animation: dcIn 0.5s var(--ease-out) both; }
+@keyframes dcIn { from { opacity: 0; transform: translateY(10px); } }
+.dc-result p { margin: 0; padding-right: 92px; font-size: 15px; }
+.dc-result .dc-next { margin-top: 8px; color: var(--ink-3); font-size: 14px; }
+.dc-stamp {
+  position: absolute; right: 10px; top: 10px; font-family: var(--font-mono); font-weight: 800; font-size: 15px; letter-spacing: 0.1em;
+  padding: 6px 10px; border: 3px double currentColor; border-radius: 6px; transform: rotate(-10deg);
+  animation: dcStamp 0.42s var(--ease-out) both; mix-blend-mode: multiply;
+}
+.dc-stamp.ok { color: var(--ok); }
+.dc-stamp.miss { color: var(--stamp); }
+@keyframes dcStamp { 0% { transform: scale(2.2) rotate(-18deg); opacity: 0; } 70% { transform: scale(0.92) rotate(-9deg); opacity: 1; } 100% { transform: scale(1) rotate(-10deg); } }
+.dc-reset { margin-top: 10px; background: none; border: 0; padding: 4px 0; font-size: 13px; color: var(--ink-3); text-decoration: underline; cursor: pointer; }
+.dc-card.is-ok { animation: dcCardOk 0.6s var(--ease-out); }
+@keyframes dcCardOk { 30% { transform: rotate(-0.8deg) scale(1.015); } }
