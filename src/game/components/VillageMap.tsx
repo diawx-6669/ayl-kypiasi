@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle2, Compass, Lock, Play, Star, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Compass, Lock, Play, Star, ShieldAlert, Snowflake } from 'lucide-react';
 import type { PlayerSaveData } from '../types/game';
 import { SEASON_CASES, VILLAGE_LOCATIONS } from '../data/cases';
 import { playClick, playLevelEnter } from '../utils/soundFx';
@@ -433,6 +433,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
               node.caseId && saveData.currentCaseId === node.caseId
             );
             const stars = node.caseId ? getCaseStars(node.caseId) : 0;
+            const isCold = Boolean(node.caseId && !isCompleted && saveData.coldCases?.[node.caseId]);
 
             if (node.isBoss) {
               return (
@@ -497,6 +498,15 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                 )}
 
                 {isCompleted && node.caseId && freshIds.includes(node.caseId) && <RestoreBurst />}
+                {isCold && (
+                  <span
+                    className="absolute -top-1 -left-2 z-10 w-6 h-6 rounded-full bg-sky-600 border-2 border-white text-white flex items-center justify-center shadow"
+                    title="Холодное дело"
+                    aria-hidden="true"
+                  >
+                    <Snowflake className="w-3.5 h-3.5" />
+                  </span>
+                )}
                 {/* Tactile Numbered Medallion */}
                 <motion.button
                   type="button"
@@ -511,7 +521,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                   }}
                   aria-label={
                     isPlayable
-                      ? `Дело ${node.number}: ${node.title}`
+                      ? `Дело ${node.number}: ${node.title}${isCold ? ' (холодное дело)' : ''}`
                       : `${node.title} — откроется позже`
                   }
                   className={`w-10 h-10 md:w-12 md:h-12 rounded-full border-[3px] font-display font-bold text-base md:text-lg flex items-center justify-center shadow-md transition-colors ${
@@ -566,13 +576,22 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
           const isCompleted = saveData.completedCases.includes(c.id);
           const stars = getCaseStars(c.id);
           const loc = VILLAGE_LOCATIONS.find((l) => l.caseId === c.id);
+          const cold = !isCompleted ? saveData.coldCases?.[c.id] : undefined;
 
           return (
             <motion.div
               key={c.id}
               whileHover={{ y: -2 }}
-              className="paper-surface rounded-xl border border-[#D9C7A3] p-4 flex flex-col justify-between shadow-sm"
+              data-testid={cold ? 'cold-case-card' : undefined}
+              className={`rounded-xl border p-4 flex flex-col justify-between shadow-sm relative overflow-hidden ${
+                cold
+                  ? 'bg-gradient-to-br from-sky-50 via-[#eef5f8] to-[#dcebf2] border-sky-300'
+                  : 'paper-surface border-[#D9C7A3]'
+              }`}
             >
+              {cold && (
+                <Snowflake className="absolute -right-4 -bottom-4 w-24 h-24 text-sky-200/70 pointer-events-none" aria-hidden="true" />
+              )}
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs text-[#4F6266] mb-1.5">
                   <div className="flex items-center gap-1.5">
@@ -586,6 +605,10 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
                         <span className="text-emerald-800">{stars}/3 ★</span>
                       </>
+                    ) : cold ? (
+                      <span className="inline-flex items-center gap-1 text-sky-800">
+                        <Snowflake className="w-3.5 h-3.5" aria-hidden="true" /> Холодное дело
+                      </span>
                     ) : (
                       <span className="text-amber-800">Открыто</span>
                     )}
@@ -598,6 +621,11 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                 <p className="text-xs text-[#3E5257] leading-relaxed mb-4">
                   {c.readingFocus}
                 </p>
+                {cold && (
+                  <p className="relative text-xs font-semibold text-sky-900 bg-white/70 rounded-lg px-2.5 py-2 mb-3 border border-sky-200">
+                    Вернись — дело ждёт с новой подсказкой. Ошибок было: {cold.mistakes}.
+                  </p>
+                )}
               </div>
 
               <motion.button
@@ -614,7 +642,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                 }`}
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                <span>{isCompleted ? 'Перепройти дело' : 'Войти в дело'}</span>
+                <span>{isCompleted ? 'Перепройти дело' : cold ? 'Разморозить дело' : 'Войти в дело'}</span>
               </motion.button>
             </motion.div>
           );

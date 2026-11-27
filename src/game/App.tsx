@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import type {
   AgentMood,
@@ -31,6 +31,14 @@ import { HowToPlayModal } from './components/HowToPlayModal';
 import { TapFeedbackLayer } from './components/TapFeedbackLayer';
 import { playClick, syncHowlerMute } from './utils/soundFx';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
+
+/** A fresh (mid-level) hint for a returning cold case, based on where the student stopped. */
+export function coldCaseHint(c: CaseData, stage: string): string {
+  if (stage === 'accusation') return `Подсказка: ${c.accusation.hints[1]}`;
+  if (stage === 'comparison' || stage === 'suspects' || stage === 'theory')
+    return `Подсказка: ${c.comparisonChallenge.hints[1]}`;
+  return `Подсказка: ${c.factChallenge.hints[1]}`;
+}
 
 export default function App() {
   const [saveData, setSaveData] = useState<PlayerSaveData>(() => loadSaveData());
@@ -65,6 +73,33 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, [screen]);
 
+  // Feature 11: cold cases — leaving an unsolved case after ≥2 mistakes «freezes» it
+  const freezeIfNeeded = useCallback((caseId: string) => {
+    setSaveData((prev) => {
+      const prog = prev.caseProgress[caseId];
+      if (!prog || prev.completedCases.includes(caseId) || prog.mistakesCount < 2) return prev;
+      if (prev.coldCases?.[caseId]) return prev;
+      return {
+        ...prev,
+        coldCases: {
+          ...(prev.coldCases || {}),
+          [caseId]: { since: new Date().toISOString(), mistakes: prog.mistakesCount },
+        },
+      };
+    });
+  }, []);
+  const prevScreenRef = useRef<AppScreen>(screen);
+  const activeCaseIdRef = useRef<string>(saveData.currentCaseId);
+  useEffect(() => {
+    if (prevScreenRef.current === 'investigation' && screen !== 'investigation') {
+      freezeIfNeeded(activeCaseIdRef.current);
+    }
+    prevScreenRef.current = screen;
+  }, [screen, freezeIfNeeded]);
+  useEffect(() => {
+    activeCaseIdRef.current = saveData.currentCaseId;
+  }, [saveData.currentCaseId]);
+
   const handleStartGame = useCallback(
     (playerName: string) => {
       setSaveData((prev) => ({
@@ -96,10 +131,12 @@ export default function App() {
       },
     }));
     const prog = saveData.caseProgress[caseId] || createInitialCaseProgress();
-    setAgentState({
-      message: targetCase.maralNarrationByStage[prog.stage],
-      mood: 'guiding',
-    });
+    const cold = saveData.coldCases?.[caseId];
+    setAgentState(
+      cold
+        ? { message: `Холодное дело вернулось! ${coldCaseHint(targetCase, prog.stage)}`, mood: 'thinking' }
+        : { message: targetCase.maralNarrationByStage[prog.stage], mood: 'guiding' }
+    );
     setScreen('investigation');
   };
 
@@ -169,8 +206,11 @@ export default function App() {
     setSaveData((prev) => {
       const prog = prev.caseProgress[caseData.id] || createInitialCaseProgress();
       const { badges, noHintCases } = evaluateCaseCompletionBadges(prev, caseData, prog);
+      const coldCases = { ...(prev.coldCases || {}) };
+      delete coldCases[caseData.id];
       return {
         ...prev,
+        coldCases,
         completedCases: Array.from(new Set([...prev.completedCases, caseData.id])),
         noHintCases,
         restoredLocations: Array.from(
@@ -340,6 +380,25 @@ export default function App() {
                   onOpenHelp={() => setHowToPlayOpen(true)}
                   onAgentFeedback={(message, mood) => setAgentState({ message, mood })}
                   onGlossary={(entryId, kind) => handleGlossary(activeCase.id, entryId, kind)}
+                  coldInfo={saveData.coldCases?.[activeCase.id] || null}
+                  coldHint={coldCaseHint(activeCase, activeProgress.stage)}
+                  onShelveCase={() => {
+                    setSaveData((prev) => ({
+                      ...prev,
+                      coldCases: {
+                        ...(prev.coldCases || {}),
+                        [activeCase.id]: {
+                          since: new Date().toISOString(),
+                          mistakes: activeProgress.mistakesCount,
+                        },
+                      },
+                    }));
+                    setAgentState({
+                      message: 'Дело ушло в «холодные». Вернись к нему позже — я подготовлю новую подсказку.',
+                      mood: 'guiding',
+                    });
+                    setScreen('map');
+                  }}
                 />
               )}
 

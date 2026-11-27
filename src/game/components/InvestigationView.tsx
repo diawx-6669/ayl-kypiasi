@@ -10,6 +10,7 @@ import {
   MapPin,
   Scale,
   UserCheck,
+  Snowflake,
 } from 'lucide-react';
 import type {
   AgentMood,
@@ -54,6 +55,9 @@ interface InvestigationViewProps {
   onAgentFeedback: (message: string, mood: AgentMood) => void;
   onGlossary?: (entryId: string, kind: 'lookup' | 'unknown') => void;
   onSecretTap?: () => void;
+  coldInfo?: { since: string; mistakes: number } | null;
+  coldHint?: string;
+  onShelveCase?: () => void;
 }
 
 const STAGES: { id: InvestigationStage; num: string; shortLabel: string; label: string }[] = [
@@ -87,6 +91,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   onAgentFeedback,
   onGlossary,
   onSecretTap,
+  coldInfo,
+  coldHint,
+  onShelveCase,
 }) => {
   const stage = normalizeStage(progress.stage);
 
@@ -400,6 +407,29 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           );
         })}
       </div>
+
+      {/* Feature 11: cold-case banner */}
+      {coldInfo && stage !== 'resolution' && (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          data-testid="cold-case-banner"
+          className="relative overflow-hidden rounded-2xl border border-sky-300 bg-gradient-to-br from-sky-50 to-[#eaf3f7] p-3.5 sm:p-4 mb-4"
+        >
+          <Snowflake className="absolute -right-3 -top-3 w-20 h-20 text-sky-200" aria-hidden="true" />
+          <div className="relative flex items-start gap-3">
+            <span className="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center shrink-0">
+              <Snowflake className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <div className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-sky-800">
+                Холодное дело · ошибок было: {coldInfo.mistakes}
+              </div>
+              <p className="text-sm font-semibold text-[#18272C] mt-0.5">Вернись к делу: {coldHint}</p>
+            </div>
+          </div>
+        </motion.div>
+      )}
 
       {/* Atmospheric Scene Illustration Banner */}
       <div className="relative rounded-2xl overflow-hidden border border-[#CFC2A8] mb-5 bg-[#18272C] shadow-sm">
@@ -961,6 +991,20 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               <HelpCircle className="w-4 h-4" aria-hidden="true" />
               <span>Вернуться и перечитать документы</span>
             </button>
+            {onShelveCase && progress.mistakesCount >= 2 && !coldInfo && (
+              <button
+                type="button"
+                data-testid="shelve-case-button"
+                onClick={() => {
+                  playClick(saveData.soundMuted);
+                  onShelveCase();
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-800 hover:text-sky-950 cursor-pointer"
+              >
+                <Snowflake className="w-4 h-4" aria-hidden="true" />
+                <span>Отложить в «холодные дела»</span>
+              </button>
+            )}
 
             <motion.button
               type="button"
