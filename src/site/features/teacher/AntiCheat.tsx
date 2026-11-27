@@ -132,7 +132,6 @@ export default function AntiCheat() {
           >
             Новый вариант для парты Б
           </button>
-          <span className="chip chip--next">в игре — следующий шаг</span>
         </div>
       </div>
     </div>

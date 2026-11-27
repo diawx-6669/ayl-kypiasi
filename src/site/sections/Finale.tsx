@@ -39,7 +39,7 @@ export default function Finale() {
           </div>
           <div className="fin-honest">
             <p>
-              Честно о цифрах: всё, что помечено <span className="demo-badge">демо</span>, — условные данные для показа интерфейса.
+              Пометка <span className="demo-badge">демо</span> означает пример интерфейса.
               Статистика PISA — OECD, PISA 2022 Results, Country Note: Kazakhstan.
             </p>
           </div>
