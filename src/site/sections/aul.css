@@ -1,0 +1,55 @@
+.aul { overflow: hidden; }
+.aul::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 50% at 50% 100%, rgba(242, 180, 90, 0.12), transparent 70%); }
+.aul-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 900px) { .aul-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; } }
+.aul-cell {
+  --wall: #2a3a3f; --roof: #23323a; --win: #1a262b; --door: #1d2a30; --line: #3a4a50; --water: #2c3d44; --accent: #3a4a50;
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 12px 6px 12px; border-radius: 16px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); color: rgba(251, 246, 236, 0.55);
+  transition: background 0.5s, border-color 0.5s, transform 0.3s var(--ease-spring), color 0.4s; overflow: visible;
+}
+.aul-cell:hover { transform: translateY(-4px); border-color: rgba(242, 180, 90, 0.35); }
+.aul-cell:active { transform: scale(0.96); }
+.aul-cell.is-on {
+  --wall: #e9d6b0; --roof: #a8452c; --win: #ffcf7a; --door: #7a4b2c; --line: #c9a24a; --water: #4fb0c6; --accent: #2f8c84;
+  background: radial-gradient(100% 80% at 50% 70%, rgba(242, 180, 90, 0.16), rgba(255, 255, 255, 0.03)); border-color: rgba(242, 180, 90, 0.45); color: var(--paper-2);
+}
+.aul-svg { width: 100%; max-width: 120px; height: auto; overflow: visible; filter: grayscale(0.9) brightness(0.8); transition: filter 0.8s var(--ease-out); }
+.aul-cell.is-on .aul-svg { filter: none; animation: aulPop 0.7s var(--ease-spring); }
+@keyframes aulPop { 0% { transform: scale(0.9) translateY(6px); } 60% { transform: scale(1.06) translateY(-4px); } }
+.aul-svg * { transition: fill 0.7s var(--ease-out), stroke 0.7s; }
+.b-wall { fill: var(--wall); }
+.b-roof { fill: var(--roof); }
+.b-win { fill: var(--win); }
+.b-door { fill: var(--door); }
+.b-col { fill: var(--line); }
+.b-line { stroke: var(--line); stroke-linecap: round; }
+.b-line-fill { fill: var(--line); }
+.b-water { stroke: var(--water); }
+.b-water-fill { fill: var(--water); }
+.b-drop { fill: var(--water); }
+.b-flag { fill: var(--accent); }
+.b-sign { fill: var(--accent); }
+.b-sign-t { font: 700 9px var(--font-mono); fill: var(--paper-2); }
+.b-awning { fill: var(--accent); }
+.b-field { fill: var(--accent); opacity: 0.7; }
+.b-ball { fill: var(--win); }
+.b-shadow { fill: rgba(0, 0, 0, 0.35); }
+.aul-cracks path { fill: none; stroke: rgba(0, 0, 0, 0.55); stroke-width: 1.6; stroke-linecap: round; }
+.aul-num { font-size: 10px; letter-spacing: 0.1em; opacity: 0.7; }
+.aul-name { font-family: var(--font-display); font-weight: 600; font-size: 15px; overflow-wrap: anywhere; hyphens: auto; line-height: 1.1; text-align: center; display: grid; gap: 2px; }
+.aul-name small { font-family: var(--font-body); font-weight: 400; font-size: 12px; opacity: 0.7; }
+.aul-state { font-size: 11px; font-family: var(--font-mono); letter-spacing: 0.06em; color: var(--ember); opacity: 0.85; }
+.aul-cell:not(.is-on) .aul-state { color: rgba(251, 246, 236, 0.45); }
+.aul-spark {
+  position: absolute; left: 50%; top: 45%; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; z-index: 3;
+  background: hsl(var(--hue) 95% 65%); box-shadow: 0 0 10px hsl(var(--hue) 95% 60%);
+  animation: aulSpark 1s var(--ease-out) forwards;
+}
+@keyframes aulSpark {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) scale(0.2); opacity: 0; }
+}
+.aul-meter { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; color: rgba(251, 246, 236, 0.75); font-size: 13px; }
+.aul-bar { flex: 1 1 220px; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.aul-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ochre), var(--glow)); transform-origin: left; transition: transform 0.7s var(--ease-out); box-shadow: 0 0 16px rgba(255, 207, 122, 0.6); }
