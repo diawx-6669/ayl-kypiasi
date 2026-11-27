@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
+import { Component, lazy, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
 import { useRevealAll } from './lib/hooks';
 import Hero from './sections/Hero';
@@ -23,11 +23,27 @@ const DinnerQuestion = L(() => import('./features/DinnerQuestion'));
 const KzMap = L(() => import('./features/KzMap'));
 const ScaleTimeline = L(() => import('./features/ScaleTimeline'));
 
+/** One broken feature must never take the landing down. */
+class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(e: unknown) {
+    console.warn('[feature disabled]', e);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function Lz({ C }: { C: LazyExoticComponent<ComponentType> }) {
   return (
-    <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
-      <C />
-    </Suspense>
+    <Guard>
+      <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <C />
+      </Suspense>
+    </Guard>
   );
 }
 
