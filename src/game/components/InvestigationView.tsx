@@ -324,14 +324,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       {/* Compact Case Header + Step Stepper */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
         <div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#597178]">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#4F6266]">
             <span>Дело {caseData.number}</span>
             <span aria-hidden="true">·</span>
             <span>{caseData.gradeLevel} класс</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
             <span className="hidden sm:inline">{caseData.readingFocus}</span>
           </div>
-          <h1 className="font-display font-bold text-lg sm:text-xl md:text-2xl text-[#183138]">
+          <h1 className="font-display font-bold text-lg sm:text-xl md:text-2xl text-[#18272C]">
             {caseData.title}
           </h1>
         </div>
@@ -342,7 +342,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             playClick(saveData.soundMuted);
             onGoToMap();
           }}
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D8CCB4] hover:border-[#183138]/35 text-xs font-semibold text-[#37535B] cursor-pointer whitespace-nowrap"
+          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9C7A3] hover:border-[#18272C]/35 text-xs font-semibold text-[#2C454B] cursor-pointer whitespace-nowrap"
         >
           <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Карта</span>
@@ -375,9 +375,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               aria-label={st.label}
               className={`min-h-[44px] px-1 sm:px-2.5 py-1.5 rounded-xl text-center font-semibold transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight ${
                 isActive
-                  ? 'bg-[#183138] text-white shadow-sm cursor-pointer'
+                  ? 'bg-[#18272C] text-white shadow-sm cursor-pointer'
                   : isReachable || idx <= currentStageIdx
-                  ? 'bg-white border border-[#D8CCB4] text-[#37535B] hover:border-amber-600 cursor-pointer'
+                  ? 'bg-white border border-[#D9C7A3] text-[#2C454B] hover:border-amber-600 cursor-pointer'
                   : 'bg-[#E9E1D0]/70 text-[#8A9BA0] cursor-not-allowed'
               }`}
             >
@@ -396,7 +396,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       </div>
 
       {/* Atmospheric Scene Illustration Banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#CFC2A8] mb-5 bg-[#183138] shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden border border-[#CFC2A8] mb-5 bg-[#18272C] shadow-sm">
         <img
           src={sceneArt.src}
           alt={sceneArt.alt}
@@ -487,9 +487,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     onClick={() => selectDocument(doc.id)}
                     className={`min-h-[44px] w-full lg:w-auto inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold border transition-colors cursor-pointer whitespace-normal ${
                       isActive
-                        ? 'bg-[#183138] border-[#183138] text-white'
+                        ? 'bg-[#18272C] border-[#18272C] text-white'
                         : isOpened
-                        ? 'bg-white border-[#D8CCB4] text-[#183138] hover:border-amber-600'
+                        ? 'bg-white border-[#D9C7A3] text-[#18272C] hover:border-amber-600'
                         : 'bg-[#FFF7E2] border-amber-400 text-amber-950 hover:bg-amber-100'
                     }`}
                   >
@@ -524,7 +524,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl bg-white border border-[#E2DACB] p-4 sm:p-5"
+                className="rounded-2xl bg-white border border-[#E4D7BD] p-4 sm:p-5"
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-xs font-semibold text-amber-700">
@@ -544,18 +544,18 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     </button>
                   )}
                 </div>
-                <h2 className="font-display font-bold text-lg text-[#183138] mb-2">
+                <h2 className="font-display font-bold text-lg text-[#18272C] mb-2">
                   Что произошло?
                 </h2>
-                <p className="text-sm text-[#2D4850] leading-relaxed mb-3.5">
+                <p className="text-sm text-[#243F47] leading-relaxed mb-3.5">
                   {caseData.introNarration}
                 </p>
 
                 <div className="rounded-xl bg-[#F8F4EA] border border-[#E3DAC6] p-3 mb-4">
-                  <p className="text-xs font-bold text-[#183138] mb-1.5">
+                  <p className="text-xs font-bold text-[#18272C] mb-1.5">
                     Что нужно делать (3 простых шага):
                   </p>
-                  <ol className="space-y-1 text-xs text-[#37535B] list-decimal list-inside">
+                  <ol className="space-y-1 text-xs text-[#2C454B] list-decimal list-inside">
                     <li>Изучи документы дела и выделяй важные строчки маркером.</li>
                     <li>Нажми кнопку ниже и найди точный факт, затем сравни версии.</li>
                     <li>Выбери виновного и подтверди это двумя документами.</li>
@@ -567,11 +567,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     <p className="text-xs font-bold text-amber-900 mb-1">
                       Связь с прошлым делом:
                     </p>
-                    <p className="text-xs text-[#183138]">
+                    <p className="text-xs text-[#18272C]">
                       {caseData.previousClassTheoryRef.characterLine}
                     </p>
                     {prevClassTheory && (
-                      <p className="text-xs text-[#4B646B] mt-1">
+                      <p className="text-xs text-[#3E5257] mt-1">
                         Ваша заметка: «{prevClassTheory}»
                       </p>
                     )}
@@ -583,7 +583,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => goToStage('facts')}
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#13252C] font-bold text-sm px-4 py-3 mb-4 cursor-pointer"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl btn-ochre text-[#0D1B22] font-bold text-sm px-4 py-3 mb-4 cursor-pointer"
                 >
                   <FileSearch className="w-4 h-4" aria-hidden="true" />
                   <span>Перейти к поиску фактов</span>
@@ -598,9 +598,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         key={d.id}
                         type="button"
                         onClick={() => selectDocument(d.id)}
-                        className="w-full flex items-center justify-between gap-2 text-left text-xs px-3 py-2 rounded-lg bg-[#FAF8F4] hover:bg-[#F1EDE3] border border-[#EDE7DA] cursor-pointer transition-colors"
+                        className="w-full flex items-center justify-between gap-2 text-left text-xs px-3 py-2 rounded-lg bg-[#FBF6EC] hover:bg-[#F1EDE3] border border-[#EDE7DA] cursor-pointer transition-colors"
                       >
-                        <span className="font-medium text-[#183138]">{d.title}</span>
+                        <span className="font-medium text-[#18272C]">{d.title}</span>
                         <span
                           className={`shrink-0 ${
                             opened ? 'text-emerald-700 font-semibold' : 'text-amber-800 font-semibold'
@@ -619,15 +619,15 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl bg-white border border-[#E2DACB] p-4 sm:p-5"
+                className="rounded-2xl bg-white border border-[#E4D7BD] p-4 sm:p-5"
               >
                 <div className="text-xs font-semibold text-sky-700 mb-1">
                   Навык «Глаз» · Поиск точной информации
                 </div>
-                <h2 className="font-display font-bold text-lg text-[#183138] mb-1">
+                <h2 className="font-display font-bold text-lg text-[#18272C] mb-1">
                   {caseData.factChallenge.prompt}
                 </h2>
-                <p className="text-xs text-[#597178] mb-3">
+                <p className="text-xs text-[#4F6266] mb-3">
                   Сверь ответ с документами (на телефоне они сразу под этим блоком, на компьютере — слева).
                 </p>
 
@@ -643,8 +643,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       }}
                       className={`w-full text-left rounded-xl p-3 border text-sm font-medium transition-colors cursor-pointer ${
                         selectedFactOpt === opt.id
-                          ? 'bg-[#183138] border-[#183138] text-white'
-                          : 'bg-[#FAF8F4] border-[#E2DACB] text-[#183138] hover:border-amber-500'
+                          ? 'bg-[#18272C] border-[#18272C] text-white'
+                          : 'bg-[#FBF6EC] border-[#E4D7BD] text-[#18272C] hover:border-amber-500'
                       }`}
                     >
                       {opt.label}
@@ -671,7 +671,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       whileTap={{ scale: 0.96 }}
                       disabled={!selectedFactOpt}
                       onClick={handleCheckFact}
-                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-[#13252C] font-bold text-sm px-4 py-3 cursor-pointer"
+                      className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl btn-ochre disabled:opacity-45 text-[#0D1B22] font-bold text-sm px-4 py-3 cursor-pointer"
                     >
                       <span>Проверить факт</span>
                     </motion.button>
@@ -696,15 +696,15 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl bg-white border border-[#E2DACB] p-4 sm:p-5"
+                  className="rounded-2xl bg-white border border-[#E4D7BD] p-4 sm:p-5"
                 >
                   <div className="text-xs font-semibold text-teal-700 mb-1">
                     Навык «Ум» · Сопоставление источников
                   </div>
-                  <h2 className="font-display font-bold text-lg text-[#183138] mb-2">
+                  <h2 className="font-display font-bold text-lg text-[#18272C] mb-2">
                     {caseData.comparisonChallenge.prompt}
                   </h2>
-                  <p className="text-xs text-[#597178] mb-3">
+                  <p className="text-xs text-[#4F6266] mb-3">
                     Открылись все показания и журналы! Сверь вкладки документов по делу.
                   </p>
 
@@ -720,8 +720,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                         }}
                         className={`w-full text-left rounded-xl p-3 border text-sm font-medium transition-colors cursor-pointer ${
                           selectedCompOpt === opt.id
-                            ? 'bg-[#183138] border-[#183138] text-white'
-                            : 'bg-[#FAF8F4] border-[#E2DACB] text-[#183138] hover:border-amber-500'
+                            ? 'bg-[#18272C] border-[#18272C] text-white'
+                            : 'bg-[#FBF6EC] border-[#E4D7BD] text-[#18272C] hover:border-amber-500'
                         }`}
                       >
                         {opt.label}
@@ -747,7 +747,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       whileTap={{ scale: 0.96 }}
                       disabled={!selectedCompOpt}
                       onClick={handleCheckComparison}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-[#13252C] font-bold text-sm px-4 py-3 cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-ochre disabled:opacity-45 text-[#0D1B22] font-bold text-sm px-4 py-3 cursor-pointer"
                     >
                       <span>Проверить сопоставление</span>
                     </motion.button>
@@ -767,7 +767,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                 {/* Compact Suspect Dossiers integrated into Stage 3 */}
                 <div className="rounded-2xl bg-[#FAF6EC] border border-[#DFD5C3] p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#183138]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#18272C]">
                     <UserCheck className="w-4 h-4 text-teal-700" aria-hidden="true" />
                     <span>Подозреваемые и алиби</span>
                   </div>
@@ -775,7 +775,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     {caseData.suspects.map((s) => (
                       <div
                         key={s.id}
-                        className="rounded-xl bg-white border border-[#E2DACB] p-3 text-xs"
+                        className="rounded-xl bg-white border border-[#E4D7BD] p-3 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <div className="flex items-center gap-2">
@@ -785,7 +785,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                             >
                               {s.avatarInitials}
                             </span>
-                            <span className="font-bold text-[#183138]">{s.name}</span>
+                            <span className="font-bold text-[#18272C]">{s.name}</span>
                           </div>
                           <button
                             type="button"
@@ -795,8 +795,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                             Показание →
                           </button>
                         </div>
-                        <p className="text-[#4B646B] leading-snug">
-                          <strong className="text-[#183138]">Алиби:</strong> {s.alibi}
+                        <p className="text-[#3E5257] leading-snug">
+                          <strong className="text-[#18272C]">Алиби:</strong> {s.alibi}
                         </p>
                       </div>
                     ))}
@@ -810,23 +810,23 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
       {/* STAGE 4: PROVE ACCUSATION (ANTI-GUESSING GUARD) */}
       {stage === 'accusation' && (
-        <section className="paper-surface rounded-2xl border border-[#D8CCB4] p-5 md:p-6 space-y-6">
+        <section className="paper-surface rounded-2xl border border-[#D9C7A3] p-5 md:p-6 space-y-6">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 mb-1">
               <Scale className="w-4 h-4" aria-hidden="true" />
               <span>Навык «Чутьё» · Докажи свою версию</span>
             </div>
-            <h2 className="font-display font-bold text-xl text-[#183138]">
+            <h2 className="font-display font-bold text-xl text-[#18272C]">
               Официальное обвинение по документам
             </h2>
-            <p className="text-sm text-[#4B646B] mt-1">
+            <p className="text-sm text-[#3E5257] mt-1">
               Недостаточно просто угадать имя: выбери подозреваемого, минимум 2 подтверждающих документа и верное логическое объяснение.
             </p>
           </div>
 
           {/* Step A: Pick Culprit */}
           <div>
-            <h3 className="text-sm font-bold text-[#183138] mb-2.5">
+            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">
               1. Кто нарушил правила / скрыл правду?
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -841,8 +841,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   }}
                   className={`flex items-center gap-2.5 rounded-xl p-3 border text-left transition-colors cursor-pointer ${
                     progress.selectedSuspectId === s.id
-                      ? 'bg-[#183138] border-[#183138] text-white'
-                      : 'bg-[#FAF8F4] border-[#E2DACB] text-[#183138] hover:border-amber-500'
+                      ? 'bg-[#18272C] border-[#18272C] text-white'
+                      : 'bg-[#FBF6EC] border-[#E4D7BD] text-[#18272C] hover:border-amber-500'
                   }`}
                 >
                   <UserCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -857,7 +857,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
           {/* Step B: Pick 2+ Evidence Documents */}
           <div>
-            <h3 className="text-sm font-bold text-[#183138] mb-2.5">
+            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">
               2. Какие документы это доказывают? (выбери от 2 источников)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -883,7 +883,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     className={`flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 border text-left text-xs font-semibold transition-colors cursor-pointer ${
                       checked
                         ? 'bg-teal-50 border-teal-600 text-teal-950'
-                        : 'bg-[#FAF8F4] border-[#E2DACB] text-[#37535B] hover:border-amber-500'
+                        : 'bg-[#FBF6EC] border-[#E4D7BD] text-[#2C454B] hover:border-amber-500'
                     }`}
                   >
                     <span>{doc.title}</span>
@@ -904,7 +904,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
           {/* Step C: Pick Explanation */}
           <div>
-            <h3 className="text-sm font-bold text-[#183138] mb-2.5">
+            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">
               3. Объясни, почему эти документы опровергают его версию:
             </h3>
             <div className="space-y-2">
@@ -921,8 +921,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   }}
                   className={`w-full text-left rounded-xl p-3.5 border text-sm leading-relaxed transition-colors cursor-pointer ${
                     progress.selectedExplanationId === opt.id
-                      ? 'bg-[#183138] border-[#183138] text-white'
-                      : 'bg-[#FAF8F4] border-[#E2DACB] text-[#183138] hover:border-amber-500'
+                      ? 'bg-[#18272C] border-[#18272C] text-white'
+                      : 'bg-[#FBF6EC] border-[#E4D7BD] text-[#18272C] hover:border-amber-500'
                   }`}
                 >
                   {opt.label}
@@ -948,7 +948,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <button
               type="button"
               onClick={() => goToStage('comparison')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B646B] hover:text-[#183138] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3E5257] hover:text-[#18272C] cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" aria-hidden="true" />
               <span>Вернуться и перечитать документы</span>
@@ -960,7 +960,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               whileTap={{ scale: 0.95 }}
               data-testid="prove-accusation-button"
               onClick={handleProveAccusation}
-              className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#13252C] font-bold text-sm px-6 py-3.5 shadow-sm cursor-pointer"
+              className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl btn-ochre text-[#0D1B22] font-bold text-sm px-6 py-3.5 shadow-sm cursor-pointer"
             >
               <FileCheck2 className="w-4 h-4" aria-hidden="true" />
               <span>Предъявить доказательства</span>
@@ -971,13 +971,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
       {/* STAGE 5: RESOLUTION */}
       {stage === 'resolution' && (
-        <section className="paper-surface rounded-2xl border border-[#D8CCB4] p-5 md:p-8 space-y-6">
+        <section className="paper-surface rounded-2xl border border-[#D9C7A3] p-5 md:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="inline-block px-3 py-1 border-2 border-emerald-700 text-emerald-800 font-mono-tabular text-xs font-bold rounded animate-stamp-pop mb-2">
                 ДЕЛО РАСКРЫТО · ОБЪЕКТ ВОССТАНОВЛЕН
               </span>
-              <h2 className="font-display font-bold text-2xl text-[#183138]">
+              <h2 className="font-display font-bold text-2xl text-[#18272C]">
                 {caseData.resolution.restoredLocationTitle}
               </h2>
             </div>
@@ -1001,25 +1001,25 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             </div>
           </div>
 
-          <p className="text-base text-[#2D4850] leading-relaxed">
+          <p className="text-base text-[#243F47] leading-relaxed">
             {caseData.resolution.summary}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-[#FAF8F4] border border-[#E2DACB] p-4">
-              <h3 className="font-display font-bold text-sm text-[#183138] mb-2">
+            <div className="rounded-xl bg-[#FBF6EC] border border-[#E4D7BD] p-4">
+              <h3 className="font-display font-bold text-sm text-[#18272C] mb-2">
                 Почему твоя версия была правильной
               </h3>
-              <p className="text-sm text-[#37535B] leading-relaxed">
+              <p className="text-sm text-[#2C454B] leading-relaxed">
                 {caseData.resolution.whyItMakesSense}
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#FAF8F4] border border-[#E2DACB] p-4">
-              <h3 className="font-display font-bold text-sm text-[#183138] mb-2">
+            <div className="rounded-xl bg-[#FBF6EC] border border-[#E4D7BD] p-4">
+              <h3 className="font-display font-bold text-sm text-[#18272C] mb-2">
                 Ключевые доказательства из текстов
               </h3>
-              <ul className="space-y-1.5 text-sm text-[#37535B]">
+              <ul className="space-y-1.5 text-sm text-[#2C454B]">
                 {caseData.resolution.keyCluesSummary.map((item) => (
                   <li key={item} className="flex items-start gap-1.5">
                     <CheckCircle2
@@ -1036,12 +1036,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           {/* Positive Reading Stats */}
           <div className="rounded-xl bg-[#F2F6F5] border border-[#D4E0DD] p-4">
             <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
-              <span className="font-bold text-[#183138]">
+              <span className="font-bold text-[#18272C]">
                 {solvedWithoutHints
                   ? 'Блестяще! Ты прошёл все этапы дела без единой подсказки — достижение добавлено в «Коллекцию».'
                   : 'Ты внимательно изучил источники и не поддался на угадывание!'}
               </span>
-              <div className="flex flex-wrap items-center gap-4 font-mono-tabular text-xs font-semibold text-[#37535B]">
+              <div className="flex flex-wrap items-center gap-4 font-mono-tabular text-xs font-semibold text-[#2C454B]">
                 <span>Глаз: {saveData.skills.eye}</span>
                 <span>Ум: {saveData.skills.mind}</span>
                 <span>Чутьё: {saveData.skills.intuition}</span>
@@ -1059,7 +1059,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <div>
               <label
                 htmlFor="class-theory-input"
-                className="block text-xs font-bold text-[#183138] mb-1.5"
+                className="block text-xs font-bold text-[#18272C] mb-1.5"
               >
                 {caseData.resolution.classTheoryPrompt}
               </label>
@@ -1075,8 +1075,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     }}
                     className={`px-3 py-1 rounded-lg text-xs border cursor-pointer transition-colors ${
                       theoryInput === sugg
-                        ? 'bg-[#183138] text-white border-[#183138]'
-                        : 'bg-white text-[#37535B] border-[#DED5C3]'
+                        ? 'bg-[#18272C] text-white border-[#18272C]'
+                        : 'bg-white text-[#2C454B] border-[#DED5C3]'
                     }`}
                   >
                     {sugg}
@@ -1091,7 +1091,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   setTheoryInput(e.target.value);
                   onCaseCompleted(caseData, e.target.value);
                 }}
-                className="w-full rounded-xl bg-white border border-[#DED5C3] px-3.5 py-2 text-sm text-[#183138]"
+                className="w-full rounded-xl bg-white border border-[#DED5C3] px-3.5 py-2 text-sm text-[#18272C]"
               />
             </div>
           </div>
@@ -1104,7 +1104,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 playClick(saveData.soundMuted);
                 onGoToMap();
               }}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#DED5C3] bg-white hover:bg-[#FAF8F4] text-[#183138] font-bold text-sm px-5 py-3 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#DED5C3] bg-white hover:bg-[#FBF6EC] text-[#18272C] font-bold text-sm px-5 py-3 cursor-pointer"
             >
               <MapPin className="w-4 h-4" aria-hidden="true" />
               <span>Посмотреть восстановленный аул</span>
@@ -1119,7 +1119,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   playClick(saveData.soundMuted);
                   onNextCase();
                 }}
-                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#13252C] font-bold text-sm px-6 py-3 cursor-pointer"
+                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl btn-ochre text-[#0D1B22] font-bold text-sm px-6 py-3 cursor-pointer"
               >
                 <span>Следующее дело</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -25,7 +25,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#13252C]/65 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D1B22]/65 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reset-modal-title"
@@ -34,7 +34,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
         initial={{ opacity: 0, scale: 0.94, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md max-h-[88dvh] native-scroll rounded-2xl bg-[#FFFDF8] border border-[#E2DACB] p-6 shadow-2xl text-[#183138]"
+        className="w-full max-w-md max-h-[88dvh] native-scroll rounded-2xl bg-[#FFFCF5] border border-[#E4D7BD] p-6 shadow-2xl text-[#18272C]"
       >
         <div className="flex items-start gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -44,7 +44,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
             <h2 id="reset-modal-title" className="font-display font-bold text-lg">
               {t.resetModalTitle}
             </h2>
-            <p className="text-sm text-[#4B646B] mt-1 leading-relaxed">{t.resetModalBody}</p>
+            <p className="text-sm text-[#3E5257] mt-1 leading-relaxed">{t.resetModalBody}</p>
           </div>
         </div>
 
@@ -56,7 +56,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
               playClick(soundMuted);
               onCancel();
             }}
-            className="px-4 py-2 rounded-xl border border-[#DFD5C3] bg-white hover:bg-[#F3EFE6] text-sm font-semibold text-[#183138] cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 rounded-xl border border-[#DFD5C3] bg-white hover:bg-[#F3EFE6] text-sm font-semibold text-[#18272C] cursor-pointer whitespace-nowrap"
           >
             {t.cancel}
           </motion.button>

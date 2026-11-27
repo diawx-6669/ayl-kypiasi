@@ -1,5 +1,36 @@
 @import "tailwindcss";
 
+/* Site-wide palette: Tailwind amber → ochre/ember, teal → aul teal; fonts → Onest/Literata/JetBrains */
+@theme {
+  --font-sans: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Literata Variable', 'Literata', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --color-amber-50: #fdf6e9;
+  --color-amber-100: #f9e8c6;
+  --color-amber-200: #f5d6a0;
+  --color-amber-300: #f4c477;
+  --color-amber-400: #f2b45a;
+  --color-amber-500: #e5a247;
+  --color-amber-600: #d4923a;
+  --color-amber-700: #a8661c;
+  --color-amber-800: #855013;
+  --color-amber-900: #69400f;
+  --color-amber-950: #3b2307;
+  --color-teal-50: #eef6f4;
+  --color-teal-100: #d5ebe7;
+  --color-teal-200: #acd6cf;
+  --color-teal-300: #7fbcb3;
+  --color-teal-400: #4fa097;
+  --color-teal-500: #2f8c84;
+  --color-teal-600: #267d76;
+  --color-teal-700: #1f6f69;
+  --color-teal-800: #185a55;
+  --color-teal-900: #134845;
+  --color-teal-950: #0b2e2c;
+  --color-rose-600: #b3332a;
+  --color-rose-700: #a4241c;
+}
+
 @layer base {
   :root {
   }
@@ -7,8 +38,8 @@
   html,
   body {
     font-family: var(--font-body);
-    background-color: #f4efe4;
-    color: #183138;
+    background-color: #F3EADA;
+    color: #18272C;
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -27,6 +58,8 @@
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    font-variation-settings: 'opsz' 36;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -54,7 +87,7 @@
 
 /* Authentic tactile paper-fiber surface for dossiers & page transitions */
 .paper-surface {
-  background-color: #fffdf8;
+  background-color: #FFFCF5;
   background-image:
     radial-gradient(rgba(24, 49, 56, 0.035) 1px, transparent 0),
     linear-gradient(180deg, rgba(226, 214, 190, 0.14) 0%, transparent 18%);
@@ -163,4 +196,16 @@ button:not(:disabled):active {
   button:not(:disabled):active {
     transform: none;
   }
+}
+
+/* Primary CTA — same ochre gradient as the site's .btn-primary */
+.btn-ochre {
+  background-image: linear-gradient(180deg, #f6c46e, #d4923a);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 8px 22px -10px rgba(212, 146, 58, 0.75);
+  border: 1px solid rgba(120, 70, 10, 0.35);
+  transition: filter 0.2s, box-shadow 0.25s, transform 0.2s;
+}
+.btn-ochre:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 12px 28px -10px rgba(212, 146, 58, 0.9);
 }

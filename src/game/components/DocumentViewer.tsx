@@ -27,9 +27,9 @@ interface DocumentViewerProps {
 }
 
 const HIGHLIGHT_CLASSES: Record<HighlightColor, string> = {
-  yellow: 'bg-amber-200/80 text-[#183138] rounded px-1 -mx-1',
-  red: 'bg-rose-200/80 text-[#183138] rounded px-1 -mx-1 underline decoration-rose-500/60',
-  blue: 'bg-sky-200/80 text-[#183138] rounded px-1 -mx-1',
+  yellow: 'bg-amber-200/80 text-[#18272C] rounded px-1 -mx-1',
+  red: 'bg-rose-200/80 text-[#18272C] rounded px-1 -mx-1 underline decoration-rose-500/60',
+  blue: 'bg-sky-200/80 text-[#18272C] rounded px-1 -mx-1',
 };
 
 export const DocumentViewer: React.FC<DocumentViewerProps> = ({
@@ -81,19 +81,19 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
         exit={{ opacity: 0, y: -10, rotate: 0.5, scale: 0.985 }}
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className={`relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#183138]/5 ${kindStyle}`}
+        className={`relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
       >
         {/* Document Header + Controls */}
         <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#E3DAC7]">
           <div className="flex items-start gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#183138]/8 text-[#183138] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#18272C]/8 text-[#18272C] flex items-center justify-center shrink-0">
               <KindIcon className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-display font-bold text-base md:text-lg text-[#183138] leading-snug">
+              <h3 className="font-display font-bold text-base md:text-lg text-[#18272C] leading-snug">
                 {doc.title}
               </h3>
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#597178] mt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#4F6266] mt-0.5">
                 <span>{doc.sourceLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>{doc.dateLabel}</span>
@@ -111,7 +111,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               }}
               aria-label="Изменить размер текста документа"
               title="Увеличить или уменьшить шрифт"
-              className="min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DED5C3] text-xs font-semibold text-[#37535B] hover:text-[#183138] cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DED5C3] text-xs font-semibold text-[#2C454B] hover:text-[#18272C] cursor-pointer whitespace-nowrap"
             >
               {fontScale === 'large' ? (
                 <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
@@ -132,7 +132,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               className={`min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                 isArchived
                   ? 'bg-teal-700 border-teal-700 text-white'
-                  : 'bg-white border-[#DED5C3] text-[#37535B] hover:text-[#183138]'
+                  : 'bg-white border-[#DED5C3] text-[#2C454B] hover:text-[#18272C]'
               }`}
             >
               {isArchived ? (
@@ -147,7 +147,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
         {/* Manual Highlighter Toolbar */}
         <div className="flex flex-wrap items-center gap-1.5 mb-4 text-xs">
-          <span className="inline-flex items-center gap-1 text-[#597178] mr-1 font-medium">
+          <span className="inline-flex items-center gap-1 text-[#4F6266] mr-1 font-medium">
             <Highlighter className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Маркер:</span>
           </span>
@@ -167,8 +167,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               }}
               className={`min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 activeMarker === tool.id
-                  ? 'bg-[#183138] text-white border-[#183138]'
-                  : 'bg-white/80 text-[#37535B] border-[#DED5C3] hover:bg-white'
+                  ? 'bg-[#18272C] text-white border-[#18272C]'
+                  : 'bg-white/80 text-[#2C454B] border-[#DED5C3] hover:bg-white'
               }`}
             >
               <span className={`w-2 h-2 rounded-full ${tool.dot}`} aria-hidden="true" />
@@ -183,8 +183,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             }}
             className={`min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition-colors cursor-pointer whitespace-nowrap ${
               activeMarker === 'erase'
-                ? 'bg-[#183138] text-white border-[#183138]'
-                : 'bg-white/80 text-[#37535B] border-[#DED5C3] hover:bg-white'
+                ? 'bg-[#18272C] text-white border-[#18272C]'
+                : 'bg-white/80 text-[#2C454B] border-[#DED5C3] hover:bg-white'
             }`}
           >
             <Eraser className="w-3 h-3" aria-hidden="true" />
@@ -197,7 +197,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           <div className="w-full overflow-hidden mb-4 rounded-xl border border-[#DFD5C3] bg-white">
             <table className="w-full table-auto text-left border-collapse">
               <thead>
-                <tr className="bg-[#EFECE4] text-[11px] sm:text-xs font-semibold text-[#37535B]">
+                <tr className="bg-[#EFECE4] text-[11px] sm:text-xs font-semibold text-[#2C454B]">
                   {doc.tableHeaders.map((header) => (
                     <th key={header} className="px-2 py-2 sm:px-3 border-b border-[#DFD5C3] break-words">
                       {header}
@@ -252,8 +252,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       : 'border-[#DCE5E2] bg-white hover:border-teal-400'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs text-[#597178] mb-1">
-                    <span className="font-bold text-[#183138]">{line.speaker}</span>
+                  <div className="flex items-center justify-between text-xs text-[#4F6266] mb-1">
+                    <span className="font-bold text-[#18272C]">{line.speaker}</span>
                     {line.time && <span className="font-mono-tabular">{line.time}</span>}
                   </div>
                   <p className={`${sizeClass} ${hl ? HIGHLIGHT_CLASSES[hl] : 'text-[#1E3A42]'}`}>
@@ -268,7 +268,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 key={line.id}
                 type="button"
                 onClick={() => handleLineClick(line.id)}
-                className={`block w-full text-left px-2 py-1.5 rounded-lg transition-colors cursor-pointer hover:bg-[#183138]/5 ${sizeClass}`}
+                className={`block w-full text-left px-2 py-1.5 rounded-lg transition-colors cursor-pointer hover:bg-[#18272C]/5 ${sizeClass}`}
               >
                 <span className={hl ? HIGHLIGHT_CLASSES[hl] : 'text-[#1E3A42]'}>
                   {line.text}

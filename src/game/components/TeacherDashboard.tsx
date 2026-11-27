@@ -87,15 +87,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
       <div className="max-w-6xl mx-auto px-4 py-6 md:px-6 pb-28">
       <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
         <div>
-          <h1 className="font-display font-bold text-2xl text-[#183138]">
+          <h1 className="font-display font-bold text-2xl text-[#18272C]">
             Панель учителя · 8 «А» класс
           </h1>
-          <p className="text-sm text-[#4B646B] mt-1">
+          <p className="text-sm text-[#3E5257] mt-1">
             Анализ читательской грамотности и коллекция достижений ученика.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-xl bg-white border border-[#E2DACB] px-3.5 py-2 text-xs font-semibold text-[#37535B]">
+        <div className="inline-flex items-center gap-2 rounded-xl bg-white border border-[#E4D7BD] px-3.5 py-2 text-xs font-semibold text-[#2C454B]">
           <WifiOff className="w-4 h-4 text-teal-700" aria-hidden="true" />
           <span>Пакет дел 1 сохранён офлайн</span>
         </div>
@@ -117,8 +117,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
           }}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             activeTab === 'analytics'
-              ? 'bg-white text-[#183138] shadow-sm'
-              : 'text-[#4B646B] hover:text-[#183138]'
+              ? 'bg-white text-[#18272C] shadow-sm'
+              : 'text-[#3E5257] hover:text-[#18272C]'
           }`}
         >
           <Users className="w-3.5 h-3.5" aria-hidden="true" />
@@ -136,8 +136,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
           }}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
             activeTab === 'collection'
-              ? 'bg-white text-[#183138] shadow-sm'
-              : 'text-[#4B646B] hover:text-[#183138]'
+              ? 'bg-white text-[#18272C] shadow-sm'
+              : 'text-[#3E5257] hover:text-[#18272C]'
           }`}
         >
           <Trophy className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
@@ -151,19 +151,19 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
         <section aria-label="Коллекция достижений" data-testid="collection-section">
           <div className="rounded-2xl bg-[#FFF9EB] border border-amber-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500 text-[#13252C] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-500 text-[#0D1B22] flex items-center justify-center shrink-0">
                 <Trophy className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="font-display font-bold text-lg text-[#183138]">
+                <h2 className="font-display font-bold text-lg text-[#18272C]">
                   Коллекция достижений · {saveData.playerName}
                 </h2>
-                <p className="text-sm text-[#4B646B]">
+                <p className="text-sm text-[#3E5257]">
                   Награды выдаются за точное чтение, доказательство версий и прохождение всех этапов дела без подсказок.
                 </p>
               </div>
             </div>
-            <div className="font-mono-tabular text-sm font-bold text-[#183138] bg-white border border-amber-200 rounded-xl px-4 py-2">
+            <div className="font-mono-tabular text-sm font-bold text-[#18272C] bg-white border border-amber-200 rounded-xl px-4 py-2">
               Открыто: {unlockedCount} / {ACHIEVEMENT_CATALOG.length} · Без подсказок:{' '}
               {saveData.noHintCases.length}
             </div>
@@ -214,15 +214,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                       </span>
                     </div>
 
-                    <h3 className="font-display font-bold text-base text-[#183138] mb-1">
+                    <h3 className="font-display font-bold text-base text-[#18272C] mb-1">
                       {badge.title}
                     </h3>
-                    <p className="text-xs text-[#4B646B] leading-relaxed mb-3">
+                    <p className="text-xs text-[#3E5257] leading-relaxed mb-3">
                       {badge.description}
                     </p>
                   </div>
 
-                  <div className="pt-2.5 border-t border-[#EDE7DA] text-[11px] font-semibold text-[#597178]">
+                  <div className="pt-2.5 border-t border-[#EDE7DA] text-[11px] font-semibold text-[#4F6266]">
                     Условие: {badge.criteria}
                   </div>
                 </motion.div>
@@ -234,44 +234,44 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
         <>
           {/* Class Overview Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="rounded-2xl bg-white border border-[#E2DACB] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#597178] mb-1">
+            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Users className="w-4 h-4 text-teal-700" aria-hidden="true" />
                 <span>Учеников в классе</span>
               </div>
-              <div className="font-mono-tabular font-bold text-2xl text-[#183138]">
+              <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">
                 {students.length}
               </div>
-              <p className="text-xs text-[#597178] mt-1">
+              <p className="text-xs text-[#4F6266] mt-1">
                 Раскрыто дел всего: {students.reduce((s, x) => s + x.solved, 0)}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E2DACB] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#597178] mb-1">
+            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Eye className="w-4 h-4 text-sky-700" aria-hidden="true" />
                 <span>Средний «Глаз» (Поиск)</span>
               </div>
-              <div className="font-mono-tabular font-bold text-2xl text-[#183138]">{avgEye}%</div>
-              <p className="text-xs text-[#597178] mt-1">Поиск времени, сумм и имён</p>
+              <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{avgEye}%</div>
+              <p className="text-xs text-[#4F6266] mt-1">Поиск времени, сумм и имён</p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E2DACB] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#597178] mb-1">
+            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Brain className="w-4 h-4 text-teal-700" aria-hidden="true" />
                 <span>Средний «Ум» (Связи)</span>
               </div>
-              <div className="font-mono-tabular font-bold text-2xl text-[#183138]">{avgMind}%</div>
-              <p className="text-xs text-[#597178] mt-1">Сопоставление 2–3 документов</p>
+              <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{avgMind}%</div>
+              <p className="text-xs text-[#4F6266] mt-1">Сопоставление 2–3 документов</p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E2DACB] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#597178] mb-1">
+            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Sparkles className="w-4 h-4 text-amber-600" aria-hidden="true" />
                 <span>Среднее «Чутьё» (Критика)</span>
               </div>
-              <div className="font-mono-tabular font-bold text-2xl text-[#183138]">{avgInt}%</div>
-              <p className="text-xs text-[#597178] mt-1">Обнаружение лжи и противоречий</p>
+              <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{avgInt}%</div>
+              <p className="text-xs text-[#4F6266] mt-1">Обнаружение лжи и противоречий</p>
             </div>
           </div>
 
@@ -280,10 +280,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
             <div className="flex items-start gap-3">
               <Lightbulb className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <h2 className="font-display font-bold text-base text-[#183138]">
+                <h2 className="font-display font-bold text-base text-[#18272C]">
                   Педагогические рекомендации (вместо сухих оценок)
                 </h2>
-                <ul className="mt-2 space-y-1.5 text-sm text-[#2D4850]">
+                <ul className="mt-2 space-y-1.5 text-sm text-[#243F47]">
                   <li>
                     • Главная зона роста класса сейчас: <strong>{weakestSkill}</strong>.
                   </li>
@@ -299,7 +299,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
           </div>
 
           {/* Individual Diagnostic Cards */}
-          <h2 className="font-display font-bold text-lg text-[#183138] mb-3">
+          <h2 className="font-display font-bold text-lg text-[#18272C] mb-3">
             Индивидуальный анализ навыков
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -315,11 +315,11 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                 <div
                   key={st.name}
                   className={`rounded-2xl border p-4 bg-white ${
-                    st.isCurrent ? 'border-teal-600 ring-2 ring-teal-500/15' : 'border-[#E2DACB]'
+                    st.isCurrent ? 'border-teal-600 ring-2 ring-teal-500/15' : 'border-[#E4D7BD]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-display font-bold text-sm text-[#183138]">{st.name}</span>
+                    <span className="font-display font-bold text-sm text-[#18272C]">{st.name}</span>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
                       <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       Дел: {st.solved}/{SEASON_CASES.length}
@@ -327,27 +327,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs mb-3">
-                    <div className="rounded-lg bg-[#F6F3EC] p-2">
-                      <div className="text-[#597178]">Глаз</div>
-                      <div className="font-semibold text-[#183138] mt-0.5">
+                    <div className="rounded-lg bg-[#FBF6EC] p-2">
+                      <div className="text-[#4F6266]">Глаз</div>
+                      <div className="font-semibold text-[#18272C] mt-0.5">
                         {tierLabel(st.eye)} ({st.eye}%)
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F6F3EC] p-2">
-                      <div className="text-[#597178]">Ум</div>
-                      <div className="font-semibold text-[#183138] mt-0.5">
+                    <div className="rounded-lg bg-[#FBF6EC] p-2">
+                      <div className="text-[#4F6266]">Ум</div>
+                      <div className="font-semibold text-[#18272C] mt-0.5">
                         {tierLabel(st.mind)} ({st.mind}%)
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F6F3EC] p-2">
-                      <div className="text-[#597178]">Чутьё</div>
-                      <div className="font-semibold text-[#183138] mt-0.5">
+                    <div className="rounded-lg bg-[#FBF6EC] p-2">
+                      <div className="text-[#4F6266]">Чутьё</div>
+                      <div className="font-semibold text-[#18272C] mt-0.5">
                         {tierLabel(st.intuition)} ({st.intuition}%)
                       </div>
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#4B646B]">Вывод: {focusAdvice}</p>
+                  <p className="text-xs text-[#3E5257]">Вывод: {focusAdvice}</p>
                 </div>
               );
             })}

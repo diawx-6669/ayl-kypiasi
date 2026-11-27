@@ -48,21 +48,21 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
     <div className="flex-1 min-h-0 w-full native-scroll">
       <div className="max-w-6xl mx-auto px-4 py-6 md:px-6 pb-28">
         <div className="mb-6">
-        <h1 className="font-display font-bold text-2xl text-[#183138]">
+        <h1 className="font-display font-bold text-2xl text-[#18272C]">
           Архив расследования
         </h1>
-        <p className="text-sm text-[#4B646B] mt-1">
+        <p className="text-sm text-[#3E5257] mt-1">
           Здесь хранятся все изученные документы и твои цветные пометки для сравнения источников.
         </p>
       </div>
 
       {allSeenDocs.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E2DACB] p-10 text-center">
+        <div className="rounded-2xl bg-white border border-[#E4D7BD] p-10 text-center">
           <Archive className="w-10 h-10 text-[#7B8F95] mx-auto mb-3" aria-hidden="true" />
-          <h2 className="font-display font-bold text-lg text-[#183138]">
+          <h2 className="font-display font-bold text-lg text-[#18272C]">
             Архив пока пуст
           </h2>
-          <p className="text-sm text-[#4B646B] mt-1 max-w-md mx-auto">
+          <p className="text-sm text-[#3E5257] mt-1 max-w-md mx-auto">
             Начни расследование и открой первые документы — они автоматически появятся здесь для быстрого сравнения.
           </p>
         </div>
@@ -89,8 +89,8 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
                   }}
                   className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#183138] border-[#183138] text-white'
-                      : 'bg-white border-[#E2DACB] text-[#183138] hover:border-amber-500'
+                      ? 'bg-[#18272C] border-[#18272C] text-white'
+                      : 'bg-white border-[#E4D7BD] text-[#18272C] hover:border-amber-500'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs opacity-80 mb-1">

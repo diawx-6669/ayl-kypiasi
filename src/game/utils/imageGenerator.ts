@@ -153,10 +153,10 @@ export function generateDynamicSceneSvgUri(
   stage: InvestigationStage
 ): string {
   const paletteByStage: Record<InvestigationStage, [string, string, string]> = {
-    intro: ['#1A3640', '#2E5B66', '#F59E0B'],
+    intro: ['#1A3640', '#2E5B66', '#F2B45A'],
     inspection: ['#263A47', '#3D5E6D', '#FBBF24'],
     facts: ['#1E3A3A', '#2D5A57', '#38BDF8'],
-    comparison: ['#2E2C47', '#4B4870', '#F59E0B'],
+    comparison: ['#2E2C47', '#4B4870', '#F2B45A'],
     suspects: ['#38282B', '#5C4044', '#FB7185'],
     theory: ['#1F333C', '#345563', '#FBBF24'],
     accusation: ['#3A2322', '#5B3432', '#EF4444'],
@@ -174,9 +174,9 @@ export function generateDynamicSceneSvgUri(
     <rect width="800" height="450" fill="url(#g)"/>
     <circle cx="620" cy="120" r="64" fill="${glow}" opacity="0.22"/>
     <circle cx="620" cy="120" r="34" fill="${glow}" opacity="0.45"/>
-    <path d="M0 320 Q200 265 420 305 T800 285 L800 450 L0 450 Z" fill="#13252C" opacity="0.7"/>
+    <path d="M0 320 Q200 265 420 305 T800 285 L800 450 L0 450 Z" fill="#0D1B22" opacity="0.7"/>
     <path d="M0 365 Q280 330 560 365 T800 350 L800 450 L0 450 Z" fill="#0D1A20"/>
-    <rect x="90" y="210" width="160" height="145" rx="6" fill="#21353D" stroke="#F6F3EC" stroke-opacity="0.18"/>
+    <rect x="90" y="210" width="160" height="145" rx="6" fill="#21353D" stroke="#FBF6EC" stroke-opacity="0.18"/>
     <rect x="118" y="242" width="38" height="44" rx="3" fill="${glow}" opacity="0.85"/>
     <rect x="180" y="242" width="38" height="44" rx="3" fill="${glow}" opacity="0.6"/>
     <title>${safeTitle}</title>

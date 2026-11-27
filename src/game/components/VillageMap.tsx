@@ -97,18 +97,18 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
       {/* Header & Clean Unboxed Progress Counter */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#597178] mb-0.5">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#4F6266] mb-0.5">
             <span>Сезон 1</span>
             <span aria-hidden="true">·</span>
             <span>Карта маршрута аула Көктал</span>
           </div>
-          <h1 className="font-display font-bold text-xl sm:text-2xl md:text-3xl text-[#183138]">
+          <h1 className="font-display font-bold text-xl sm:text-2xl md:text-3xl text-[#18272C]">
             Путь следователя
           </h1>
         </div>
 
         <div className="w-full sm:w-64">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#183138] mb-1">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#18272C] mb-1">
             <span>Восстановлено мест</span>
             <span className="font-mono-tabular text-teal-800">
               {restoredCount} / {VILLAGE_LOCATIONS.length}
@@ -388,7 +388,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                   style={{ left: `${node.x}%`, top: `${node.y}%` }}
                   className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none"
                 >
-                  <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#183138] border-[3px] border-amber-500 shadow-lg flex flex-col items-center justify-center text-amber-200">
+                  <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#18272C] border-[3px] border-amber-500 shadow-lg flex flex-col items-center justify-center text-amber-200">
                     <ShieldAlert className="w-5 h-5 md:w-6 md:h-6 text-amber-400" aria-hidden="true" />
                     <span className="font-mono-tabular text-[9px] md:text-[10px] font-bold tracking-wider">
                       Б-04
@@ -432,7 +432,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                   <motion.div
                     animate={{ y: [0, -4, 0] }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute -top-6 -right-3 md:-top-8 md:-right-4 w-6 h-6 md:w-7 md:h-7 rounded-full border-2 border-white shadow-md overflow-hidden bg-[#183138] pointer-events-none"
+                    className="absolute -top-6 -right-3 md:-top-8 md:-right-4 w-6 h-6 md:w-7 md:h-7 rounded-full border-2 border-white shadow-md overflow-hidden bg-[#18272C] pointer-events-none"
                   >
                     <img
                       src="/img/maral_apai_portrait.webp"
@@ -464,9 +464,9 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                     isCompleted
                       ? 'bg-emerald-600 border-amber-300 text-white cursor-pointer'
                       : isCurrent
-                      ? 'bg-amber-500 border-[#FFFDF7] text-[#13252C] cursor-pointer ring-4 ring-amber-400/50'
+                      ? 'bg-amber-500 border-[#FFFDF7] text-[#0D1B22] cursor-pointer ring-4 ring-amber-400/50'
                       : isPlayable
-                      ? 'bg-[#183138] border-amber-400 text-white cursor-pointer hover:bg-[#234752]'
+                      ? 'bg-[#18272C] border-amber-400 text-white cursor-pointer hover:bg-[#1D3A43]'
                       : 'bg-[#CFC2A6] border-[#A79470] text-[#6E5A3C] cursor-not-allowed'
                   }`}
                 >
@@ -504,7 +504,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
       </div>
 
       {/* Mobile-First Thumb Case Dossier Cards */}
-      <h2 className="font-display font-bold text-lg text-[#183138] mb-3">
+      <h2 className="font-display font-bold text-lg text-[#18272C] mb-3">
         Доступные расследования
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -517,12 +517,12 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
             <motion.div
               key={c.id}
               whileHover={{ y: -2 }}
-              className="paper-surface rounded-xl border border-[#D8CCB4] p-4 flex flex-col justify-between shadow-sm"
+              className="paper-surface rounded-xl border border-[#D9C7A3] p-4 flex flex-col justify-between shadow-sm"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs text-[#597178] mb-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#4F6266] mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-[#183138]">Дело {c.number}</span>
+                    <span className="font-bold text-[#18272C]">Дело {c.number}</span>
                     <span aria-hidden="true">·</span>
                     <span>{c.gradeLevel} класс</span>
                   </div>
@@ -538,10 +538,10 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                   </div>
                 </div>
 
-                <h3 className="font-display font-bold text-base text-[#183138] mb-1">
+                <h3 className="font-display font-bold text-base text-[#18272C] mb-1">
                   {c.title}
                 </h3>
-                <p className="text-xs text-[#4B646B] leading-relaxed mb-4">
+                <p className="text-xs text-[#3E5257] leading-relaxed mb-4">
                   {c.readingFocus}
                 </p>
               </div>
@@ -555,8 +555,8 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                 }}
                 className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   isCompleted
-                    ? 'bg-[#EAE2D0] hover:bg-[#DFD4BC] text-[#183138]'
-                    : 'bg-[#183138] hover:bg-[#234752] text-white'
+                    ? 'bg-[#EAE2D0] hover:bg-[#DFD4BC] text-[#18272C]'
+                    : 'bg-[#18272C] hover:bg-[#1D3A43] text-white'
                 }`}
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
