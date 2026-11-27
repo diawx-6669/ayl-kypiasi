@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
-import { useRevealAll } from './lib/hooks';
+import { useRevealAll, useMagnetButtons } from './lib/hooks';
 import Hero from './sections/Hero';
 import Pisa from './sections/Pisa';
 import CaseFile from './sections/CaseFile';
@@ -49,6 +49,7 @@ function Lz({ C }: { C: LazyExoticComponent<ComponentType> }) {
 
 export default function App() {
   useRevealAll();
+  useMagnetButtons();
   return (
     <>
       <a className="skip-link" href="#main">К содержанию</a>

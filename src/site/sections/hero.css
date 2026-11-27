@@ -81,3 +81,23 @@
 @media (prefers-reduced-motion: reduce) {
   .na .na-l { transform: none; transition: none; }
 }
+
+/* ===== more life in the night ===== */
+.hero-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.hero-shoot { position: absolute; width: 140px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 240, 210, 0), rgba(255, 240, 210, 0.95));
+  transform: rotate(-18deg); animation: heroShoot 16.5s linear infinite; }
+@keyframes heroShoot {
+  0% { opacity: 0; translate: 0 0; }
+  1% { opacity: 1; }
+  5% { opacity: 0; translate: 320px 110px; }
+  100% { opacity: 0; translate: 320px 110px; }
+}
+.hero-flies2 { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-flies2 i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 10px 3px rgba(255, 210, 120, 0.65); opacity: 0; animation: heroFly2 8s ease-in-out infinite; }
+@keyframes heroFly2 { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: 0.95; } 50% { transform: translate(22px, -26px); opacity: 0.5; } 75% { opacity: 0.9; } 100% { opacity: 0; transform: translate(-12px, -54px); } }
+.hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(360px circle at var(--gx, 70%) var(--gy, 60%), rgba(255, 196, 110, 0.13), transparent 70%); }
+.na circle[r="44"] { animation: naMoon 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes naMoon { 50% { filter: drop-shadow(0 0 18px rgba(255, 233, 191, 0.7)); } }
+@media (prefers-reduced-motion: reduce) { .hero-sky, .hero-flies2, .hero-glow { display: none; } }

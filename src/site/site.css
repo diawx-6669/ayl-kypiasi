@@ -145,3 +145,11 @@ a { color: inherit; }
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='14' cy='14' r='10' fill='rgba(255,213,138,.18)' stroke='%23a8661c' stroke-width='3'/%3E%3Cpath d='M21.5 21.5 33 33' stroke='%23a8661c' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 14 14, zoom-in;
   }
 }
+
+/* staggered section heads: eyebrow → title → text */
+.sec-head > * { opacity: 0; transform: translateY(22px); transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out); }
+.sec-head > *:nth-child(2) { transition-delay: 0.1s; }
+.sec-head > *:nth-child(3) { transition-delay: 0.22s; }
+.sec-head.is-in > * { opacity: 1; transform: none; }
+.btn-primary { transition: translate 0.3s var(--ease-out), transform 0.25s var(--ease-out), box-shadow 0.25s; }
+@media (prefers-reduced-motion: reduce) { .sec-head > * { opacity: 1; transform: none; } }

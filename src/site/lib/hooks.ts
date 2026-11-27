@@ -25,7 +25,7 @@ export function useRevealAll() {
     const io = reduce ? null : new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io!.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -10% 0px' });
-    const scan = () => document.querySelectorAll('.reveal:not(.is-in):not([data-rv])').forEach((el) => {
+    const scan = () => document.querySelectorAll('.reveal:not(.is-in):not([data-rv]), .sec-head:not(.is-in):not([data-rv])').forEach((el) => {
       el.setAttribute('data-rv', '');
       if (io) io.observe(el); else el.classList.add('is-in');
     });
@@ -118,4 +118,24 @@ export function useAutoProgress<T extends HTMLElement>(ms: number, threshold = 0
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [ms, threshold, run]);
   return [ref, p, () => setRun((r) => r + 1)] as const;
+}
+
+/** Primary buttons lean towards the cursor (fine pointers only). */
+export function useMagnetButtons() {
+  useEffect(() => {
+    if (prefersReducedMotion() || typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) return;
+    const mv = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('.btn-primary');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.22}px ${(e.clientY - r.top - r.height / 2) * 0.3}px`;
+    };
+    const out = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('.btn-primary');
+      if (el) el.style.translate = '';
+    };
+    document.addEventListener('pointermove', mv, { passive: true });
+    document.addEventListener('pointerout', out, { passive: true });
+    return () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerout', out); };
+  }, []);
 }
