@@ -1,6 +1,6 @@
 # Ауыл құпиясы — Тайна аула · команда shreders · Órleu Hack 2026
 
-**Сайт:** https://orleu-hack-2026-155-shreders.vercel.app · **Игра:** /game · **Режим жюри:** /?jury=1 · **Дорожная карта:** /roadmap
+**Сайт:** https://orleu-hack-2026-155-shreders.vercel.app · **Игра:** /game · **Возможности:** /features · **Режим жюри:** /features?jury=1 · **Дорожная карта:** /roadmap
 
 Подробности для жюри — в [SUBMISSION.md](SUBMISSION.md).
 
@@ -10,7 +10,7 @@
 
 ## Стек
 
-React 19 · TypeScript · Vite 8 (многостраничная сборка: `/`, `/game`, `/roadmap`) · Tailwind 4 (игра) · CSS + рукописные SVG (сайт) · Motion · Service Worker (офлайн) · Vercel (хостинг + функция `api/witness.js` → Claude API). Шрифты Literata, Onest и JetBrains Mono лежат локально и поддерживают казахскую кириллицу.
+React 19 · TypeScript · Vite 8 (многостраничная сборка: `/`, `/features`, `/game`, `/roadmap`) · Tailwind 4 (игра) · CSS + рукописные SVG (сайт) · Motion · Service Worker (офлайн) · Vercel (хостинг + функция `api/witness.js` → Claude API). Шрифты Literata, Onest и JetBrains Mono лежат локально и поддерживают казахскую кириллицу.
 
 ## Как запустить
 
@@ -28,9 +28,10 @@ npm run build && npm run preview   # прод-сборка с офлайн-во�
 
 ## Структура проекта
 
-- `src/site/` — лендинг: `sections/` (первый экран, 36 из 100, дело из архива, аул, режим жюри, офлайн), `features/` (20 интерактивных фишек)
+- `src/home/` — главная страница
+- `src/site/` — страница /features: `sections/` (36 из 100, дело из архива, аул, режим жюри, офлайн), `features/` (20 интерактивных фишек)
 - `src/game/` — игра (движок, дела, компоненты)
-- `src/roadmap/` — дорожная карта (60 идей)
+- `src/roadmap/` — дорожная карта (72 идеи)
 - `src/shared/` — общие токены дизайна, шапка, симуляция сети, шаблон Service Worker
 - `api/witness.js` — серверная функция ИИ-свидетеля
 - `docs/kk-strings/` — казахские тексты для проверки носителем
