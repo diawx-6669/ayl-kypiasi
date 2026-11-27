@@ -1,0 +1,21 @@
+.fin { overflow: hidden; text-align: center; }
+.fin-glow { position: absolute; left: 50%; bottom: -40%; width: 120vw; height: 90%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(242, 180, 90, 0.28), transparent); pointer-events: none; animation: finGlow 6s ease-in-out infinite; }
+@keyframes finGlow { 50% { opacity: 0.6; transform: translateX(-50%) scale(1.05); } }
+.fin-inner { position: relative; display: grid; justify-items: center; }
+.fin-h { max-width: 18ch; }
+.fin .lede { margin-left: auto; margin-right: auto; }
+.fin-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; color: var(--paper-2); }
+.fin-foot { position: relative; background: var(--night-0); color: rgba(251, 246, 236, 0.65); padding: 44px 0 56px; font-size: 14px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.fin-foot-grid { display: grid; gap: 24px; }
+@media (min-width: 900px) { .fin-foot-grid { grid-template-columns: 1.1fr 0.8fr 1.4fr; } }
+.fin-brand { font-family: var(--font-display); font-size: 20px; color: var(--paper-2); }
+.fin-foot p { margin: 8px 0 0; line-height: 1.55; }
+.fin-links { display: grid; gap: 8px; align-content: start; }
+.fin-links a { text-decoration: none; color: rgba(251, 246, 236, 0.8); width: fit-content; }
+.fin-links a:hover { color: var(--ember); }
+.fin-b04 {
+  position: absolute; right: 18px; bottom: 14px; border: 1.5px solid rgba(164, 36, 28, 0.45); color: rgba(255, 140, 125, 0.4);
+  background: transparent; border-radius: 50%; width: 44px; height: 44px; font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  transform: rotate(-14deg); cursor: pointer; transition: color 0.3s, border-color 0.3s, transform 0.4s var(--ease-spring);
+}
+.fin-b04:hover { color: #ff8f7f; border-color: #ff8f7f; transform: rotate(0deg) scale(1.15); }
