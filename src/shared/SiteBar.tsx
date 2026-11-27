@@ -116,7 +116,7 @@ export function NetBanner() {
 }
 
 interface SiteBarProps {
-  current?: 'home' | 'game' | 'roadmap';
+  current?: 'home' | 'game' | 'roadmap' | 'features';
   /** extra element on the right (e.g. jury-mode button) */
   extra?: ReactNode;
   /** game shows a slim bar with "← на сайт" */
@@ -161,8 +161,8 @@ export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'nig
 
   const links = [
     { href: '/game', label: 'Игра', key: 'game' },
-    { href: '/#how', label: 'Как работает', key: 'how' },
-    { href: '/#teacher', label: 'Учителю', key: 'teacher' },
+    { href: '/features', label: 'Возможности', key: 'features' },
+    { href: '/features#teacher', label: 'Учителю', key: 'teacher' },
     { href: '/roadmap', label: 'Дорожная карта', key: 'roadmap' },
   ];
 

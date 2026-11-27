@@ -33,8 +33,8 @@ export default function Finale() {
           </div>
           <div className="fin-links">
             <a href="/game">Игра</a>
-            <a href="/#teacher">Учителю</a>
-            <a href="/#parents">Родителям</a>
+            <a href="/features#teacher">Учителю</a>
+            <a href="/features#parents">Родителям</a>
             <a href="/roadmap">Дорожная карта</a>
           </div>
           <div className="fin-honest">

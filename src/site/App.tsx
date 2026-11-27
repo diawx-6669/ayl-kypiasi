@@ -1,7 +1,6 @@
 import { Component, lazy, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
 import { useRevealAll } from './lib/hooks';
-import Hero from './sections/Hero';
 import Pisa from './sections/Pisa';
 import CaseFile from './sections/CaseFile';
 import AulRestore from './sections/AulRestore';
@@ -52,9 +51,14 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">К содержанию</a>
-      <SiteBar current="home" extra={<JuryMode.Button />} />
+      <SiteBar current="features" extra={<JuryMode.Button />} />
       <main id="main">
-        <Hero />
+        <section id="hero" className="sec sec--night feat-intro">
+          <div className="wrap">
+            <h1 className="h1 hero-title">20 возможностей</h1>
+            <p className="lede">Всё, что умеет «Ауыл құпиясы», в одном месте: живые демо для ученика, учителя и родителей. Нажмите «Режим жюри», чтобы пройти тур за 90 секунд.</p>
+          </div>
+        </section>
         <Pisa />
         <CaseFile />
         <Lz C={HowItWorks} />

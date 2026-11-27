@@ -66,3 +66,4 @@
   @keyframes jmInR { from { opacity: 0; transform: translateX(40px); } }
   .jm-crit-k { font-size: 11px; }
 }
+a.jm-btn { text-decoration: none; }

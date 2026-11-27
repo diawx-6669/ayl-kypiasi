@@ -1,0 +1,98 @@
+/* ===== Home: image-led story. One theme (night), one accent (ember), one radius (6px). ===== */
+.home { background: var(--night-0); color: var(--paper-2); }
+.home .h2 { color: var(--paper-2); max-width: 18ch; }
+.home .lede { color: rgba(251, 246, 236, 0.7); }
+
+/* hero */
+.hm-hero .hero-inner { max-width: var(--maxw); }
+.hm-hero .hero-title { display: block; font-size: clamp(52px, 9vw, 124px); line-height: 0.92; }
+.hm-hero .hero-sub { display: block; font-size: 0.36em; margin-top: 0.25em; }
+.hm-hero .hero-lede { max-width: 34ch; font-size: clamp(18px, 1.7vw, 21px); margin-top: 22px; }
+.hm-jury { color: var(--paper-2); --bd: rgba(251, 246, 236, 0.4); }
+
+/* problem: one giant number */
+.hm-problem { padding: clamp(90px, 14vw, 180px) 0; background: var(--night-0); }
+.hm-problem-grid { display: grid; gap: 24px; align-items: end; }
+@media (min-width: 860px) { .hm-problem-grid { grid-template-columns: auto 1fr; gap: 56px; } }
+.hm-big { display: flex; align-items: baseline; gap: 14px; line-height: 0.8; }
+.hm-big-n { font-family: var(--font-body); font-weight: 800; font-size: clamp(150px, 26vw, 330px); letter-spacing: -0.07em; color: var(--ember); font-variant-numeric: tabular-nums; }
+.hm-big-of { font-size: clamp(20px, 2.4vw, 30px); font-weight: 600; color: rgba(251, 246, 236, 0.55); }
+.hm-problem-text { padding-bottom: 12px; }
+.hm-problem .h2 { max-width: 16ch; }
+.hm-src { margin: 18px 0 0; font-size: 13px; color: rgba(251, 246, 236, 0.4); }
+
+/* three steps on real illustrations, asymmetric */
+.hm-how { padding: 0 0 clamp(90px, 12vw, 150px); }
+.hm-how-h { margin-bottom: 36px; }
+.hm-how-grid { display: grid; gap: 16px; }
+@media (min-width: 860px) {
+  .hm-how-grid { grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto; gap: 20px; }
+  .hm-step--0 { grid-row: span 2; }
+  .hm-step--0 .hm-step-img { aspect-ratio: 4 / 4.4; }
+}
+.hm-step { margin: 0; position: relative; border-radius: 6px; overflow: hidden; background: var(--night-2); }
+.hm-step-img { aspect-ratio: 16 / 9; overflow: hidden; }
+.hm-step-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+.hm-step:hover .hm-step-img img { transform: scale(1.04); }
+.hm-step figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 22px 20px; display: grid; gap: 4px;
+  background: linear-gradient(180deg, transparent, rgba(6, 12, 15, 0.92));
+}
+.hm-step figcaption b { font-size: clamp(26px, 3vw, 38px); font-weight: 800; letter-spacing: -0.03em; }
+.hm-step figcaption span { font-size: 15.5px; line-height: 1.45; color: rgba(251, 246, 236, 0.8); max-width: 40ch; }
+
+/* the case scene sits on its desk; give it room */
+.home .cf { border-top: 0; }
+
+/* real game */
+.hm-real { padding: clamp(90px, 12vw, 160px) 0; background: linear-gradient(180deg, var(--night-0), #0f1f26); overflow: hidden; }
+.hm-real-grid { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 980px) { .hm-real-grid { grid-template-columns: 0.8fr 1.2fr; } }
+.hm-real-text .btn { margin-top: 28px; }
+.hm-devices { position: relative; padding: 0 0 40px; }
+.hm-browser { border-radius: 6px; overflow: hidden; background: #e9e3d6; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); }
+.hm-browser-bar { height: 26px; display: flex; gap: 6px; align-items: center; padding: 0 10px; background: #d9d1c0; }
+.hm-browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(24, 39, 44, 0.25); }
+.hm-browser img { display: block; width: 100%; height: auto; }
+.hm-devices .hm-browser { width: 88%; }
+.hm-phone {
+  position: absolute; right: 0; bottom: 0; width: 30%; min-width: 120px; border-radius: 22px; padding: 6px; background: #050b0e;
+  box-shadow: 0 0 0 1.5px #2a3a40, 0 40px 80px -20px rgba(0, 0, 0, 0.9);
+}
+.hm-phone img { display: block; width: 100%; border-radius: 17px; }
+
+/* teacher */
+.hm-teacher { padding: clamp(90px, 12vw, 160px) 0; background: #0f1f26; }
+.hm-teacher-head { display: grid; gap: 22px; align-items: center; margin-bottom: 40px; }
+@media (min-width: 760px) { .hm-teacher-head { grid-template-columns: 120px 1fr; } }
+.hm-maral { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--ember); }
+.hm-browser--wide { max-width: 1100px; }
+.hm-teacher-more { margin: 26px 0 0; color: rgba(251, 246, 236, 0.7); max-width: 70ch; }
+.hm-teacher-more a, .hm-link { color: var(--ember); font-weight: 650; text-underline-offset: 4px; }
+
+/* map: full-bleed screenshot with text over the fade */
+.hm-map { position: relative; background: var(--night-0); padding-bottom: clamp(70px, 10vw, 120px); }
+.hm-map-img { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
+.hm-map-img img { width: 100%; border-radius: 6px; display: block; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); }
+.hm-map-text { margin-top: 40px; }
+.hm-link { display: inline-block; margin-top: 18px; font-size: 18px; }
+
+/* offline band */
+.hm-offline { padding: clamp(70px, 9vw, 110px) 0; background: #0f1f26; border-top: 1px solid rgba(255, 255, 255, 0.06); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.hm-offline-grid { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 900px) { .hm-offline-grid { grid-template-columns: 1.2fr 1fr; } }
+.hm-offline-ctl { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--paper-2); }
+
+/* finale over the spring illustration */
+.home .fin {
+  background: linear-gradient(180deg, var(--night-0) 0%, rgba(8, 16, 20, 0.55) 40%, rgba(8, 16, 20, 0.85) 100%), url('/img/scene_aul_spring_bridge.webp') center 60% / cover;
+  padding: clamp(120px, 16vw, 220px) 0;
+}
+.home .fin-glow { display: none; }
+
+@media (max-width: 759px) {
+  .hm-hero .hero-title { font-size: 52px; }
+  .hm-devices .hm-browser { width: 100%; }
+  .hm-phone { width: 38%; right: -6px; bottom: -10px; }
+  .hm-step figcaption { padding: 50px 16px 16px; }
+}
