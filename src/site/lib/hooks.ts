@@ -96,3 +96,26 @@ export function useStickyProgress<T extends HTMLElement>() {
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 /** maps p from [a,b] to [0,1] */
 export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+
+/** Time-driven 0..1 progress that auto-plays once the element is visible (no scrolling needed). */
+export function useAutoProgress<T extends HTMLElement>(ms: number, threshold = 0.35) {
+  const ref = useRef<T | null>(null);
+  const [p, setP] = useState(0);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (prefersReducedMotion()) { setP(1); return; }
+    let raf = 0; let started = false;
+    const play = () => {
+      started = true; const t0 = performance.now();
+      const tick = (t: number) => { const k = Math.min(1, (t - t0) / ms); setP(k); if (k < 1) raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    };
+    if (run > 0) { setP(0); play(); return () => cancelAnimationFrame(raf); }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { io.disconnect(); play(); } }, { threshold });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [ms, threshold, run]);
+  return [ref, p, () => setRun((r) => r + 1)] as const;
+}

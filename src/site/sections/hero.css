@@ -38,7 +38,10 @@
 }
 .hero-scroll i { width: 1.5px; height: 34px; background: linear-gradient(var(--ember), transparent); animation: heroDrip 2s infinite var(--ease-in-out); transform-origin: top; }
 @keyframes heroDrip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
-@media (min-width: 760px) { .hero-scroll { display: flex; } }
+.hero-scroll { display: flex; z-index: 2; font-size: 12px; color: var(--glow); padding: 10px 16px; border-radius: 10px; background: rgba(8, 18, 23, 0.55); border: 1px solid rgba(242, 180, 90, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); white-space: nowrap; }
+.hero-scroll i { display: none; }
+.hero-scroll::after { content: '↓'; font-size: 18px; line-height: 1; animation: heroBob 1.4s ease-in-out infinite; }
+@keyframes heroBob { 50% { transform: translateY(5px); } }
 
 /* ---- scene animation & parallax ---- */
 .na .na-l {

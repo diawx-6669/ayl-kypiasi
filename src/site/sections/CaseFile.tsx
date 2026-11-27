@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { useStickyProgress, seg } from '../lib/hooks';
+import { useAutoProgress, seg } from '../lib/hooks';
 import './casefile.css';
 
 /* ---- Case №1 evidence (real data from the game, src/game/data/cases.ts) ---- */
@@ -119,7 +119,7 @@ function SuspectPhoto() {
 }
 
 export default function CaseFile() {
-  const [ref, p] = useStickyProgress<HTMLElement>();
+  const [ref, p, replay] = useAutoProgress<HTMLElement>(9000, 0.45);
   const mobile = useMobile();
   const L = mobile ? MOB : DESK;
   const fitRef = useRef<HTMLDivElement>(null);
@@ -273,8 +273,13 @@ export default function CaseFile() {
               </p>
             ))}
           </div>
-          <div className="cf-progress" aria-hidden="true">
-            <i style={{ transform: `scaleX(${p})` }} />
+          <div className="cf-progress-row">
+            <div className="cf-progress" aria-hidden="true">
+              <i style={{ transform: `scaleX(${p})` }} />
+            </div>
+            <button type="button" className="btn btn-sm cf-replay" onClick={replay} disabled={p > 0 && p < 1}>
+              ↻ Ещё раз
+            </button>
           </div>
         </div>
       </div>

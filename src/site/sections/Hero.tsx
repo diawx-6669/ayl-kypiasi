@@ -74,7 +74,7 @@ export default function Hero() {
         </ul>
       </div>
       <a href="#pisa" className="hero-scroll" aria-label="Листать дальше">
-        <span>листайте — в ауле зажигаются окна</span>
+        <span>листайте вниз</span>
         <i aria-hidden="true" />
       </a>
     </section>

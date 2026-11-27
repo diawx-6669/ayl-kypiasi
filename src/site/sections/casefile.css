@@ -1,5 +1,5 @@
-.cf { position: relative; height: 460vh; background: radial-gradient(120% 80% at 50% 40%, #f6eedd 0%, var(--paper) 55%, #e6d6b6 100%); color: var(--ink); }
-.cf-sticky { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; padding-top: calc(var(--bar-h) + 8px); overflow: hidden; }
+.cf { position: relative; background: radial-gradient(120% 80% at 50% 40%, #f6eedd 0%, var(--paper) 55%, #e6d6b6 100%); color: var(--ink); }
+.cf-sticky { position: relative; height: 100svh; min-height: 620px; display: flex; flex-direction: column; padding-top: calc(var(--bar-h) + 8px); overflow: hidden; }
 .cf-head { flex: none; }
 .cf-h { font-size: clamp(26px, 3.2vw, 42px); max-width: 30ch; margin-top: 8px; }
 .cf-fit { position: relative; flex: 1 1 auto; min-height: 0; margin: 8px var(--gutter) 0; }
@@ -119,7 +119,6 @@
 .cf-progress i { display: block; height: 100%; background: var(--thread); transform-origin: left; }
 
 @media (max-width: 759px) {
-  .cf { height: 420vh; }
   .cf-h { font-size: 24px; }
   .cf-fit { margin: 6px 6px 0; }
   .cf-doc { padding: 10px 11px 9px; font-size: 12.5px; line-height: 1.35; }
@@ -142,3 +141,7 @@
   .cf-board.is-slam { animation: none; }
   .cf-board.is-slam .cf-stamp { animation: none; opacity: 0.92; transform: rotate(-12deg); }
 }
+
+.cf-progress-row { display: flex; align-items: center; gap: 14px; }
+.cf-progress-row .cf-progress { flex: 1; }
+.cf-replay { flex: none; }

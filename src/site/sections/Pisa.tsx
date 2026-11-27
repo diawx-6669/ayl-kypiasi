@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useStickyProgress, seg } from '../lib/hooks';
+import { useAutoProgress, seg } from '../lib/hooks';
 import './pisa.css';
 
 type Win = { x: number; y: number; i: number };
@@ -75,9 +75,9 @@ function Scene({ lit, mobile }: { lit: number; mobile: boolean }) {
 }
 
 export default function Pisa() {
-  const [ref, p] = useStickyProgress<HTMLElement>();
-  const lit = Math.round(36 * seg(p, 0.12, 0.62));
-  const phase = p < 0.12 ? 0 : p < 0.66 ? 1 : 2;
+  const [ref, p, replay] = useAutoProgress<HTMLElement>(4200, 0.45);
+  const lit = Math.round(36 * seg(p, 0.15, 0.75));
+  const phase = p < 0.15 ? 0 : p < 0.8 ? 1 : 2;
   const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 759px)').matches;
 
   return (
@@ -105,6 +105,11 @@ export default function Pisa() {
             <br />
             <span className="mono">Источник: OECD, PISA 2022 Results, Country Note: Kazakhstan</span>
           </p>
+          {p >= 1 && (
+            <button type="button" className="btn btn-dark btn-sm pisa-replay" onClick={replay}>
+              ↻ Повторить
+            </button>
+          )}
         </div>
       </div>
     </section>

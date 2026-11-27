@@ -1,5 +1,5 @@
-.pisa { position: relative; height: 300vh; background: var(--night-0); color: var(--paper-2); }
-.pisa-sticky { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 3vh, 32px); overflow: hidden; padding-top: var(--bar-h); }
+.pisa { position: relative; background: var(--night-0); color: var(--paper-2); }
+.pisa-sticky { position: relative; min-height: 100svh; padding-bottom: 40px; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 3vh, 32px); overflow: hidden; padding-top: var(--bar-h); }
 .pisa-top { position: relative; }
 .pisa-h { position: relative; min-height: 2.3em; font-size: clamp(30px, 3.8vw, 50px); }
 .pisa-phase { position: absolute; inset: 0 auto auto 0; opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), filter 0.6s; max-width: 26ch; }
@@ -23,7 +23,8 @@
 .pisa-note b { color: var(--glow); }
 .pisa-note .mono { font-size: 11px; letter-spacing: 0.06em; color: rgba(251, 246, 236, 0.45); }
 @media (max-width: 759px) {
-  .pisa { height: 260vh; }
   .pisa-h { min-height: 3.3em; font-size: 30px; }
   .pisa-scene.is-m { max-height: 42svh; margin: 0 auto; }
 }
+
+.pisa-replay { justify-self: start; }
