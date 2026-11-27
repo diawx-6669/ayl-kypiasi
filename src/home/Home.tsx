@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react';
 import { SiteBar, NetBanner, NetToggle } from '../shared/SiteBar';
-import { prefersReducedMotion, useInView, useCountUp } from '../site/lib/hooks';
+import { useInView, useCountUp } from '../site/lib/hooks';
 import CaseFile from '../site/sections/CaseFile';
 import Finale from '../site/sections/Finale';
 import '../site/sections/hero.css';
@@ -14,51 +13,50 @@ function JuryLink({ className = 'btn btn-ghost btn-lg hm-jury' }: { className?: 
   );
 }
 
-function useParallax(ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-    });
-    io.observe(el);
-    const fine = window.matchMedia('(pointer: fine)').matches;
-    const onMove = (e: PointerEvent) => {
-      if (!fine) return;
-      el.style.setProperty('--mx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => {
-      io.disconnect();
-      window.removeEventListener('pointermove', onMove);
-    };
-  }, [ref]);
+function LiveCase() {
+  return (
+    <div className="lc" aria-label="Как раскрывается дело: две строки противоречат друг другу">
+      <div className="lc-stage">
+        <article className="lc-doc lc-doc--a">
+          <span className="lc-kind">Расписание</span>
+          <b className="lc-title">Автобус №12, аул → райцентр</b>
+          <p><span>Послеобеденный</span><span>16:15</span></p>
+          <p className="lc-hl lc-hl--a"><span>Вечерний</span><span>17:40</span></p>
+          <p><span>В пути</span><span>35 мин</span></p>
+        </article>
+        <article className="lc-doc lc-doc--b">
+          <span className="lc-kind">Объяснительная</span>
+          <b className="lc-title">Данияр, 9 «А»</b>
+          <p>Я зашёл в школу после четырёх, взял куртку и ушёл.</p>
+          <p className="lc-hl lc-hl--b">В 17:30 я уже был в райцентре на тренировке.</p>
+        </article>
+        <svg className="lc-thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M55 29 C 72 40, 30 66, 47 84" pathLength={1} />
+        </svg>
+        <span className="lc-label">не сходится</span>
+        <div className="lc-stamp" aria-hidden="true">РАСКРЫТО</div>
+      </div>
+    </div>
+  );
 }
 
 function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  useParallax(ref);
   return (
-    <section id="hero" className="hero hm-hero" ref={ref}>
-      <div className="hero-art" aria-hidden="true">
-        <img src="/img/title_aul_keyart.webp" alt="" width={1376} height={768} fetchPriority="high" />
-      </div>
-      <div className="hero-flies" aria-hidden="true">
-        {Array.from({ length: 14 }, (_, i) => (
-          <i key={i} style={{ left: `${48 + ((i * 37) % 50)}%`, top: `${50 + ((i * 23) % 40)}%`, animationDelay: `${(i * 0.73) % 6}s`, animationDuration: `${6 + (i % 5)}s` }} />
-        ))}
-      </div>
-      <div className="hero-shade" />
-      <div className="wrap hero-inner">
-        <h1 className="h1 hero-title">
-          Ауыл құпиясы
-          <em className="hero-sub">тайна аула</em>
-        </h1>
-        <p className="lede hero-lede">Детектив для 7–9 классов. Дело раскрывается только внимательным чтением документов.</p>
-        <div className="hero-cta">
-          <a className="btn btn-primary btn-lg" href="/game">Играть</a>
-          <JuryLink />
+    <section id="hero" className="hm-hero2">
+      <div className="hm-lamp" aria-hidden="true" />
+      <div className="wrap hm-hero2-grid">
+        <div className="hm-hero2-text">
+          <h1 className="hm-title">
+            Ауыл құпиясы
+            <em>тайна аула</em>
+          </h1>
+          <p className="hm-sub">Детектив для 7–9 классов. Дело раскрывается только внимательным чтением документов.</p>
+          <div className="hero-cta">
+            <a className="btn btn-primary btn-lg" href="/game">Играть</a>
+            <JuryLink />
+          </div>
         </div>
+        <LiveCase />
       </div>
     </section>
   );
