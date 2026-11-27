@@ -194,3 +194,73 @@ a { color: inherit; }
     radial-gradient(70% 50% at 85% 0%, rgba(242, 180, 90, 0.07), transparent 70%),
     radial-gradient(60% 50% at 0% 100%, rgba(47, 140, 132, 0.08), transparent 70%);
 }
+
+/* =====================================================================
+   DE-SLOP PASS (final layer)
+   1) one theme: night desk; paper exists only as objects (docs, cards, newspaper)
+   2) grotesk headlines, no highlighted words
+   3) eyebrows only where they carry meaning
+   ===================================================================== */
+.sec--paper, .sec--paper2, .cs, .rc, .dc, .np, .tt, .dq, .hw { background-image: none; }
+.sec--paper, .sec--paper2 { background-color: var(--night-1); color: var(--ink); }
+.sec--paper .sec-head, .sec--paper2 .sec-head, .sec--paper .h2, .sec--paper2 .h2 { color: var(--paper-2); }
+.sec--night { background-color: var(--night-1); }
+.sec--night2 { background-color: #10222a; }
+.sec--night, .sec--night2 { background-image: none; }
+.sec--paper .lede, .sec--paper2 .lede { color: rgba(251, 246, 236, 0.7); }
+.sec { border-top: 1px solid rgba(255, 255, 255, 0.05); }
+
+.h1, .h2, .h3 {
+  font-family: var(--font-body); font-weight: 750; letter-spacing: -0.035em; font-variation-settings: normal;
+}
+.h2 { font-size: clamp(30px, 4.4vw, 54px); line-height: 1.05; max-width: 20ch; }
+.sec-head--center .h2 { margin-left: auto; margin-right: auto; }
+.h1 em:not(.hero-sub), .h2 em, .sec--night .h2 em, .sec--night2 .h2 em, .pisa .h2 em, .cf .h2 em {
+  background: none !important; color: inherit !important; font-style: normal; padding: 0;
+}
+.hero-title { font-family: var(--font-body); font-weight: 800; letter-spacing: -0.045em; }
+.hero-sub { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+
+/* eyebrows: hidden except hero + chapters that need orientation */
+.eyebrow { display: none; }
+.hero .eyebrow, #case .eyebrow, #teacher .eyebrow, #offline .eyebrow { display: inline-flex; }
+.eyebrow { transform: none; border: 0; padding: 0; background: none !important; font-size: 12px; letter-spacing: 0.08em; color: var(--ember) !important; }
+
+/* calmer chrome: no glows, no pulsing dots */
+.btn-primary { box-shadow: none; }
+.btn-primary:hover { box-shadow: none; background: var(--glow); }
+.hero-rec, .jm-dot { animation: none; }
+.pisa-n { text-shadow: none; }
+
+/* text that sits directly on the (now dark) section background */
+.hw-step, .hw-step h3, .hw-step p, .hw-kk, .dc-note, .dc-reset, .dc-wd, .dq-tips li, .dq-tips b,
+.tt-tab-s, .tt-panel-lede, .tt-lp-note, .tt-mg-hint, .tt-mg-now, .tt-ac-foot p, .tt-ac-label, .rc-hint,
+.tt-field > span, .tt-field > label, .tt-field-l, .cs-hint, .np-foot { color: rgba(251, 246, 236, 0.72) !important; }
+.hw-step h3 { color: var(--paper-2) !important; }
+.hw-step--return { background: rgba(242, 180, 90, 0.08); border-color: rgba(242, 180, 90, 0.3); }
+.hw-return-label { fill: rgba(251, 246, 236, 0.6); stroke: var(--night-1); }
+.hw-track { stroke: rgba(255, 255, 255, 0.06); }
+.hw-node-bg { fill: #1b3139; stroke: rgba(242, 180, 90, 0.35); }
+.tt-tab { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.1); color: rgba(251, 246, 236, 0.75); }
+.tt-tab.is-on { color: var(--ink); }
+.tt-tab.is-on .tt-tab-s { color: var(--ink-3) !important; }
+.tt-seg { background: rgba(255, 255, 255, 0.06) !important; }
+.tt-seg button { color: rgba(251, 246, 236, 0.75); }
+.tt-mg-track { background: rgba(255, 255, 255, 0.1); }
+.tt-mg-head { background: var(--paper-2); }
+.dc-streak.card { color: var(--ink); }
+#main .hw-return-label { fill: rgba(251, 246, 236, 0.6); stroke: var(--night-1); }
+#main .hw-track { stroke: rgba(255, 255, 255, 0.06); }
+#main .hw-node-bg { fill: #1b3139; stroke: rgba(242, 180, 90, 0.35); }
+#main .tt-tab { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.12); color: rgba(251, 246, 236, 0.8); }
+#main .tt-tab.is-on { background: var(--paper-2); color: var(--ink); }
+#main .tt-seg { background: rgba(255, 255, 255, 0.06); }
+#main .tt-seg button { color: rgba(251, 246, 236, 0.75); }
+#main .tt-seg button[aria-checked='true'], #main .tt-seg button[aria-selected='true'] { background: var(--ember); color: var(--night-1); }
+#main .tt-mg-track { background: rgba(255, 255, 255, 0.1); }
+#main .hero .eyebrow, #main .hero-facts { display: none; }
+#main .sec--paper .btn:not(.btn-primary):not(.btn-dark), #main .sec--paper2 .btn:not(.btn-primary):not(.btn-dark) {
+  --bg: rgba(255, 255, 255, 0.06); --fg: var(--paper-2); --bd: rgba(255, 255, 255, 0.22);
+}
+#main .sec--paper .card .btn:not(.btn-primary), #main .sec--paper2 .card .btn:not(.btn-primary),
+#main .dq-card .btn:not(.btn-primary), #main .dc-card .btn:not(.btn-primary) { --bg: var(--paper-2); --fg: var(--ink); --bd: rgba(24, 39, 44, 0.2); }
