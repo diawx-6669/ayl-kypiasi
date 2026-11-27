@@ -81,38 +81,3 @@
 @media (prefers-reduced-motion: reduce) {
   .na .na-l { transform: none; transition: none; }
 }
-
-/* ===== illustrated key-art hero ===== */
-.hero-art { position: absolute; inset: -4% -2% -2%; z-index: -3; overflow: hidden;
-  transform: translate3d(calc(var(--mx, 0) * -10px), calc(var(--sy, 0) * 0.25px), 0); transition: transform 0.3s linear; }
-.hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%;
-  animation: heroKen 28s ease-in-out infinite alternate, heroScene 2.2s var(--ease-out) both; filter: saturate(1.08) contrast(1.04); }
-@keyframes heroKen { from { transform: scale(1.04); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
-.hero-shade {
-  background:
-    linear-gradient(90deg, rgba(8, 16, 20, 0.92) 0%, rgba(8, 16, 20, 0.78) 30%, rgba(8, 16, 20, 0.25) 58%, transparent 75%),
-    linear-gradient(180deg, rgba(8, 16, 20, 0.55) 0%, transparent 22%, transparent 70%, var(--night-0) 100%) !important;
-}
-.hero { align-items: center; padding-bottom: clamp(90px, 14vh, 140px); background: var(--night-0); }
-.hero-flies { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.hero-flies i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffe2a0;
-  box-shadow: 0 0 10px 3px rgba(255, 210, 120, 0.7); opacity: 0; animation: heroFly 7s ease-in-out infinite; }
-@keyframes heroFly {
-  0% { opacity: 0; transform: translate(0, 0); }
-  20% { opacity: 0.9; }
-  50% { transform: translate(24px, -30px); opacity: 0.5; }
-  80% { opacity: 0.9; }
-  100% { opacity: 0; transform: translate(-10px, -60px); }
-}
-.hero-title { text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4); }
-@media (max-width: 759px) {
-  .hero { padding-top: calc(var(--bar-h) + 34vh); padding-bottom: 72px; align-items: flex-start; background: var(--night-0); }
-  .hero-art { inset: 0 0 auto 0; height: 66vh; }
-  .hero-art img { object-position: 74% 55%; }
-  .hero-shade { background: linear-gradient(180deg, rgba(8, 16, 20, 0.55) 0%, transparent 14%, transparent 30%, rgba(8, 16, 20, 0.8) 48%, var(--night-0) 64%) !important; }
-  .hero-flies { bottom: auto; height: 60vh; }
-  .hero-eyebrow { font-size: 10px; }
-}
-@media (max-width: 420px) { .sb .jm-btn { display: none; } }
-@media (prefers-reduced-motion: reduce) { .hero-art img, .hero-flies i { animation: none; } .hero-art { transform: none; } }
-@media (max-width: 759px) { .hero-eyebrow { display: none; } }

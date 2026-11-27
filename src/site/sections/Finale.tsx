@@ -13,9 +13,9 @@ export default function Finale() {
         <div className="wrap fin-inner">
           <span className="eyebrow">Дело №1 ждёт</span>
           <h2 className="h2 fin-h">
-            Первое дело занимает <em>десять минут</em>
+            Десять минут — и вы <em>раскроете первое дело</em> сами
           </h2>
-          <p className="lede">Без регистрации и на любом телефоне. После первого открытия интернет не нужен.</p>
+          <p className="lede">Без регистрации, на любом телефоне, на русском и казахском. После первого открытия — без интернета.</p>
           <div className="fin-cta">
             <a className="btn btn-primary btn-lg" href="/game">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" fill="currentColor" /></svg>
@@ -33,8 +33,8 @@ export default function Finale() {
           </div>
           <div className="fin-links">
             <a href="/game">Игра</a>
-            <a href="/features#teacher">Учителю</a>
-            <a href="/features#parents">Родителям</a>
+            <a href="/#teacher">Учителю</a>
+            <a href="/#parents">Родителям</a>
             <a href="/roadmap">Дорожная карта</a>
           </div>
           <div className="fin-honest">

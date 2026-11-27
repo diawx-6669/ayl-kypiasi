@@ -145,27 +145,3 @@
 .cf-progress-row { display: flex; align-items: center; gap: 14px; }
 .cf-progress-row .cf-progress { flex: 1; }
 .cf-replay { flex: none; }
-
-/* ===== cinematic desk under a warm lamp ===== */
-.cf {
-  background:
-    radial-gradient(55% 60% at 50% 52%, rgba(255, 196, 110, 0.32) 0%, rgba(255, 170, 80, 0.08) 45%, transparent 70%),
-    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 9px, rgba(255, 255, 255, 0.025) 9px 10px, transparent 10px 23px),
-    linear-gradient(180deg, #1a130d 0%, #2b1f15 40%, #22180f 100%);
-  color: var(--paper-2);
-}
-.cf .h2 { color: var(--paper-2); }
-.cf .eyebrow { color: var(--ember); background: rgba(242, 180, 90, 0.07); }
-.cf .h2 em { background-image: linear-gradient(100deg, transparent 0.1em, var(--ember) 0.15em, var(--ember) calc(100% - 0.2em), transparent calc(100% - 0.1em)); color: var(--glow); }
-.cf-captions p { color: rgba(251, 246, 236, 0.8); }
-.cf-captions .mono { color: var(--ember); }
-.cf-progress { background: rgba(255, 255, 255, 0.12); }
-.cf-progress i { background: var(--ember); }
-.cf-doc { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 26px 40px -16px rgba(0, 0, 0, 0.75), 0 3px 8px rgba(0, 0, 0, 0.35); }
-.cf-suspect { box-shadow: 0 26px 40px -16px rgba(0, 0, 0, 0.75); }
-.cf-thread-label { fill: #ffb4a6; stroke: #22180f; }
-.cf-thread { stroke: #d8433a; }
-.cf-stamp { mix-blend-mode: normal; color: #e0483d; border-color: #e0483d; text-shadow: 0 0 1px rgba(0, 0, 0, 0.3); background: rgba(34, 24, 15, 0.15); }
-.cf-replay { --bg: rgba(255, 255, 255, 0.06); --fg: var(--paper-2); --bd: rgba(255, 255, 255, 0.2); }
-.cf-cabinet { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8); }
-.cf-doc, .cf-suspect, .cf-folder-page, .cf-drawer span { color: var(--ink); }

@@ -39,7 +39,7 @@ function offlineServiceWorker(): Plugin {
 function mpaRoutes(): Plugin {
   const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
     const u = req.url || '';
-    const m = u.match(/^\/(game|roadmap|features)\/?(\?.*)?$/);
+    const m = u.match(/^\/(game|roadmap)\/?(\?.*)?$/);
     if (m) req.url = `/${m[1]}/index.html${m[2] || ''}`;
     next();
   };
@@ -64,7 +64,6 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
         game: path.resolve(__dirname, 'game/index.html'),
         roadmap: path.resolve(__dirname, 'roadmap/index.html'),
-        features: path.resolve(__dirname, 'features/index.html'),
       },
     },
   },
