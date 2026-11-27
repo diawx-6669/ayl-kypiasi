@@ -196,3 +196,5 @@
   .hm-hero2-grid .lc { order: -1; width: min(420px, 92%); }
 }
 .lc-thread path { vector-effect: none; stroke-width: 0.75; }
+.home #case .eyebrow { display: none; }
+.home .hm-step figcaption b { font-weight: 750; }

@@ -8,7 +8,7 @@ import './home.css';
 function JuryLink({ className = 'btn btn-ghost btn-lg hm-jury' }: { className?: string }) {
   return (
     <a className={className} href="/features?jury=1">
-      Тур для жюри, 90 сек
+      Тур для жюри
     </a>
   );
 }
@@ -50,7 +50,7 @@ function Hero() {
             Ауыл құпиясы
             <em>тайна аула</em>
           </h1>
-          <p className="hm-sub">Детектив для 7–9 классов. Дело раскрывается только внимательным чтением документов.</p>
+          <p className="hm-sub">Школьный детектив для 7–9 классов. Читаешь расписание и показания и находишь, кто соврал.</p>
           <div className="hero-cta">
             <a className="btn btn-primary btn-lg" href="/game">Играть</a>
             <JuryLink />
@@ -74,7 +74,7 @@ function Problem() {
         </div>
         <div className="hm-problem-text">
           <h2 className="h2">подростков в Казахстане читают на базовом уровне.</h2>
-          <p className="lede">В среднем по странам ОЭСР таких 74. Остальные видят слова, но не понимают, что из них следует.</p>
+          <p className="lede">В среднем по странам ОЭСР таких 74. Остальные читают слова, но не понимают, что из них следует.</p>
           <p className="hm-src">OECD, PISA 2022, Country Note: Kazakhstan</p>
         </div>
       </div>
@@ -84,15 +84,15 @@ function Problem() {
 
 const STEPS = [
   { img: '/img/scene_school_hallway.webp', t: 'Читай', d: 'Объявление директора, расписание, чек. Ученик выделяет важное маркером.' },
-  { img: '/img/scene_aul_bus_stop.webp', t: 'Сверяй', d: 'Автобус уходит в 17:40, а свидетель видел ученика в 17:35. Что-то не сходится.' },
-  { img: '/img/scene_canteen_ledger.webp', t: 'Докажи', d: 'Версия засчитывается только с двумя документами и объяснением.' },
+  { img: '/img/scene_aul_bus_stop.webp', t: 'Сверяй', d: 'Автобус уходит в 17:40, а свидетель видел ученика на остановке в 17:35.' },
+  { img: '/img/scene_canteen_ledger.webp', t: 'Докажи', d: 'Выбираешь виновного, две улики и объясняешь, где противоречие.' },
 ];
 
 function HowPlays() {
   return (
     <section className="hm-how">
       <div className="wrap">
-        <h2 className="h2 hm-how-h">Три шага, как у настоящего следователя</h2>
+        <h2 className="h2 hm-how-h">Читаешь. Сверяешь. Доказываешь.</h2>
         <div className="hm-how-grid">
           {STEPS.map((s, i) => (
             <figure key={s.t} className={`hm-step hm-step--${i}`}>
@@ -116,8 +116,8 @@ function RealGame() {
     <section className="hm-real">
       <div className="wrap hm-real-grid">
         <div className="hm-real-text">
-          <h2 className="h2">Это уже работающая игра, а не макет</h2>
-          <p className="lede">Девять дел сезона, карта аула, архив улик, подсказки Марал апай. На русском и казахском, на любом телефоне.</p>
+          <h2 className="h2">Игра уже готова</h2>
+          <p className="lede">Девять дел, карта аула, архив улик и подсказки Марал апай. Русский и казахский. Работает на любом телефоне.</p>
           <a className="btn btn-primary" href="/game">Открыть дело №1</a>
         </div>
         <div className="hm-devices">
@@ -142,7 +142,7 @@ function Teacher() {
           <img className="hm-maral" src="/img/maral_apai_portrait.webp" alt="Марал апай" loading="lazy" width={160} height={160} />
           <div>
             <h2 className="h2">Учитель видит, где именно споткнулось чтение</h2>
-            <p className="lede">Не балл, а шаг: не нашёл факт, не сопоставил источники или не смог доказать. И что дать классу завтра.</p>
+            <p className="lede">Панель показывает, на каком шаге ошибся ученик: найти факт, сопоставить источники или доказать версию. И подсказывает, какое дело дать классу завтра.</p>
           </div>
         </div>
         <div className="hm-browser hm-browser--wide">
@@ -183,7 +183,7 @@ function Map() {
       </div>
       <div className="wrap hm-map-text">
         <h2 className="h2">Каждое дело возвращает аулу жизнь</h2>
-        <p className="lede">Мотивация без двоек: раскрытые дела восстанавливают школу, мост и родник. А на печати «Б-04» держится загадка всего сезона.</p>
+        <p className="lede">За каждое раскрытое дело в ауле восстанавливают школу, мост или родник. Через весь сезон тянется загадка старой печати «Б-04».</p>
         <a className="hm-link" href="/features">Все 20 возможностей</a>
       </div>
     </section>
