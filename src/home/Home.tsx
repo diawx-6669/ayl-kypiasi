@@ -87,7 +87,7 @@ function Hero() {
           </h1>
           <p className="hm-sub">Школьный детектив для 7–9 классов. Читаешь расписание и показания и находишь, кто соврал.</p>
           <div className="hero-cta">
-            <a className="btn btn-primary btn-lg" href="/game">Играть</a>
+            <a className="btn btn-primary btn-lg hm-magnet" href="/game">Играть</a>
             <JuryLink />
           </div>
         </div>
@@ -135,7 +135,7 @@ function HowPlays() {
   return (
     <section className="hm-how">
       <div className="wrap">
-        <h2 className="h2 hm-how-h reveal">Читаешь. Сверяешь. Доказываешь.</h2>
+        <h2 className="h2 hm-how-h reveal"><Words text="Читаешь. Сверяешь. Доказываешь." /></h2>
         <div className="hm-how-grid">
           {STEPS.map((s, i) => (
             <figure key={s.t} className={`hm-step hm-step--${i} reveal`} style={{ transitionDelay: `${i * 120}ms` }}>
@@ -154,46 +154,92 @@ function HowPlays() {
   );
 }
 
-function RealGame() {
+const CASES = [
+  'Пропавшие деньги на ремонт спортзала', 'Поддельное расписание перед поездкой', 'Исчезнувшая вода и тайна старого насоса',
+  'Таинственное объявление на остановке', 'Пропавшие редкие книги и шифр каталога', 'Странная ошибка в смете с кодом «Б-04»',
+  'Кто сорвал школьный фестиваль?', 'Тайна старого моста и квитанций', 'Кто распространяет ложные слухи?',
+];
+
+function Words({ text }: { text: string }) {
   return (
-    <section className="hm-real">
-      <div className="wrap hm-real-grid">
-        <div className="hm-real-text reveal">
-          <h2 className="h2">Игра уже готова</h2>
-          <p className="lede">Девять дел, карта аула, архив улик и подсказки Марал апай. Русский и казахский. Работает на любом телефоне.</p>
-          <a className="btn btn-primary" href="/game">Открыть дело №1</a>
+    <>
+      {text.split(' ').map((w, i) => (
+        <span key={i}>
+          <span className="wd" style={{ transitionDelay: `${i * 55}ms` }}>{w}</span>{' '}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function Season() {
+  const row = [...CASES, ...CASES];
+  return (
+    <section className="hm-season">
+      <div className="wrap">
+        <h2 className="h2 reveal"><Words text="Девять дел в одном ауле" /></h2>
+        <p className="lede reveal">Русский и казахский. Работает на любом телефоне, даже без интернета.</p>
+      </div>
+      <div className="hm-marquee" aria-label="Дела сезона">
+        <div className="hm-marquee-track">
+          {row.map((t, i) => (
+            <div key={i} className="hm-folder" aria-hidden={i >= CASES.length}>
+              <span className="hm-folder-tab">ІС №{(i % CASES.length) + 1}</span>
+              <b>{t}</b>
+              <i className="hm-folder-seal">{i % CASES.length === 0 ? 'РАСКРЫТО' : i % CASES.length === 5 ? 'Б-04' : ''}</i>
+            </div>
+          ))}
         </div>
-        <div className="hm-devices reveal">
-          <div className="hm-browser">
-            <div className="hm-browser-bar"><i /><i /><i /></div>
-            <img src="/img/shots/desk-solved.webp" alt="Экран раскрытого дела в игре" loading="lazy" />
-          </div>
-          <div className="hm-phone">
-            <img src="/img/shots/phone-facts.webp" alt="Задание на поиск факта в игре на телефоне" loading="lazy" />
-          </div>
-        </div>
+      </div>
+      <div className="wrap hm-season-cta reveal">
+        <a className="btn btn-primary btn-lg hm-magnet" href="/game">Открыть дело №1</a>
       </div>
     </section>
   );
 }
 
+const SKILLS = [
+  { k: 'Глаз', d: 'найти факт в тексте', v: 82, c: '#f2b45a' },
+  { k: 'Ум', d: 'сопоставить источники', v: 64, c: '#4fb0a6' },
+  { k: 'Чутьё', d: 'доказать версию', v: 47, c: '#e0675a' },
+];
+
+function Ring({ v, c, on }: { v: number; c: string; on: boolean }) {
+  const n = useCountUp(v, on, 1600);
+  return (
+    <div className="hm-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" className="hm-ring-bg" />
+        <circle cx="60" cy="60" r="50" className="hm-ring-fg" style={{ stroke: c, strokeDashoffset: on ? 314 * (1 - v / 100) : 314 }} />
+      </svg>
+      <span className="hm-ring-n">{n}%</span>
+    </div>
+  );
+}
+
 function Teacher() {
+  const [ref, on] = useInView<HTMLDivElement>('0px 0px -25% 0px');
   return (
     <section className="hm-teacher" id="teacher">
       <div className="wrap">
         <div className="hm-teacher-head reveal">
           <img className="hm-maral" src="/img/maral_apai_portrait.webp" alt="Марал апай" loading="lazy" width={160} height={160} />
           <div>
-            <h2 className="h2">Учитель видит, где именно споткнулось чтение</h2>
-            <p className="lede">Панель показывает, на каком шаге ошибся ученик: найти факт, сопоставить источники или доказать версию. И подсказывает, какое дело дать классу завтра.</p>
+            <h2 className="h2"><Words text="Учитель видит, где именно споткнулось чтение" /></h2>
+            <p className="lede">Панель показывает, на каком шаге ошибся класс, и подсказывает, какое дело дать завтра.</p>
           </div>
         </div>
-        <div className="hm-browser hm-browser--wide reveal">
-          <div className="hm-browser-bar"><i /><i /><i /></div>
-          <img src="/img/shots/desk-teacher.webp" alt="Панель учителя в игре" loading="lazy" />
+        <div className="hm-rings" ref={ref}>
+          {SKILLS.map((s, i) => (
+            <div key={s.k} className="hm-skill" style={{ transitionDelay: `${i * 150}ms` }}>
+              <Ring v={s.v} c={s.c} on={on} />
+              <b>{s.k}</b>
+              <span>{s.d}</span>
+            </div>
+          ))}
         </div>
-        <p className="hm-teacher-more">
-          Ещё для учителя: план урока ҚМЖ/КСП из дела, режим малокомплектного класса, разные версии дела для соседей по парте.{' '}
+        <p className="hm-teacher-note">
+          <span className="demo-badge">демо</span> Пример класса 8 «А». Ещё для учителя: план урока ҚМЖ/КСП из дела, режим малокомплектного класса, разные версии дела для соседей по парте.{' '}
           <a href="/features#teacher">Посмотреть</a>
         </p>
       </div>
@@ -218,23 +264,46 @@ function Offline() {
   );
 }
 
-function Map() {
+function AulAlive() {
   return (
-    <section className="hm-map">
-      <div className="hm-map-img reveal">
-        <img src="/img/shots/desk-map.webp" alt="Карта аула Көктал в игре" loading="lazy" />
+    <section className="hm-alive">
+      <div className="hm-alive-art reveal" aria-hidden="true">
+        <img src="/img/scene_aul_spring_bridge.webp" alt="" loading="lazy" />
+        <div className="hm-alive-night" />
+        {Array.from({ length: 18 }, (_, i) => (
+          <i key={i} className="hm-fly" style={{ left: `${(i * 41) % 96}%`, top: `${40 + ((i * 29) % 55)}%`, animationDelay: `${(i * 0.53) % 7}s`, animationDuration: `${6 + (i % 5)}s` }} />
+        ))}
       </div>
-      <div className="wrap hm-map-text reveal">
-        <h2 className="h2">Каждое дело возвращает аулу жизнь</h2>
-        <p className="lede">За каждое раскрытое дело в ауле восстанавливают школу, мост или родник. Через весь сезон тянется загадка старой печати «Б-04».</p>
-        <a className="hm-link" href="/features">Все 20 возможностей</a>
+      <div className="wrap hm-alive-text">
+        <h2 className="h2 reveal"><Words text="Каждое раскрытое дело возвращает аулу свет" /></h2>
+        <p className="lede reveal">Школа, мост, родник: за каждое дело в ауле что-то восстанавливают. А через весь сезон тянется загадка старой печати «Б-04».</p>
+        <a className="hm-link reveal" href="/features">Все 20 возможностей →</a>
       </div>
     </section>
   );
 }
 
+function useMagnet() {
+  useEffect(() => {
+    if (prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.hm-magnet'));
+    const offs = els.map((el) => {
+      const mv = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+      };
+      const lv = () => (el.style.transform = '');
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerleave', lv);
+      return () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', lv); };
+    });
+    return () => offs.forEach((f) => f());
+  }, []);
+}
+
 export default function Home() {
   useRevealAll();
+  useMagnet();
   return (
     <>
       <SiteBar current="home" extra={<a className="jm-btn" href="/features?jury=1">Режим жюри</a>} />
@@ -243,9 +312,9 @@ export default function Home() {
         <Problem />
         <HowPlays />
         <CaseFile />
-        <RealGame />
+        <Season />
         <Teacher />
-        <Map />
+        <AulAlive />
         <Offline />
         <Finale />
       </main>
