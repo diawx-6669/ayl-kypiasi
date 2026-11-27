@@ -45,6 +45,38 @@ const MOBILE_SAGA_NODES: SagaNode[] = [
   { number: 10, title: 'Тайна «Б-04»', x: 22, y: 87, isBoss: true },
 ];
 
+const SEEN_KEY = 'auyl_seen_restored_v1';
+
+/** Gold sparks + expanding ring when a building is restored for the first time. */
+const RestoreBurst: React.FC = () => {
+  const sparks = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2;
+    const d = 34 + (i % 3) * 12;
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d, s: 4 + (i % 3) * 2, c: i % 2 ? '#f2b45a' : '#ffd58a' };
+  });
+  return (
+    <span className="absolute left-1/2 top-1/2 pointer-events-none z-10" aria-hidden="true">
+      <motion.span
+        className="absolute rounded-full border-2 border-amber-300"
+        style={{ width: 40, height: 40, left: -20, top: -20 }}
+        initial={{ scale: 0.4, opacity: 0.9 }}
+        animate={{ scale: 3.2, opacity: 0 }}
+        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
+      />
+      {sparks.map((p, i) => (
+        <motion.span
+          key={i}
+          className="absolute rounded-full"
+          style={{ width: p.s, height: p.s, left: -p.s / 2, top: -p.s / 2, background: p.c, boxShadow: '0 0 8px #f2b45a' }}
+          initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+          animate={{ x: p.x, y: p.y + 10, opacity: [0, 1, 0], scale: [0.4, 1.2, 0.6] }}
+          transition={{ duration: 1.2, delay: 0.35 + (i % 4) * 0.04, ease: [0.16, 1, 0.3, 1] }}
+        />
+      ))}
+    </span>
+  );
+};
+
 function useIsMobileViewport(): boolean {
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
@@ -71,6 +103,27 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
   } | null>(null);
 
   const restoredCount = saveData.restoredLocations.length;
+  // Cases whose restoration the player has not "seen" yet → play a burst once
+  const [freshIds] = useState<string[]>(() => {
+    try {
+      const seen: string[] = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      return saveData.completedCases.filter((id) => !seen.includes(id));
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    if (!freshIds.length) return;
+    const t = window.setTimeout(() => {
+      try {
+        const seen: string[] = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+        localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(new Set([...seen, ...freshIds]))));
+      } catch {
+        /* ignore */
+      }
+    }, 1600);
+    return () => window.clearTimeout(t);
+  }, [freshIds]);
   const playableIds = new Set(SEASON_CASES.map((c) => c.id));
   const activeNodes = isMobile ? MOBILE_SAGA_NODES : DESKTOP_SAGA_NODES;
 
@@ -443,6 +496,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
                   </motion.div>
                 )}
 
+                {isCompleted && node.caseId && freshIds.includes(node.caseId) && <RestoreBurst />}
                 {/* Tactile Numbered Medallion */}
                 <motion.button
                   type="button"

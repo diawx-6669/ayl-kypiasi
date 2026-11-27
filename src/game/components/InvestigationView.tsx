@@ -20,6 +20,7 @@ import type {
   PlayerSaveData,
   SkillType,
 } from '../types/game';
+import { SolvedStamp } from './SolvedStamp';
 import { getStageIllustration } from '../utils/imageGenerator';
 import {
   verifyAccusation,
@@ -260,6 +261,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
     if (result.status === 'proven') {
       setPageTurnDir(1);
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
       playPuzzleSolved(saveData.soundMuted);
       playStamp(saveData.soundMuted);
       setStageFeedback(null);
@@ -971,7 +973,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
       {/* STAGE 5: RESOLUTION */}
       {stage === 'resolution' && (
-        <section className="paper-surface rounded-2xl border border-[#D9C7A3] p-5 md:p-8 space-y-6">
+        <motion.section
+          initial={{ x: 0 }}
+          animate={{ x: [0, 0, -7, 6, -4, 3, -1, 0], y: [0, 0, 3, -2, 1, 0, 0, 0] }}
+          transition={{ duration: 0.62, times: [0, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 1] }}
+          className="paper-surface rounded-2xl border border-[#D9C7A3] p-5 md:p-8 space-y-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="inline-block px-3 py-1 border-2 border-emerald-700 text-emerald-800 font-mono-tabular text-xs font-bold rounded animate-stamp-pop mb-2">
@@ -1000,6 +1007,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               )}
             </div>
           </div>
+
+          <SolvedStamp />
 
           <p className="text-base text-[#243F47] leading-relaxed">
             {caseData.resolution.summary}
@@ -1126,7 +1135,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               </motion.button>
             )}
           </div>
-        </section>
+        </motion.section>
       )}
           </motion.div>
         </AnimatePresence>
