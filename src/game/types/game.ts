@@ -188,6 +188,20 @@ export interface AchievementBadge {
   tier: 'gold' | 'teal' | 'amber';
 }
 
+/** Feature 17: dictionary analytics — «не знал слово» vs «не понял смысл» */
+export interface GlossaryStats {
+  lookups: number; // popovers opened
+  unknown: Record<string, number>; // entryId → times «не знал слово»
+  bySkill: Record<SkillType, number>; // «не знал слово» per skill stage
+  byCase: Record<string, number>; // «не знал слово» per case
+}
+
+/** Feature 11: cold cases (left unsolved after ≥2 mistakes) */
+export interface ColdCaseInfo {
+  since: string; // ISO date
+  mistakes: number;
+}
+
 export interface PlayerSaveData {
   version: number;
   playerName: string;
@@ -208,6 +222,9 @@ export interface PlayerSaveData {
   fontScale: 'normal' | 'large';
   syncStatus: 'offline-ready' | 'pending-sync' | 'synced';
   lastSavedAt: string;
+  glossary?: GlossaryStats;
+  coldCases?: Record<string, ColdCaseInfo>;
+  secretB04?: { unlocked: boolean; solved: boolean; answerId?: string | null };
 }
 
 export type AppScreen = 'title' | 'map' | 'investigation' | 'archive' | 'teacher';

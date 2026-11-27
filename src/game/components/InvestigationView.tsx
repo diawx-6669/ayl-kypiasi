@@ -52,6 +52,8 @@ interface InvestigationViewProps {
   onNextCase: () => void;
   onOpenHelp?: () => void;
   onAgentFeedback: (message: string, mood: AgentMood) => void;
+  onGlossary?: (entryId: string, kind: 'lookup' | 'unknown') => void;
+  onSecretTap?: () => void;
 }
 
 const STAGES: { id: InvestigationStage; num: string; shortLabel: string; label: string }[] = [
@@ -83,6 +85,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   onNextCase,
   onOpenHelp,
   onAgentFeedback,
+  onGlossary,
+  onSecretTap,
 }) => {
   const stage = normalizeStage(progress.stage);
 
@@ -516,6 +520,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 onToggleFontScale={onToggleFontScale}
                 onToggleArchive={toggleArchiveDoc}
                 onToggleLineHighlight={toggleHighlight}
+                onGlossary={onGlossary}
+                onSecretTap={onSecretTap}
               />
             )}
           </div>

@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import type { CaseDocument, HighlightColor } from '../types/game';
 import { playClick, playDocHover, playHighlight } from '../utils/soundFx';
+import { GlossaryPopover, GlossaryText } from './GlossaryText';
+import type { GlossaryEntry } from '../data/glossary';
 
 interface DocumentViewerProps {
   doc: CaseDocument;
@@ -24,6 +26,10 @@ interface DocumentViewerProps {
   onToggleFontScale: () => void;
   onToggleArchive: (docId: string) => void;
   onToggleLineHighlight: (lineId: string, color: HighlightColor | null) => void;
+  /** feature 17: dictionary lookups ('lookup' = opened, 'unknown' = «не знал слово») */
+  onGlossary?: (entryId: string, kind: 'lookup' | 'unknown') => void;
+  /** feature 18: tap on «Б-04» */
+  onSecretTap?: () => void;
 }
 
 const HIGHLIGHT_CLASSES: Record<HighlightColor, string> = {
@@ -41,8 +47,27 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   onToggleFontScale,
   onToggleArchive,
   onToggleLineHighlight,
+  onGlossary,
+  onSecretTap,
 }) => {
   const [activeMarker, setActiveMarker] = useState<HighlightColor | 'erase'>('yellow');
+  const [term, setTerm] = useState<{ entry: GlossaryEntry; el: HTMLElement } | null>(null);
+  const [unknownIds, setUnknownIds] = useState<string[]>([]);
+  const openTerm = (entry: GlossaryEntry, el: HTMLElement) => {
+    playClick(soundMuted);
+    setTerm({ entry, el });
+    onGlossary?.(entry.id, 'lookup');
+  };
+  const renderText = (text: string) => (
+    <GlossaryText text={text} onTerm={openTerm} onSecret={onSecretTap} />
+  );
+  const lineKey = (lineId: string) => (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleLineClick(lineId);
+    }
+  };
 
   const KindIcon =
     doc.kind === 'chat'
@@ -223,7 +248,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                             idx === 0 ? 'font-mono-tabular font-semibold whitespace-nowrap' : ''
                           }`}
                         >
-                          {cell}
+                          {idx === 0 ? cell : renderText(cell)}
                         </td>
                       ))}
                     </tr>
@@ -242,10 +267,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
             if (doc.kind === 'chat' && line.speaker) {
               return (
-                <button
+                <div
                   key={line.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleLineClick(line.id)}
+                  onKeyDown={lineKey(line.id)}
                   className={`w-full text-left rounded-xl p-3 border transition-colors cursor-pointer ${
                     hl
                       ? 'border-amber-400 bg-amber-50'
@@ -257,23 +284,25 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                     {line.time && <span className="font-mono-tabular">{line.time}</span>}
                   </div>
                   <p className={`${sizeClass} ${hl ? HIGHLIGHT_CLASSES[hl] : 'text-[#1E3A42]'}`}>
-                    {line.text}
+                    {renderText(line.text)}
                   </p>
-                </button>
+                </div>
               );
             }
 
             return (
-              <button
+              <div
                 key={line.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => handleLineClick(line.id)}
+                onKeyDown={lineKey(line.id)}
                 className={`block w-full text-left px-2 py-1.5 rounded-lg transition-colors cursor-pointer hover:bg-[#18272C]/5 ${sizeClass}`}
               >
                 <span className={hl ? HIGHLIGHT_CLASSES[hl] : 'text-[#1E3A42]'}>
-                  {line.text}
+                  {renderText(line.text)}
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -288,8 +317,21 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         )}
 
         <p className="mt-3 text-[11px] text-[#6B7E84]">
-          Совет: нажми на любую строчку или строку таблицы, чтобы выделить её выбранным маркером.
+          Совет: нажми на строчку, чтобы выделить её маркером. Подчёркнутое{' '}
+          <span className="underline decoration-dotted decoration-[#1f6f69]/70 underline-offset-[3px]">слово</span> — открой
+          словарик ru → kk.
         </p>
+        <GlossaryPopover
+          entry={term?.entry || null}
+          anchor={term?.el || null}
+          markedUnknown={Boolean(term && unknownIds.includes(term.entry.id))}
+          onUnknown={() => {
+            if (!term) return;
+            setUnknownIds((ids) => [...ids, term.entry.id]);
+            onGlossary?.(term.entry.id, 'unknown');
+          }}
+          onClose={() => setTerm(null)}
+        />
       </motion.article>
     </AnimatePresence>
   );

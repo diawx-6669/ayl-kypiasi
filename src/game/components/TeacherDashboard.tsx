@@ -16,6 +16,156 @@ import type { PlayerSaveData } from '../types/game';
 import { SEASON_CASES } from '../data/cases';
 import { ACHIEVEMENT_CATALOG } from '../engine/achievements';
 import { playClick } from '../utils/soundFx';
+import { getGlossaryEntry } from '../data/glossary';
+import { createEmptyGlossaryStats } from '../engine/storage';
+
+const DemoBadge: React.FC = () => (
+  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md border border-dashed border-[#a4241c]/55 bg-[#a4241c]/5 font-mono text-[10px] font-bold tracking-[0.08em] uppercase text-[#a4241c] align-middle">
+    демо
+  </span>
+);
+
+/** Feature 17: separates vocabulary gaps from comprehension gaps. */
+const WordVsMeaning: React.FC<{ saveData: PlayerSaveData }> = ({ saveData }) => {
+  const g = saveData.glossary || createEmptyGlossaryStats();
+  const unknownTotal = Object.values(g.unknown).reduce((a, b) => a + b, 0);
+  const meaningMistakes =
+    saveData.skillStats.eye.mistakes + saveData.skillStats.mind.mistakes + saveData.skillStats.intuition.mistakes;
+  const topWords = Object.entries(g.unknown)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([id, n]) => ({ e: getGlossaryEntry(id), n }))
+    .filter((x) => x.e);
+  const diagnosis =
+    unknownTotal === 0 && meaningMistakes === 0
+      ? { tag: 'Нет данных', text: 'Пока нет данных: пусть ученик откроет дело и нажмёт на подчёркнутые слова.' }
+      : unknownTotal >= meaningMistakes
+      ? {
+          tag: 'Барьер — слово',
+          text: 'Ученик спотыкается о лексику, а не о логику. Перед делом разберите 5–7 ключевых слов на русском и казахском — смысл догонит.',
+        }
+      : {
+          tag: 'Барьер — смысл',
+          text: 'Слова знакомы, но связь фактов не построена. Нужны задания «почему это противоречит?» и сверка двух источников, а не словарная работа.',
+        };
+  const classmates = [
+    { name: 'Аружан К.', words: 1, meaning: 4 },
+    { name: 'Нурсултан Т.', words: 6, meaning: 1 },
+    { name: 'Мадина С.', words: 7, meaning: 5 },
+    { name: 'Ерасыл Б.', words: 0, meaning: 2 },
+  ];
+  const label = (w: number, m: number) => (w === 0 && m === 0 ? '—' : w >= m ? 'слово' : 'смысл');
+  const skillRows: { id: 'eye' | 'mind' | 'intuition'; name: string }[] = [
+    { id: 'eye', name: 'Глаз (факты)' },
+    { id: 'mind', name: 'Ум (сверка)' },
+    { id: 'intuition', name: 'Чутьё (доказательство)' },
+  ];
+  const maxSkill = Math.max(1, ...skillRows.map((r) => g.bySkill[r.id] || 0));
+
+  return (
+    <section
+      aria-label="Не знал слово или не понял смысл"
+      data-testid="word-vs-meaning"
+      className="rounded-2xl bg-white border border-[#E4D7BD] p-5 mb-6"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <div className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-700">
+            Словарик ru ↔ kk · диагностика
+          </div>
+          <h2 className="font-display font-bold text-lg text-[#18272C] mt-1">«Не знал слово» или «не понял смысл»?</h2>
+          <p className="text-sm text-[#3E5257] mt-1 max-w-2xl">
+            Нажатие «Не знал слово» в словарике и неверный ответ после чтения — разные проблемы. Первую лечат лексикой,
+            вторую — работой с логикой текста. Оценка «2» их не различает, а здесь видно сразу.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-bold text-teal-800">
+          {saveData.playerName}: {diagnosis.tag}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 md:gap-3 mb-4">
+        <div className="rounded-xl bg-[#FBF6EC] p-2.5 md:p-3.5">
+          <div className="text-xs text-[#4F6266]">Открыл словарик</div>
+          <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{g.lookups}</div>
+        </div>
+        <div className="rounded-xl bg-[#FBF6EC] p-2.5 md:p-3.5">
+          <div className="text-xs text-[#4F6266]">«Не знал слово»</div>
+          <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{unknownTotal}</div>
+        </div>
+        <div className="rounded-xl bg-[#FBF6EC] p-2.5 md:p-3.5">
+          <div className="text-xs text-[#4F6266]">Ошибки смысла</div>
+          <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{meaningMistakes}</div>
+        </div>
+      </div>
+
+      <p className="text-sm text-[#243F47] mb-4">
+        <strong>Вывод:</strong> {diagnosis.text}
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 className="text-xs font-bold text-[#18272C] mb-2">Незнакомые слова ученика</h3>
+          {topWords.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {topWords.map(({ e, n }) => (
+                <span key={e!.id} className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2 py-1 text-xs text-[#18272C]">
+                  {e!.ru} → <span lang="kk" className="italic text-amber-800">{e!.kk}</span>
+                  {n > 1 && <span className="font-mono-tabular text-[10px] text-[#4F6266]">×{n}</span>}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#4F6266]">Пока ни одного — ученик не отмечал незнакомые слова.</p>
+          )}
+          <h3 className="text-xs font-bold text-[#18272C] mt-4 mb-2">На каком этапе не хватало слов</h3>
+          <div className="space-y-1.5">
+            {skillRows.map((r) => (
+              <div key={r.id} className="flex items-center gap-2 text-xs">
+                <span className="w-32 md:w-40 shrink-0 text-[#3E5257]">{r.name}</span>
+                <span className="flex-1 h-2 rounded-full bg-[#EDE7DA] overflow-hidden">
+                  <span
+                    className="block h-full rounded-full bg-amber-500"
+                    style={{ width: `${((g.bySkill[r.id] || 0) / maxSkill) * 100}%` }}
+                  />
+                </span>
+                <span className="w-5 text-right font-mono-tabular">{g.bySkill[r.id] || 0}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 className="text-xs font-bold text-[#18272C] mb-2 flex items-center gap-2">
+            Класс: слово или смысл <DemoBadge />
+          </h3>
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="text-left text-[#4F6266]">
+                <th className="py-1.5 font-semibold">Ученик</th>
+                <th className="py-1.5 font-semibold text-right">Не знал слов</th>
+                <th className="py-1.5 font-semibold text-right">Ошибок смысла</th>
+                <th className="py-1.5 font-semibold text-right">Барьер</th>
+              </tr>
+            </thead>
+            <tbody>
+              {classmates.map((c) => (
+                <tr key={c.name} className="border-t border-[#EFE8D8]">
+                  <td className="py-1.5 text-[#18272C]">{c.name}</td>
+                  <td className="py-1.5 text-right font-mono-tabular">{c.words}</td>
+                  <td className="py-1.5 text-right font-mono-tabular">{c.meaning}</td>
+                  <td className="py-1.5 text-right font-semibold text-teal-800">{label(c.words, c.meaning)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-[11px] text-[#4F6266] mt-2">
+            Демо-ученики показывают, как выглядит класс после нескольких дел. Реальные данные — только у текущего профиля.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 interface TeacherDashboardProps {
   saveData: PlayerSaveData;
@@ -233,6 +383,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
       ) : (
         <>
           {/* Class Overview Metrics */}
+          <p className="flex flex-wrap items-center gap-2 text-xs text-[#4F6266] mb-2">
+            <DemoBadge /> Средние по классу считаются по текущему профилю и 4 демо-ученикам.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
@@ -298,9 +451,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
             </div>
           </div>
 
+          <WordVsMeaning saveData={saveData} />
+
           {/* Individual Diagnostic Cards */}
-          <h2 className="font-display font-bold text-lg text-[#18272C] mb-3">
+          <h2 className="font-display font-bold text-lg text-[#18272C] mb-3 flex flex-wrap items-center gap-2">
             Индивидуальный анализ навыков
+            <span className="text-xs font-sans font-medium text-[#4F6266]">кроме текущего профиля —</span>
+            <DemoBadge />
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             {students.map((st) => {

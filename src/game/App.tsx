@@ -11,6 +11,7 @@ import type {
 } from './types/game';
 import { SEASON_CASES } from './data/cases';
 import {
+  createEmptyGlossaryStats,
   createInitialCaseProgress,
   loadSaveData,
   persistSaveData,
@@ -184,6 +185,30 @@ export default function App() {
     });
   };
 
+  // Feature 17: dictionary analytics (stage → skill the student was practising)
+  const handleGlossary = (caseId: string, entryId: string, kind: 'lookup' | 'unknown') => {
+    const stage = saveData.caseProgress[caseId]?.stage || 'intro';
+    const skill: SkillType =
+      stage === 'accusation' || stage === 'resolution'
+        ? 'intuition'
+        : stage === 'comparison' || stage === 'suspects' || stage === 'theory'
+        ? 'mind'
+        : 'eye';
+    setSaveData((prev) => {
+      const g = prev.glossary || createEmptyGlossaryStats();
+      if (kind === 'lookup') return { ...prev, glossary: { ...g, lookups: g.lookups + 1 } };
+      return {
+        ...prev,
+        glossary: {
+          ...g,
+          unknown: { ...g.unknown, [entryId]: (g.unknown[entryId] || 0) + 1 },
+          bySkill: { ...g.bySkill, [skill]: (g.bySkill[skill] || 0) + 1 },
+          byCase: { ...g.byCase, [caseId]: (g.byCase[caseId] || 0) + 1 },
+        },
+      };
+    });
+  };
+
   const handleFullReset = () => {
     const fresh = resetSaveData('Алихан', saveData.language);
     setSaveData(fresh);
@@ -314,6 +339,7 @@ export default function App() {
                   }}
                   onOpenHelp={() => setHowToPlayOpen(true)}
                   onAgentFeedback={(message, mood) => setAgentState({ message, mood })}
+                  onGlossary={(entryId, kind) => handleGlossary(activeCase.id, entryId, kind)}
                 />
               )}
 
@@ -349,6 +375,7 @@ export default function App() {
                       };
                     });
                   }}
+                  onGlossary={handleGlossary}
                   onToggleLineHighlight={(caseId, lineId, color) => {
                     setSaveData((prev) => {
                       const prog =

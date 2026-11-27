@@ -1,4 +1,8 @@
-import type { CaseProgressState, PlayerSaveData } from '../types/game';
+import type { CaseProgressState, GlossaryStats, PlayerSaveData } from '../types/game';
+
+export function createEmptyGlossaryStats(): GlossaryStats {
+  return { lookups: 0, unknown: {}, bySkill: { eye: 0, mind: 0, intuition: 0 }, byCase: {} };
+}
 import { evaluateLoginStreak } from './streak';
 
 export const SAVE_STORAGE_KEY = 'auyl_qupiyasy_save_v1';
@@ -59,6 +63,9 @@ export function createInitialSaveData(
     fontScale: 'normal',
     syncStatus: 'offline-ready',
     lastSavedAt: new Date().toISOString(),
+    glossary: createEmptyGlossaryStats(),
+    coldCases: {},
+    secretB04: { unlocked: false, solved: false, answerId: null },
   };
 }
 
@@ -95,6 +102,13 @@ export function loadSaveData(): PlayerSaveData {
       noHintCases: Array.isArray(parsed.noHintCases) ? parsed.noHintCases : [],
       lastLoginDate: parsed.lastLoginDate ?? null,
       streakCount: typeof parsed.streakCount === 'number' ? parsed.streakCount : 0,
+      glossary: {
+        ...createEmptyGlossaryStats(),
+        ...(parsed.glossary || {}),
+        bySkill: { ...createEmptyGlossaryStats().bySkill, ...(parsed.glossary?.bySkill || {}) },
+      },
+      coldCases: parsed.coldCases && typeof parsed.coldCases === 'object' ? parsed.coldCases : {},
+      secretB04: { unlocked: false, solved: false, answerId: null, ...(parsed.secretB04 || {}) },
     };
     return evaluateLoginStreak(merged);
   } catch {

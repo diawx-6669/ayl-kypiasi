@@ -14,6 +14,7 @@ interface ArchiveViewProps {
     lineId: string,
     color: 'yellow' | 'red' | 'blue' | null
   ) => void;
+  onGlossary?: (caseId: string, entryId: string, kind: 'lookup' | 'unknown') => void;
 }
 
 export const ArchiveView: React.FC<ArchiveViewProps> = ({
@@ -21,6 +22,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
   onToggleFontScale,
   onToggleArchive,
   onToggleLineHighlight,
+  onGlossary,
 }) => {
   const allSeenDocs = SEASON_CASES.flatMap((c) => {
     const prog = saveData.caseProgress[c.id];
@@ -126,6 +128,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
                 onToggleArchive={(docId) =>
                   onToggleArchive(activeItem.caseData.id, docId)
                 }
+                onGlossary={(entryId, kind) => onGlossary?.(activeItem.caseData.id, entryId, kind)}
                 onToggleLineHighlight={(lineId, color) => {
                   playClick(saveData.soundMuted);
                   onToggleLineHighlight(activeItem.caseData.id, lineId, color);
