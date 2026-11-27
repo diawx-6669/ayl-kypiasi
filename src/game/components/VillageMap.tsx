@@ -296,7 +296,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                   fill="#3D2E1B"
                   fontSize="12"
                   fontWeight="700"
-                  fontFamily="Bricolage Grotesque, system-ui, sans-serif"
+                  fontFamily="Literata Variable, Georgia, serif"
                 >
                   АУЛ КӨКТАЛ
                 </text>
@@ -409,7 +409,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                   fill="#3D2E1B"
                   fontSize="13"
                   fontWeight="700"
-                  fontFamily="Bricolage Grotesque, system-ui, sans-serif"
+                  fontFamily="Literata Variable, Georgia, serif"
                 >
                   АУЛ КӨКТАЛ
                 </text>
