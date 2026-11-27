@@ -68,7 +68,7 @@ export function Portrait({ id, size = 120, title }: { id: PortraitId; size?: num
       </g>
       {/* long hair behind */}
       {(s.style === 'long' || s.style === 'braid') && (
-        <path d="M32 60 C 30 30, 90 30, 88 60 L 92 108 C 76 112, 44 112, 28 108 Z" fill={s.hair} />
+        <path d="M31 60 C 28 16, 92 16, 89 60 L 92 108 C 76 112, 44 112, 28 108 Z" fill={s.hair} />
       )}
       {/* body */}
       <path d="M8 140 C 12 110, 34 99, 60 99 C 86 99, 108 110, 112 140 Z" fill={`url(#${g}-cl)`} />
@@ -137,13 +137,13 @@ function hairFor(s: Spec) {
       return (
         <g fill={s.hair}>
           <circle cx="60" cy="26" r="10" />
-          <path d="M34 60 C 32 34, 88 34, 86 60 C 80 46, 68 40, 60 40 C 50 40, 40 46, 34 60 Z" />
+          <path d="M33 62 C 30 16, 90 16, 87 62 C 82 46, 70 41, 60 41 C 50 41, 38 46, 33 62 Z" />
         </g>
       );
     case 'scarf':
       return (
         <g>
-          <path d="M28 66 C 24 26, 96 26, 92 66 C 90 80, 84 88, 80 92 L 74 70 C 70 46, 50 46, 46 70 L 40 92 C 34 86, 30 78, 28 66 Z" fill={s.scarf} />
+          <path d="M28 66 C 24 16, 96 16, 92 66 C 90 80, 84 88, 80 92 L 74 70 C 70 46, 50 46, 46 70 L 40 92 C 34 86, 30 78, 28 66 Z" fill={s.scarf} />
           <g fill="#ffe3a8" opacity=".85">
             <circle cx="42" cy="44" r="2" /><circle cx="54" cy="36" r="2" /><circle cx="66" cy="36" r="2" /><circle cx="78" cy="44" r="2" />
             <circle cx="34" cy="60" r="1.6" /><circle cx="86" cy="60" r="1.6" />
@@ -154,13 +154,13 @@ function hairFor(s: Spec) {
     case 'kerchief':
       return (
         <g>
-          <path d="M33 56 C 30 30, 90 30, 87 56 C 78 46, 42 46, 33 56 Z" fill={s.scarf} />
+          <path d="M32 58 C 28 16, 92 16, 88 58 C 78 46, 42 46, 32 58 Z" fill={s.scarf} />
           <path d="M33 56 C 42 50, 78 50, 87 56" fill="none" stroke="#d9c7a3" strokeWidth="2" />
           <path d="M86 50 l10 6 l-6 6 z" fill={s.scarf} />
         </g>
       );
     case 'short':
-      return <path d="M34 58 C 32 30, 88 30, 86 58 C 80 44, 70 40, 60 42 C 50 40, 40 44, 34 58 Z" fill={s.hair} />;
+      return <path d="M33 60 C 30 15, 90 15, 87 60 C 82 44, 70 40, 60 42 C 50 40, 38 44, 33 60 Z" fill={s.hair} />;
     case 'spiky':
       return (
         <path
@@ -171,9 +171,9 @@ function hairFor(s: Spec) {
     case 'cap':
       return (
         <g>
-          <path d="M34 54 C 34 30, 86 30, 86 54 Z" fill={s.cloth2 || s.cloth} />
+          <path d="M33 54 C 31 14, 89 14, 87 54 Z" fill={s.cloth2 || s.cloth} />
           <path d="M30 54 h60 q4 0 4 4 h-68 q0 -4 4 -4z" fill={shade(s.cloth2 || s.cloth, -0.2)} />
-          <circle cx="60" cy="33" r="2.4" fill={shade(s.cloth, 0.3)} />
+          <circle cx="60" cy="24.5" r="2.4" fill={shade(s.cloth, 0.3)} />
           <path d="M36 58 h48" stroke={s.hair} strokeWidth="3" />
         </g>
       );
@@ -187,11 +187,11 @@ function hairFor(s: Spec) {
         </g>
       );
     case 'long':
-      return <path d="M33 62 C 28 30, 92 30, 87 62 C 84 48, 74 40, 60 40 C 46 40, 36 48, 33 62 Z" fill={s.hair} />;
+      return <path d="M32 64 C 28 14, 92 14, 88 64 C 84 46, 74 39, 60 39 C 46 39, 36 46, 32 64 Z" fill={s.hair} />;
     case 'braid':
       return (
         <g fill={s.hair}>
-          <path d="M33 62 C 28 30, 92 30, 87 62 C 84 46, 74 40, 60 40 C 46 40, 36 46, 33 62 Z" />
+          <path d="M32 64 C 28 14, 92 14, 88 64 C 84 46, 74 39, 60 39 C 46 39, 36 46, 32 64 Z" />
           <path d="M60 38 c-6 0 -10 2 -12 6" stroke="#000" strokeOpacity=".15" fill="none" />
         </g>
       );
