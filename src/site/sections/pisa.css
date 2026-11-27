@@ -1,0 +1,29 @@
+.pisa { position: relative; height: 300vh; background: var(--night-0); color: var(--paper-2); }
+.pisa-sticky { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 3vh, 32px); overflow: hidden; padding-top: var(--bar-h); }
+.pisa-top { position: relative; }
+.pisa-h { position: relative; min-height: 2.3em; font-size: clamp(30px, 3.8vw, 50px); }
+.pisa-phase { position: absolute; inset: 0 auto auto 0; opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), filter 0.6s; max-width: 26ch; }
+.pisa-phase.is-on { opacity: 1; transform: none; filter: none; }
+.pisa-stage { position: relative; width: 100%; }
+.pisa-scene { display: block; width: 100%; height: auto; }
+.pisa-scene.is-d { max-height: 38vh; margin: 0 auto; }
+.pisa-ground { height: 2px; margin: 0 var(--gutter); background: linear-gradient(90deg, transparent, rgba(242, 180, 90, 0.35), transparent); }
+.pw-pane { fill: #1a2e36; transition: fill 0.5s var(--ease-out); }
+.pw-glow { opacity: 0; transition: opacity 0.8s var(--ease-out); }
+.pw.is-on .pw-pane { fill: #ffcf7a; animation: pwOn 0.6s var(--ease-out); }
+.pw.is-on .pw-glow { opacity: 1; }
+@keyframes pwOn { 0% { fill: #fff6dd; } 30% { fill: #1a2e36; } 60% { fill: #ffe0a0; } }
+.pisa-bottom { display: grid; gap: 14px; }
+@media (min-width: 900px) { .pisa-bottom { grid-template-columns: auto 1fr; align-items: end; column-gap: 48px; } }
+.pisa-counter { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.pisa-n { font-size: clamp(64px, 12vw, 150px); line-height: 0.9; font-weight: 600; color: var(--glow); text-shadow: 0 0 40px rgba(255, 207, 122, 0.35); letter-spacing: -0.04em; }
+.pisa-of { font-size: clamp(15px, 1.6vw, 19px); color: rgba(251, 246, 236, 0.7); max-width: 18ch; }
+.pisa-note { margin: 0; font-size: 15px; color: rgba(251, 246, 236, 0.75); opacity: 0; transform: translateY(10px); transition: opacity 0.6s, transform 0.6s var(--ease-out); max-width: 60ch; }
+.pisa-note.is-on { opacity: 1; transform: none; }
+.pisa-note b { color: var(--glow); }
+.pisa-note .mono { font-size: 11px; letter-spacing: 0.06em; color: rgba(251, 246, 236, 0.45); }
+@media (max-width: 759px) {
+  .pisa { height: 260vh; }
+  .pisa-h { min-height: 3.3em; font-size: 30px; }
+  .pisa-scene.is-m { max-height: 42svh; margin: 0 auto; }
+}

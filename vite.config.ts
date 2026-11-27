@@ -56,6 +56,7 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
     alias: { '@': path.resolve(__dirname, 'src') },
   },
+  server: { hmr: { overlay: false } },
   build: {
     target: 'es2020',
     rollupOptions: {

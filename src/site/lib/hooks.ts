@@ -63,3 +63,31 @@ export async function copyText(text: string): Promise<boolean> {
     try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch { return false; }
   }
 }
+
+/** Scroll progress 0..1 of a tall section whose child is position:sticky. */
+export function useStickyProgress<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      const v = total <= 0 ? 1 : Math.min(1, Math.max(0, -r.top / total));
+      setP(v);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, []);
+  return [ref, p] as const;
+}
+
+export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+/** maps p from [a,b] to [0,1] */
+export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
