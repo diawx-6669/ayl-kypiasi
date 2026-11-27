@@ -18,17 +18,22 @@ export function useInView<T extends Element>(rootMargin = '0px 0px -15% 0px') {
   return [ref, inView] as const;
 }
 
-/** Adds .is-in to every .reveal inside the document as it scrolls into view. */
+/** Adds .is-in to every .reveal as it scrolls into view — also for lazily mounted sections. */
 export function useRevealAll() {
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll('.reveal:not(.is-in)'));
-    if (typeof IntersectionObserver === 'undefined' || prefersReducedMotion()) { els.forEach((e) => e.classList.add('is-in')); return; }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    const reduce = prefersReducedMotion() || typeof IntersectionObserver === 'undefined';
+    const io = reduce ? null : new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io!.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -10% 0px' });
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  });
+    const scan = () => document.querySelectorAll('.reveal:not(.is-in):not([data-rv])').forEach((el) => {
+      el.setAttribute('data-rv', '');
+      if (io) io.observe(el); else el.classList.add('is-in');
+    });
+    scan();
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { mo.disconnect(); io?.disconnect(); };
+  }, []);
 }
 
 /** Counts from 0 to `to` when `run` becomes true. */
