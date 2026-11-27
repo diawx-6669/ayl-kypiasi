@@ -4,10 +4,12 @@ import { CheckCircle2, Compass, Lock, Play, Star, ShieldAlert, Snowflake } from 
 import type { PlayerSaveData } from '../types/game';
 import { SEASON_CASES, VILLAGE_LOCATIONS } from '../data/cases';
 import { playClick, playLevelEnter } from '../utils/soundFx';
+import { GoldSeal } from './SecretB04';
 
 interface VillageMapProps {
   saveData: PlayerSaveData;
   onSelectCase: (caseId: string) => void;
+  onOpenSecret?: () => void;
 }
 
 interface SagaNode {
@@ -94,7 +96,8 @@ function useIsMobileViewport(): boolean {
   return isMobile;
 }
 
-export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }) => {
+export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, onOpenSecret }) => {
+  const secret = saveData.secretB04;
   const isMobile = useIsMobileViewport();
   const [enteringNode, setEnteringNode] = useState<{
     caseId: string;
@@ -435,6 +438,34 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
             const stars = node.caseId ? getCaseStars(node.caseId) : 0;
             const isCold = Boolean(node.caseId && !isCompleted && saveData.coldCases?.[node.caseId]);
 
+            if (node.isBoss && secret?.unlocked) {
+              return (
+                <div
+                  key={node.number}
+                  style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
+                >
+                  <motion.button
+                    type="button"
+                    data-testid="map-secret-b04"
+                    whileHover={{ scale: 1.1, rotate: -6 }}
+                    whileTap={{ scale: 0.92 }}
+                    onClick={() => {
+                      playClick(saveData.soundMuted);
+                      onOpenSecret?.();
+                    }}
+                    aria-label={secret.solved ? 'Тайна «Б-04» — раскрыта' : 'Секретное дело «Тайна Б-04»'}
+                    className="relative cursor-pointer drop-shadow-[0_6px_14px_rgba(201,162,74,0.55)]"
+                  >
+                    <GoldSeal className={`w-14 h-14 md:w-[72px] md:h-[72px] ${secret.solved ? '' : 'animate-pulse'}`} />
+                  </motion.button>
+                  <span className="mt-1 px-1.5 md:px-2 py-0.5 rounded bg-[#0D1B22] border border-amber-400 text-[9px] md:text-[10px] font-bold text-amber-300 shadow-sm whitespace-nowrap">
+                    {secret.solved ? 'Б-04 · раскрыто' : 'Секретное дело'}
+                  </span>
+                </div>
+              );
+            }
+
             if (node.isBoss) {
               return (
                 <div
@@ -571,6 +602,28 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase }
       <h2 className="font-display font-bold text-lg text-[#18272C] mb-3">
         Доступные расследования
       </h2>
+      {secret?.unlocked && (
+        <motion.button
+          type="button"
+          whileHover={{ y: -2 }}
+          onClick={() => {
+            playClick(saveData.soundMuted);
+            onOpenSecret?.();
+          }}
+          className="w-full mb-3.5 flex items-center gap-3 text-left rounded-xl bg-[#0D1B22] text-[#FBF6EC] border border-amber-400/50 p-3.5 cursor-pointer"
+        >
+          <GoldSeal className="w-12 h-12 shrink-0" />
+          <span className="min-w-0">
+            <span className="block font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-amber-400">
+              Секретное дело
+            </span>
+            <span className="block font-display font-bold text-base">Тайна «Б-04»: опись папки</span>
+            <span className="block text-xs text-white/70">
+              {secret.solved ? 'Раскрыто · золотая печать получена' : 'Для самых внимательных · 3 документа, 1 вопрос'}
+            </span>
+          </span>
+        </motion.button>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         {SEASON_CASES.map((c) => {
           const isCompleted = saveData.completedCases.includes(c.id);

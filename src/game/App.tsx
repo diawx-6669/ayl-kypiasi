@@ -31,6 +31,7 @@ import { HowToPlayModal } from './components/HowToPlayModal';
 import { TapFeedbackLayer } from './components/TapFeedbackLayer';
 import { playClick, syncHowlerMute } from './utils/soundFx';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
+import { SecretB04 } from './components/SecretB04';
 
 /** A fresh (mid-level) hint for a returning cold case, based on where the student stopped. */
 export function coldCaseHint(c: CaseData, stage: string): string {
@@ -50,6 +51,32 @@ export default function App() {
   const [screen, setScreen] = useState<AppScreen>(isAutostart ? 'investigation' : 'title');
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [howToPlayOpen, setHowToPlayOpen] = useState(false);
+
+  // Feature 18: «Тайна Б-04» — 3 taps on «Б-04» in a document, or /game?b04=1
+  const [secretOpen, setSecretOpen] = useState(false);
+  const secretTapsRef = useRef(0);
+  const unlockSecret = useCallback(() => {
+    setSaveData((prev) => ({
+      ...prev,
+      secretB04: { solved: false, answerId: null, ...(prev.secretB04 || {}), unlocked: true },
+    }));
+    setSecretOpen(true);
+  }, []);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('b04') === '1') unlockSecret();
+  }, [unlockSecret]);
+  const handleSecretTap = () => {
+    secretTapsRef.current += 1;
+    if (secretTapsRef.current >= 3) {
+      secretTapsRef.current = 0;
+      unlockSecret();
+    } else {
+      setAgentState({
+        message: secretTapsRef.current === 1 ? 'Хм… «Б-04». Странный код, правда?' : 'Ещё раз — и, кажется, что-то откроется…',
+        mood: 'thinking',
+      });
+    }
+  };
 
   const activeCase =
     SEASON_CASES.find((c) => c.id === saveData.currentCaseId) || SEASON_CASES[0];
@@ -380,6 +407,7 @@ export default function App() {
                   onOpenHelp={() => setHowToPlayOpen(true)}
                   onAgentFeedback={(message, mood) => setAgentState({ message, mood })}
                   onGlossary={(entryId, kind) => handleGlossary(activeCase.id, entryId, kind)}
+                  onSecretTap={handleSecretTap}
                   coldInfo={saveData.coldCases?.[activeCase.id] || null}
                   coldHint={coldCaseHint(activeCase, activeProgress.stage)}
                   onShelveCase={() => {
@@ -403,7 +431,11 @@ export default function App() {
               )}
 
               {screen === 'map' && (
-                <VillageMap saveData={saveData} onSelectCase={handleSelectCase} />
+                <VillageMap
+                  saveData={saveData}
+                  onSelectCase={handleSelectCase}
+                  onOpenSecret={() => setSecretOpen(true)}
+                />
               )}
 
               {screen === 'archive' && (
@@ -484,6 +516,23 @@ export default function App() {
           isOpen={howToPlayOpen}
           soundMuted={saveData.soundMuted}
           onClose={() => setHowToPlayOpen(false)}
+        />
+        <SecretB04
+          open={secretOpen}
+          solved={Boolean(saveData.secretB04?.solved)}
+          soundMuted={saveData.soundMuted}
+          onClose={() => setSecretOpen(false)}
+          onSolve={(answerId) => {
+            setSaveData((prev) => ({
+              ...prev,
+              xp: prev.xp + 50,
+              secretB04: { unlocked: true, solved: true, answerId },
+            }));
+            setAgentState({
+              message: 'Ты раскрыл тайну «Б-04»! Золотая печать теперь на карте аула.',
+              mood: 'celebrating',
+            });
+          }}
         />
         <NetBanner />
       </div>
