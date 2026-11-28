@@ -94,7 +94,7 @@ export default function ScaleTimeline() {
         <div className="sec-head reveal">
           <span className="eyebrow">Масштаб</span>
           <h2 className="h2">
-            От одного класса — <em>до страны</em>
+            Сначала один класс. Потом район, область, страна
           </h2>
           <p className="lede">
             Каждый шаг добавляет одного человека и одну сводку, а не новый сервер.

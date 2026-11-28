@@ -1,6 +1,10 @@
 import { Component, lazy, Suspense, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
 import { useRevealAll, useMagnetButtons } from './lib/hooks';
+import { useLivingPage } from './lib/motion';
+import { RedThread } from './components/RedThread';
+import { LampCursor } from './components/LampCursor';
+import { EvidenceTape } from './components/EvidenceTape';
 import Hero from './sections/Hero';
 import Pisa from './sections/Pisa';
 import CaseFile from './sections/CaseFile';
@@ -50,12 +54,16 @@ function Lz({ C }: { C: LazyExoticComponent<ComponentType> }) {
 export default function App() {
   useRevealAll();
   useMagnetButtons();
+  useLivingPage();
   return (
     <>
       <a className="skip-link" href="#main">К содержанию</a>
       <SiteBar current="home" extra={<JuryMode.Button />} />
+      <div className="sb-progress" aria-hidden="true" />
       <main id="main">
+        <RedThread />
         <Hero />
+        <EvidenceTape />
         <Pisa />
         <CaseFile />
         <Lz C={HowItWorks} />
@@ -75,6 +83,7 @@ export default function App() {
         <Finale />
       </main>
       <JuryMode.Overlay />
+      <LampCursor />
       <NetBanner />
     </>
   );

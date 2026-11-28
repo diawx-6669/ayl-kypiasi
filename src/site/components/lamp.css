@@ -1,0 +1,53 @@
+.lamp-ring,
+.lamp-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.lamp-ring.is-on,
+.lamp-light.is-on { opacity: 1; }
+.lamp-light {
+  z-index: 1;
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 196, 110, 0.11), rgba(255, 196, 110, 0.04) 45%, transparent);
+  mix-blend-mode: screen;
+}
+.lamp-ring {
+  z-index: 950;
+  width: 0;
+  height: 0;
+}
+.lamp-ring i {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 220, 160, 0.75);
+  box-shadow: 0 0 18px rgba(255, 196, 110, 0.25), inset 0 0 10px rgba(255, 220, 160, 0.15);
+  transition: transform 0.35s var(--ease-spring), border-color 0.25s, background 0.25s;
+}
+.lamp-ring i::after {
+  content: '';
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 220, 160, 0.75);
+  transform: rotate(45deg);
+  transition: opacity 0.25s;
+}
+.lamp-ring.is-hot i { transform: scale(1.75); background: rgba(255, 220, 160, 0.1); border-color: var(--lamp-hi); }
+.lamp-ring.is-hot i::after { opacity: 0; }
+.lamp-ring.is-paper i { border-color: rgba(122, 70, 14, 0.7); box-shadow: none; }
+.lamp-ring.is-paper i::after { background: rgba(122, 70, 14, 0.7); }
+.lamp-ring.is-down i { transform: scale(0.8); transition-duration: 0.1s; }

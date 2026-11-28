@@ -102,7 +102,7 @@ export default function HowItWorks() {
         <div className="sec-head reveal">
           <span className="eyebrow">Как это работает</span>
           <h2 className="h2">
-            Один круг — <em>и учитель знает</em>, где класс спотыкается
+            Учитель видит, на каком шаге класс споткнулся
           </h2>
           <p className="lede">
             Не ещё одна платформа с тестами. Короткий цикл, который помещается в урок: дело → чтение → доказательство →

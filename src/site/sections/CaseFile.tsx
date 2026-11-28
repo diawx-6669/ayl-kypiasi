@@ -168,7 +168,7 @@ export default function CaseFile() {
         <div className="wrap cf-head">
           <span className="eyebrow">Как играется дело</span>
           <h2 id="cf-h" className="h2 cf-h">
-            Дело <em>вылетает из архива</em> — и раскрывается только чтением
+            Дело достают из архива. Раскрыть его можно только чтением
           </h2>
         </div>
 

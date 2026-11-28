@@ -1,0 +1,30 @@
+.rt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 40;
+  pointer-events: none;
+  overflow: visible;
+}
+.rt-shadow {
+  fill: none;
+  stroke: rgba(232, 237, 238, 0.13);
+  stroke-width: 1.2;
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+}
+.rt-line {
+  fill: none;
+  stroke: var(--thread-red);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.rt-tip-halo { fill: rgba(255, 110, 80, 0.22); animation: rtPulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.rt-tip-core { fill: #ffb19f; filter: drop-shadow(0 0 6px #ff6a4d); }
+@keyframes rtPulse { 50% { transform: scale(1.6); opacity: 0.35; } }
+@media (max-width: 759px) {
+  .rt-line { stroke-width: 1.6; }
+  .rt-tip-halo { r: 10; }
+}
+@media (prefers-reduced-motion: reduce) { .rt-tip-halo { animation: none; } }
