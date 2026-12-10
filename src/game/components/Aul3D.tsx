@@ -1,22 +1,24 @@
 import React, { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PlayerSaveData } from '../types/game';
-import { SEASON_CASES } from '../data/cases';
+import { SEASON_CASES, VILLAGE_LOCATIONS } from '../data/cases';
+import type { AulScene } from '../../site3/AulScene';
 
-/** case → place in the Blender aul */
-const CASE_POI: Record<string, { poi: string; label: string }> = {
-  case_01_school_funds: { poi: 'poi_school', label: 'Школа' },
-  case_02_fake_schedule: { poi: 'poi_bridge', label: 'Мост' },
-  case_03_missing_water: { poi: 'poi_spring', label: 'Родник' },
+/** village location → place in the Blender aul */
+const LOC_POI: Record<string, string> = {
+  school: 'poi_school',
+  bridge: 'poi_bridge',
+  spring: 'poi_spring',
+  bus_stop: 'poi_bus',
+  library: 'poi_library',
+  akimat: 'poi_akimat',
+  club: 'poi_club',
+  shop: 'poi_shop',
+  sports_ground: 'poi_sports',
 };
 
 type State = 'done' | 'open' | 'locked';
-
-function caseState(save: PlayerSaveData, id: string, idx: number): State {
-  void idx;
-  return save.completedCases.includes(id) ? 'done' : 'open'; // same rule as the 2D map: every playable case is open
-}
-
-const COLOR: Record<State, string> = { done: '#2f8c5a', open: '#d1262f', locked: '#7d8790' };
+const COLOR: Record<State, string> = { done: '#2f8c5a', open: '#d1262f', locked: '#8a949c' };
+const STATE_LABEL: Record<State, string> = { done: 'раскрыто', open: 'открыто', locked: 'скоро' };
 
 function webgl() {
   try {
@@ -43,9 +45,16 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId: string) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<AulScene | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const items = SEASON_CASES.map((c, i) => ({ c, i, st: caseState(saveData, c.id, i), map: CASE_POI[c.id] })).filter((x) => x.map);
+  const [focus, setFocus] = useState<string | null>(null);
+  const playable = new Set(SEASON_CASES.map((c) => c.id));
+  const items = VILLAGE_LOCATIONS.map((loc) => {
+    const st: State = saveData.completedCases.includes(loc.caseId) ? 'done' : playable.has(loc.caseId) ? 'open' : 'locked';
+    const cd = SEASON_CASES.find((c) => c.id === loc.caseId);
+    return { loc, st, poi: LOC_POI[loc.id], title: cd?.title || loc.description.replace(/^Дело \d+:\s*/, '') };
+  }).filter((x) => x.poi);
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
 
@@ -56,23 +65,25 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
       .then(async ({ AulScene }) => {
         if (!alive || !canvas.current) return;
         const s = new AulScene(canvas.current, { mode: 'game' });
+        sceneRef.current = s;
         dispose = () => s.dispose();
         s.start();
         await s.load('/models/aul.glb');
         if (!alive) return;
-        s.setMarkers(items.map((x) => ({ poi: x.map.poi, color: COLOR[x.st], id: x.c.id })));
+        s.setMarkers(items.map((x) => ({ poi: x.poi, color: COLOR[x.st], id: x.loc.caseId, locked: x.st === 'locked' })));
         s.onPick = (id) => {
-          const it = items.find((x) => x.c.id === id);
+          const it = items.find((x) => x.loc.caseId === id);
           if (it && it.st !== 'locked') onOpenRef.current(id);
+          else if (it) setFocus(it.loc.id);
         };
-        const els = labels.current ? Array.from(labels.current.children) as HTMLElement[] : [];
+        const els = labels.current ? (Array.from(labels.current.children) as HTMLElement[]) : [];
         s.onFrame = (sc) => {
           const r = canvas.current?.getBoundingClientRect();
           if (!r) return;
           els.forEach((el) => {
             const p = sc.project(el.dataset.poi!, r.width, r.height);
             if (!p) return;
-            el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${(p.y + 6).toFixed(1)}px, 0) translate(-50%, -100%)`;
+            el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
             el.style.opacity = p.visible ? '1' : '0';
           });
         };
@@ -90,41 +101,72 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const it = items.find((x) => x.loc.id === focus);
+    sceneRef.current?.focus(it ? it.poi : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus]);
+
   if (failed) return null;
+  const done = items.filter((x) => x.st === 'done').length;
   return (
-    <div className="relative rounded-2xl overflow-hidden mb-4 shadow-md border-2 border-[#1d3a43] bg-[#0b1720]" style={{ height: 'clamp(260px, 46vw, 400px)' }}>
-      <canvas ref={canvas} className="absolute inset-0 w-full h-full block" style={{ touchAction: 'pan-y', cursor: 'grab' }} aria-label="3D-модель аула Көктал. Нажми на булавку, чтобы открыть дело." />
-      <div ref={labels} className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        {items.map((x) => (
-          <div
-            key={x.c.id}
-            data-poi={x.map.poi}
-            className="absolute left-0 top-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold shadow-lg transition-opacity"
-            style={{ background: '#f6eedd', color: '#15212b', opacity: 0, marginTop: -4 }}
-          >
-            <span style={{ color: COLOR[x.st] }}>№{x.c.number}</span> {x.map.label}
-            {x.st === 'done' ? ' ✓' : x.st === 'locked' ? ' 🔒' : ''}
-          </div>
-        ))}
-      </div>
-      <div className="absolute left-3 top-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
-        <div className="rounded-lg bg-[#0b1720]/70 backdrop-blur px-3 py-2 text-[#f6eedd]">
-          <div className="text-[10px] uppercase tracking-[0.18em] text-[#f2b45a]">Аул Көктал · 3D</div>
-          <div className="text-xs opacity-80">Покрути аул и нажми на красную булавку</div>
+    <section className="aul3d" aria-label="Карта аула Көктал в 3D">
+      <div className="aul3d-stage">
+        <canvas ref={canvas} className="aul3d-canvas" aria-label="3D-модель аула. Нажми на булавку, чтобы открыть дело." />
+        <div ref={labels} className="aul3d-labels" aria-hidden="true">
+          {items.map((x) => (
+            <div key={x.loc.id} data-poi={x.poi} className={'aul3d-lbl aul3d-lbl--' + x.st + (focus === x.loc.id ? ' is-focus' : '')}>
+              <b>№{x.loc.caseNumber}</b> {x.loc.name}
+            </div>
+          ))}
         </div>
+        <div className="aul3d-hint">
+          <span className="aul3d-eyebrow">Аул Көктал · сезон 1</span>
+          <span>Крути аул пальцем. Нажми на красную булавку, чтобы открыть дело.</span>
+        </div>
+        {focus && (
+          <button type="button" className="aul3d-back" onClick={() => setFocus(null)}>
+            ← Весь аул
+          </button>
+        )}
+        {!ready && <div className="aul3d-loading">Загружаем аул…</div>}
       </div>
-      {!ready && (
-        <div className="absolute inset-0 grid place-items-center text-[#f6eedd]/70 text-xs tracking-[0.2em] uppercase">Загружаем аул…</div>
-      )}
-      <div className="absolute left-3 bottom-3 flex gap-3 text-[10px] text-[#f6eedd]/80 pointer-events-none">
-        <span><i className="inline-block w-2 h-2 rounded-full mr-1" style={{ background: COLOR.open }} />открыто</span>
-        <span><i className="inline-block w-2 h-2 rounded-full mr-1" style={{ background: COLOR.done }} />раскрыто</span>
-      </div>
-    </div>
+      <aside className="aul3d-list">
+        <div className="aul3d-list-head">
+          <span>Дела сезона</span>
+          <span className="aul3d-count">
+            {done}/{items.length}
+          </span>
+        </div>
+        <ol>
+          {items.map((x) => (
+            <li key={x.loc.id}>
+              <button
+                type="button"
+                className={'aul3d-case aul3d-case--' + x.st + (focus === x.loc.id ? ' is-focus' : '')}
+                onMouseEnter={() => setFocus(x.loc.id)}
+                onFocus={() => setFocus(x.loc.id)}
+                onClick={() => (x.st === 'locked' ? setFocus(x.loc.id) : onOpen(x.loc.caseId))}
+                aria-disabled={x.st === 'locked'}
+              >
+                <span className="aul3d-n">{String(x.loc.caseNumber).padStart(2, '0')}</span>
+                <span className="aul3d-t">
+                  <b>{x.loc.name}</b>
+                  <small>{x.title}</small>
+                </span>
+                <span className="aul3d-st" style={{ color: COLOR[x.st] }}>
+                  {STATE_LABEL[x.st]}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </section>
   );
 }
 
-/** Interactive 3D aul above the 2D route map. Purely additive: no WebGL or any error → renders nothing. */
+/** Big interactive 3D aul map. Purely additive: no WebGL or any error → renders nothing (2D map stays). */
 export const Aul3D: React.FC<{ saveData: PlayerSaveData; onOpen: (caseId: string) => void }> = (p) => {
   const [ok] = useState(() => webgl() && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!ok) return null;

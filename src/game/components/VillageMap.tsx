@@ -150,7 +150,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
 
   return (
     <div className="flex-1 min-h-0 w-full native-scroll">
-      <div className="max-w-6xl mx-auto px-3.5 py-4 sm:px-6 md:py-6 pb-24 md:pb-24">
+      <div className="max-w-[1440px] mx-auto px-3.5 py-4 sm:px-6 md:py-6 pb-24 md:pb-24">
       {/* Header & Clean Unboxed Progress Counter */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
@@ -185,6 +185,8 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
       </div>
 
       <Aul3D saveData={saveData} onOpen={(id) => triggerZoomEnter(id)} />
+
+      <div className="flex items-center gap-3 mb-2 mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#47545c]"><span className="h-px w-6 bg-[#c8202b]" />Схема маршрута</div>
 
       {/* Zero-Scroll Illustrated Parchment Saga Progression Map */}
       <div className="relative rounded-2xl border-2 border-[#C8B898] bg-[#E8DEC5] overflow-hidden shadow-md mb-6">

@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-export type Marker = { poi: string; color: string; id: string };
+export type Marker = { poi: string; color: string; id: string; locked?: boolean };
 
 /** Camera stops. `pos` is relative to the POI (in three.js Y-up space), `look` nudges the target. */
 export type Stop = { poi: string; pos: [number, number, number]; look?: [number, number, number] };
@@ -64,9 +64,14 @@ export class AulScene {
   onPick?: (id: string) => void;
   hovered: string | null = null;
   private offX = 0;
+  withThread = true;
+  private focusPos: THREE.Vector3 | null = null;
+  private focusLook: THREE.Vector3 | null = null;
+  heroShift = -0.16;
   private ray = new THREE.Raycaster();
 
-  constructor(private canvas: HTMLCanvasElement, opts: { mode?: 'site' | 'game' } = {}) {
+  constructor(private canvas: HTMLCanvasElement, opts: { mode?: 'site' | 'game'; thread?: boolean } = {}) {
+    this.withThread = opts.thread !== false;
     this.mode = opts.mode || 'site';
     this.small = Math.min(innerWidth, innerHeight) < 700;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.small, powerPreference: 'high-performance' });
@@ -192,7 +197,7 @@ export class AulScene {
     }
     this.scene.add(root);
     for (const k of Object.keys(this.pois)) this.pois[k] = root.getObjectByName(k)!.getWorldPosition(new THREE.Vector3());
-    if (this.mode === 'site') this.buildThread();
+    if (this.mode === 'site') { if (this.withThread) this.buildThread(); }
     else this.setupGame();
     this.ready = true;
     this.onReady?.();
@@ -253,18 +258,35 @@ export class AulScene {
     c.enableDamping = true;
     c.enablePan = false;
     c.minDistance = 9;
-    c.maxDistance = 34;
+    c.maxDistance = 40;
     c.minPolarAngle = 0.35;
     c.maxPolarAngle = 1.15;
     c.autoRotate = true;
     c.autoRotateSpeed = 0.5;
     c.target.set(0, -0.5, 0);
-    this.camera.position.set(11, 10, 14.5);
+    const portrait = (this.canvas.clientWidth || 1) / (this.canvas.clientHeight || 1) < 0.9;
+    this.camera.position.set(portrait ? 11 : 14, portrait ? 13 : 12.5, portrait ? 15 : 18);
     c.update();
     this.controls = c;
-    this.canvas.addEventListener('pointerdown', () => (c.autoRotate = false));
+    this.canvas.addEventListener('pointerdown', () => { c.autoRotate = false; this.focusPos = null; this.focusLook = null; });
     this.canvas.addEventListener('click', this.onClick);
     this.canvas.addEventListener('pointermove', this.onHover);
+  }
+
+  /** Fly the game camera to a place (or back to the overview with null). */
+  focus(poi: string | null) {
+    if (!this.controls) return;
+    this.controls.autoRotate = false;
+    if (!poi || !this.pois[poi]) {
+      this.focusLook = new THREE.Vector3(0, -0.5, 0);
+      this.focusPos = new THREE.Vector3(14, 12.5, 18);
+      return;
+    }
+    const p = this.pois[poi];
+    const dir = new THREE.Vector3(p.x, 0, p.z).normalize();
+    if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
+    this.focusLook = p.clone();
+    this.focusPos = p.clone().add(dir.multiplyScalar(6.5)).add(new THREE.Vector3(0, 5.5, 0));
   }
 
   /** Pushpins over case locations (game map). Colour = state. */
@@ -276,7 +298,7 @@ export class AulScene {
       if (!p) continue;
       const g = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: mk.color, roughness: 0.35, emissive: mk.color, emissiveIntensity: 0.35 });
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 12), mat);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(mk.locked ? 0.22 : 0.32, 18, 12), mat);
       head.position.y = 0.3;
       const needle = new THREE.Mesh(new THREE.ConeGeometry(0.05, 2.0, 6), new THREE.MeshStandardMaterial({ color: '#c9ccd1', metalness: 0.9, roughness: 0.25 }));
       needle.rotation.x = Math.PI;
@@ -286,6 +308,7 @@ export class AulScene {
       g.add(head, needle, hit);
       g.position.copy(p).add(new THREE.Vector3(0, 2.3, 0));
       g.userData.id = mk.id;
+      g.userData.locked = !!mk.locked;
       g.userData.base = g.position.y;
       this.scene.add(g);
       this.markers.push(g);
@@ -382,11 +405,17 @@ export class AulScene {
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const time = this.clock.elapsedTime;
       if (this.controls) {
+        if (this.focusPos && this.focusLook) {
+          const k2 = 1 - Math.pow(0.03, dt);
+          this.camera.position.lerp(this.focusPos, k2);
+          this.controls.target.lerp(this.focusLook, k2);
+          if (this.camera.position.distanceTo(this.focusPos) < 0.05) { this.focusPos = null; this.focusLook = null; }
+        }
         this.controls.update();
         for (const m of this.markers) {
           const on = m.userData.id === this.hovered;
           m.position.y = m.userData.base + Math.sin(time * 2 + m.userData.base) * 0.12 + (on ? 0.3 : 0);
-          m.rotation.y = time * 0.8;
+          m.rotation.y = m.userData.locked ? 0 : time * 0.8;
           const sc = THREE.MathUtils.lerp(m.scale.x, on ? 1.3 : 1, 0.2);
           m.scale.setScalar(sc);
         }
@@ -406,7 +435,7 @@ export class AulScene {
       this.camera.position.copy(this.camPos);
       this.camera.lookAt(this.camLook);
       const wide = this.camera.aspect > 1.25;
-      const wantOff = this.tour < 0 && wide ? -0.16 : 0;
+      const wantOff = this.tour < 0 && wide ? this.heroShift : 0;
       this.offX = lerp(this.offX, wantOff, 1 - Math.pow(0.05, dt));
       const W = this.renderer.domElement.width, H = this.renderer.domElement.height;
       if (Math.abs(this.offX) > 0.001) this.camera.setViewOffset(W, H, this.offX * W, 0, W, H);

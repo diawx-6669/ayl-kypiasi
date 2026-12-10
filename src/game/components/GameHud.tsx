@@ -76,7 +76,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   return (
     <>
       {/* Compact Top App Bar (48px mobile / 56px desktop) */}
-      <header className="shrink-0 z-30 h-12 md:h-14 bg-[#FBF6EC]/95 border-b border-[#DCCBA9] px-3.5 md:px-6 flex items-center">
+      <header className="hud3 shrink-0 z-30 h-12 md:h-14 bg-[#FBF6EC]/95 border-b border-[#DCCBA9] px-3.5 md:px-6 flex items-center">
         <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 md:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
@@ -117,7 +117,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   {active && (
                     <motion.span
                       layoutId="desktop-nav-underline"
-                      className="absolute bottom-0 inset-x-0 h-[2.5px] bg-amber-600 rounded-full"
+                      className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#c8202b] rounded-full"
                     />
                   )}
                 </button>
@@ -231,7 +231,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {/* Mobile Fixed Bottom Tab Bar (Thumb Zone, 56px height) */}
       <nav
         aria-label="Мобильная навигация"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#FFFCF5]/95 border-t border-[#DCCBA9] grid grid-cols-4 items-center px-1"
+        className="hud3-tabs md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#FFFCF5]/95 border-t border-[#DCCBA9] grid grid-cols-4 items-center px-1"
       >
         {navItems.map(({ id, mobileLabel, Icon }) => {
           const active = activeScreen === id;
@@ -248,7 +248,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               }`}
             >
               {active && (
-                <span className="absolute top-0 inset-x-4 h-[2.5px] bg-amber-600 rounded-b-full" />
+                <span className="absolute top-0 inset-x-4 h-[2.5px] bg-[#c8202b] rounded-b-full" />
               )}
               <Icon
                 className={`w-5 h-5 ${active ? 'text-amber-700' : 'text-[#64787E]'}`}
