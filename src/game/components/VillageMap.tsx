@@ -5,6 +5,7 @@ import type { PlayerSaveData } from '../types/game';
 import { SEASON_CASES, VILLAGE_LOCATIONS } from '../data/cases';
 import { playClick, playLevelEnter } from '../utils/soundFx';
 import { GoldSeal } from './SecretB04';
+import { Aul3D } from './Aul3D';
 
 interface VillageMapProps {
   saveData: PlayerSaveData;
@@ -182,6 +183,8 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
           </div>
         </div>
       </div>
+
+      <Aul3D saveData={saveData} onOpen={(id) => triggerZoomEnter(id)} />
 
       {/* Zero-Scroll Illustrated Parchment Saga Progression Map */}
       <div className="relative rounded-2xl border-2 border-[#C8B898] bg-[#E8DEC5] overflow-hidden shadow-md mb-6">
