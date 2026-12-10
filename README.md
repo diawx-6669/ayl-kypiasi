@@ -6,11 +6,11 @@
 
 | | |
 |---|---|
-| Сайт | https://orleu-hack-2026-155-shreders.vercel.app |
-| Игра | https://orleu-hack-2026-155-shreders.vercel.app/game |
-| Режим жюри (автотур 90 сек) | https://orleu-hack-2026-155-shreders.vercel.app/?jury=1 |
-| Дорожная карта (72 идеи) | https://orleu-hack-2026-155-shreders.vercel.app/roadmap |
-| Тайное дело «Б-04» | https://orleu-hack-2026-155-shreders.vercel.app/game?b04=1 |
+| Сайт | https://auylqupiyasy.vercel.app |
+| Игра | https://auylqupiyasy.vercel.app/game |
+| Режим жюри (автотур 90 сек) | https://auylqupiyasy.vercel.app/?jury=1 |
+| Дорожная карта (72 идеи) | https://auylqupiyasy.vercel.app/roadmap |
+| Тайное дело «Б-04» | https://auylqupiyasy.vercel.app/game?b04=1 |
 | Материалы для жюри | [SUBMISSION.md](SUBMISSION.md) |
 
 ---
@@ -102,8 +102,8 @@
 Нужен Node.js 20+.
 
 ```bash
-git clone https://github.com/hackathon-kz/orleu-hack-2026-155-shreders
-cd orleu-hack-2026-155-shreders
+git clone https://github.com/diawx-6669/ayl-kypiasi
+cd ayl-kypiasi
 npm install
 npm run dev
 ```
@@ -212,7 +212,7 @@ npm run lint
 - печатное досье для школ без устройств;
 - ИИ-проверка, что дело решается только из документов.
 
-Полный список: https://orleu-hack-2026-155-shreders.vercel.app/roadmap
+Полный список: https://auylqupiyasy.vercel.app/roadmap
 
 ## Команда
 

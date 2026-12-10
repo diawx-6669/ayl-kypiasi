@@ -4,12 +4,12 @@
 
 | Что | Адрес |
 |---|---|
-| Сайт (продакшн, Vercel) | https://orleu-hack-2026-155-shreders.vercel.app |
-| Игра | https://orleu-hack-2026-155-shreders.vercel.app/game |
-| Режим жюри (автотур 90 сек) | https://orleu-hack-2026-155-shreders.vercel.app/?jury=1 |
-| Дорожная карта (72 идеи, 32 новые) | https://orleu-hack-2026-155-shreders.vercel.app/roadmap |
-| Тайное дело «Б-04» | https://orleu-hack-2026-155-shreders.vercel.app/game?b04=1 |
-| Репозиторий | https://github.com/hackathon-kz/orleu-hack-2026-155-shreders |
+| Сайт (продакшн, Vercel) | https://auylqupiyasy.vercel.app |
+| Игра | https://auylqupiyasy.vercel.app/game |
+| Режим жюри (автотур 90 сек) | https://auylqupiyasy.vercel.app/?jury=1 |
+| Дорожная карта (72 идеи, 32 новые) | https://auylqupiyasy.vercel.app/roadmap |
+| Тайное дело «Б-04» | https://auylqupiyasy.vercel.app/game?b04=1 |
+| Репозиторий | https://github.com/diawx-6669/ayl-kypiasi |
 | Прототип игры в Google AI Studio | https://ai.studio/apps/bdbb5ecf-8f7d-4e45-aa4d-bed6c8c09cf0 |
 
 ## Описание проекта
