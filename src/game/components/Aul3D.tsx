@@ -57,6 +57,14 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
   }).filter((x) => x.poi);
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
+  const [flying, setFlying] = useState(false);
+  /** Camera dives to the pin, the screen inks over, then the case opens. */
+  const flyAndOpen = (locId: string, caseId: string) => {
+    if (flying) return;
+    setFlying(true);
+    sceneRef.current?.dive(LOC_POI[VILLAGE_LOCATIONS.find((l) => l.id === locId)?.id || ''] || '');
+    window.setTimeout(() => onOpenRef.current(caseId), 900);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -73,7 +81,7 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
         s.setMarkers(items.map((x) => ({ poi: x.poi, color: COLOR[x.st], id: x.loc.caseId, locked: x.st === 'locked' })));
         s.onPick = (id) => {
           const it = items.find((x) => x.loc.caseId === id);
-          if (it && it.st !== 'locked') onOpenRef.current(id);
+          if (it && it.st !== 'locked') flyAndOpen(it.loc.id, id);
           else if (it) setFocus(it.loc.id);
         };
         const els = labels.current ? (Array.from(labels.current.children) as HTMLElement[]) : [];
@@ -130,6 +138,7 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
           </button>
         )}
         {!ready && <div className="aul3d-loading">Загружаем аул…</div>}
+        <div className={'aul3d-ink' + (flying ? ' is-on' : '')} aria-hidden="true" />
       </div>
       <aside className="aul3d-list">
         <div className="aul3d-list-head">
@@ -146,7 +155,7 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
                 className={'aul3d-case aul3d-case--' + x.st + (focus === x.loc.id ? ' is-focus' : '')}
                 onMouseEnter={() => setFocus(x.loc.id)}
                 onFocus={() => setFocus(x.loc.id)}
-                onClick={() => (x.st === 'locked' ? setFocus(x.loc.id) : onOpen(x.loc.caseId))}
+                onClick={() => (x.st === 'locked' ? setFocus(x.loc.id) : flyAndOpen(x.loc.id, x.loc.caseId))}
                 aria-disabled={x.st === 'locked'}
               >
                 <span className="aul3d-n">{String(x.loc.caseNumber).padStart(2, '0')}</span>

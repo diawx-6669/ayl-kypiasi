@@ -584,6 +584,8 @@ export default function App() {
           onUpdate: (st) => { if (sceneRef.current) sceneRef.current.running = st.progress < 0.999; },
         },
       });
+      // red-thread scroll progress at the very top
+      gsap.to('.spool i', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
       // header switches to ink over paper sections
       gsap.utils.toArray<HTMLElement>('.paper').forEach((el) =>
         ScrollTrigger.create({ trigger: el, start: 'top 36px', end: 'bottom 36px', toggleClass: { targets: '.hd', className: 'hd--ink' } })
@@ -634,6 +636,7 @@ export default function App() {
         <div className="stage-vignette" />
       </div>
       <Header />
+      <div className="spool" aria-hidden="true"><i /></div>
       <main id="main">
         <Hero />
         <Marquee />

@@ -289,6 +289,16 @@ export class AulScene {
     this.focusPos = p.clone().add(dir.multiplyScalar(6.5)).add(new THREE.Vector3(0, 5.5, 0));
   }
 
+  /** Close dive onto a place (used right before a case opens). */
+  dive(poi: string) {
+    if (!this.controls || !this.pois[poi]) return;
+    const p = this.pois[poi];
+    const dir = this.camera.position.clone().sub(p).setY(0).normalize();
+    this.controls.autoRotate = false;
+    this.focusLook = p.clone();
+    this.focusPos = p.clone().add(dir.multiplyScalar(2.4)).add(new THREE.Vector3(0, 1.8, 0));
+  }
+
   /** Pushpins over case locations (game map). Colour = state. */
   setMarkers(list: Marker[]) {
     for (const m of this.markers) this.scene.remove(m);

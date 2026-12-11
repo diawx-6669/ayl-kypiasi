@@ -161,3 +161,35 @@ button.bg-teal-700:hover { background-color: #22323e !important; }
   .aul3d-list { max-height: none; }
 }
 @media (max-width: 600px) { .aul3d-lbl--locked { display: none; } .aul3d-lbl { font-size: 10.5px; padding: 4px 8px; } }
+
+/* ================= wow layer ================= */
+/* marker: ink sweeps across the line like a real highlighter */
+.hl-ink { background-repeat: no-repeat; background-size: 100% 100%; animation: ink-sweep 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hl-yellow { background-image: linear-gradient(100deg, rgba(246, 196, 110, 0.15), rgba(246, 196, 110, 0.85) 6%, rgba(242, 180, 90, 0.75) 94%, rgba(242, 180, 90, 0.2)); }
+.hl-red { background-image: linear-gradient(100deg, rgba(232, 120, 120, 0.15), rgba(240, 140, 140, 0.75) 6%, rgba(230, 120, 120, 0.7) 94%, rgba(230, 120, 120, 0.2)); }
+.hl-blue { background-image: linear-gradient(100deg, rgba(120, 180, 230, 0.15), rgba(140, 195, 235, 0.75) 6%, rgba(120, 180, 230, 0.7) 94%, rgba(120, 180, 230, 0.2)); }
+@keyframes ink-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+/* correct answer: the box pops and a red stamp lands on it */
+.bg-emerald-50.border-emerald-200 { position: relative; animation: ok-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; padding-right: 96px !important; }
+.bg-emerald-50.border-emerald-200::after {
+  content: 'ВЕРНО'; position: absolute; right: 12px; top: 50%;
+  font-family: var(--g-display); font-weight: 800; font-size: 13px; letter-spacing: 0.06em;
+  color: var(--g-red); border: 2.5px solid var(--g-red); border-radius: 6px; padding: 3px 8px;
+  transform: translateY(-50%) rotate(-10deg); animation: stamp-in 0.5s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes ok-pop { 0% { transform: scale(0.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes stamp-in { 0% { transform: translateY(-50%) rotate(-10deg) scale(2.4); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateY(-50%) rotate(-10deg) scale(1); opacity: 1; } }
+
+/* map → case: ink floods the screen from the pin */
+.aul3d-ink { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, var(--g-night) 0 40%, transparent 41%); background-size: 0% 0%; background-position: center; background-repeat: no-repeat; transition: background-size 0.6s 0.35s cubic-bezier(0.65, 0, 0.35, 1); }
+.aul3d-ink.is-on { background-size: 400% 400%; }
+
+/* buttons: stitches march on hover/tap */
+.btn-ochre::before, .ts3-cta::before { animation: none; }
+.btn-ochre:hover::before, .ts3-cta:hover::before, .btn-ochre:active::before, .ts3-cta:active::before { animation: stitch-march 0.8s linear infinite; }
+@keyframes stitch-march { to { border-color: rgba(255, 236, 220, 0.9); transform: scale(1.015); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-ink, .bg-emerald-50.border-emerald-200, .bg-emerald-50.border-emerald-200::after { animation: none; }
+}

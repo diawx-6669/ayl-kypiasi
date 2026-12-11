@@ -33,9 +33,9 @@ interface DocumentViewerProps {
 }
 
 const HIGHLIGHT_CLASSES: Record<HighlightColor, string> = {
-  yellow: 'bg-amber-200/80 text-[#18272C] rounded px-1 -mx-1',
-  red: 'bg-rose-200/80 text-[#18272C] rounded px-1 -mx-1 underline decoration-rose-500/60',
-  blue: 'bg-sky-200/80 text-[#18272C] rounded px-1 -mx-1',
+  yellow: 'hl-ink hl-yellow text-[#18272C] rounded px-1 -mx-1',
+  red: 'hl-ink hl-red text-[#18272C] rounded px-1 -mx-1 underline decoration-rose-500/60',
+  blue: 'hl-ink hl-blue text-[#18272C] rounded px-1 -mx-1',
 };
 
 export const DocumentViewer: React.FC<DocumentViewerProps> = ({
@@ -102,10 +102,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       <motion.article
         key={doc.id}
         onMouseEnter={() => playDocHover(soundMuted)}
-        initial={{ opacity: 0, y: 14, rotate: -0.6, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -10, rotate: 0.5, scale: 0.985 }}
-        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, rotateX: -24, y: 26, rotate: -1.2, scale: 0.97 }}
+        animate={{ opacity: 1, rotateX: 0, y: 0, rotate: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -12, rotate: 0.8, scale: 0.98 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        style={{ transformPerspective: 1100, transformOrigin: '50% 0%' }}
         className={`relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
       >
         {/* Document Header + Controls */}
