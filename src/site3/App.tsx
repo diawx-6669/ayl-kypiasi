@@ -3,10 +3,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { AulScene, STOPS, hasWebGL } from './AulScene';
+import { setNetMode, getNetMode } from '../shared/net';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Phones and weak devices get the Blender still instead of live WebGL: no blank screens, no heat. */
+const lightMode = () => {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return innerWidth < 760 || (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) || (navigator.hardwareConcurrency || 8) <= 4;
+};
 
 const CLUES = [
   {
@@ -281,10 +287,10 @@ function Teacher() {
           <li>Русский и казахский, словарик по нажатию</li>
         </ul>
       </div>
-      <div className="t-panel" role="img" aria-label="Пример панели учителя: Глаз 82%, Ум 54%, Чутьё 38%">
+      <div className="t-panel" role="img" aria-label="Так выглядит панель учителя на примере класса: Глаз 82%, Ум 54%, Чутьё 38%">
         <div className="t-panel-top">
           <span>8 «Б» · дело №1</span>
-          <span className="demo">демо</span>
+          <span className="demo">пример</span>
         </div>
         {bars.map((b) => (
           <div className="t-row" key={b.k}>
@@ -299,6 +305,28 @@ function Teacher() {
         </div>
       </div>
     </section>
+  );
+}
+
+function OfflineTry() {
+  const [off, setOff] = useState(() => getNetMode() === 'offline');
+  return (
+    <div className="off-try">
+      <button
+        type="button"
+        className={'btn ' + (off ? 'btn--ink' : 'btn--red')}
+        onClick={() => {
+          const next = off ? 'online' : 'offline';
+          setNetMode(next);
+          setOff(next === 'offline');
+        }}
+      >
+        {off ? 'Включить интернет обратно' : 'Проверить: выключить интернет'}
+      </button>
+      <a className="btn btn--ink" href="/game">Открыть игру{off ? ' без сети' : ''}</a>
+      <a className="btn btn--ghost-ink" href="/game?lang=kk">Ойнау қазақша</a>
+      {off && <p className="off-note">Интернет выключен для этого сайта. Откройте игру: дела, документы и прогресс работают так же. Для полной проверки включите авиарежим.</p>}
+    </div>
   );
 }
 
@@ -323,6 +351,7 @@ function Offline() {
         <p>
           В сельской школе связь бывает не каждый день. Игра, документы и прогресс сохраняются на устройстве, без регистрации и без базы данных.
         </p>
+        <OfflineTry />
         <div className={'off-status off-status--' + sw}>
           <i />
           {sw === 'yes' ? 'Этот сайт уже сохранён для офлайна' : sw === 'no' ? 'Офлайн включится после первой загрузки' : 'Сохраняем для офлайна…'}
@@ -437,7 +466,7 @@ export default function App() {
   const [active, setActive] = useState(-1);
   const [pct, setPct] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  const [gl] = useState(() => hasWebGL() && !reduced());
+  const [gl] = useState(() => hasWebGL() && !reduced() && !lightMode());
 
   // smooth scroll
   useEffect(() => {

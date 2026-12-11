@@ -42,7 +42,12 @@ export function coldCaseHint(c: CaseData, stage: string): string {
 }
 
 export default function App() {
-  const [saveData, setSaveData] = useState<PlayerSaveData>(() => loadSaveData());
+  const [saveData, setSaveData] = useState<PlayerSaveData>(() => {
+    const d = loadSaveData();
+    // /game?lang=kk or ?lang=ru — open straight in that language (used by the site and the demo)
+    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lang') : null;
+    return q === 'kk' || q === 'ru' ? { ...d, language: q } : d;
+  });
 
   const isAutostart =
     typeof window !== 'undefined' &&

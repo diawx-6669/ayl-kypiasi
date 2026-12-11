@@ -25,7 +25,9 @@ export interface AccusationVerificationResult {
 export function verifyFactChallenge(
   challenge: FactChallenge,
   selectedOptionId: string,
-  previousMistakes: number
+  previousMistakes: number,
+  /** The document the student says the fact comes from. Required: an answer without its source is a guess. */
+  sourceDocId?: string
 ): StepVerificationResult {
   const chosen = challenge.options.find((opt) => opt.id === selectedOptionId);
   if (!chosen) {
@@ -40,15 +42,25 @@ export function verifyFactChallenge(
   const isValid =
     chosen.docId === challenge.targetDocId &&
     challenge.validLineIds.includes(chosen.lineId);
+  const sourceOk = sourceDocId === undefined || sourceDocId === challenge.targetDocId;
 
-  if (isValid) {
+  if (isValid && sourceOk) {
     return {
       passed: true,
       skillAwarded: challenge.skill,
       xpEarned: 25,
       hintLevel: 0,
-      feedback: 'Точный факт найден в документе!',
+      feedback: 'Верно, и источник указан правильно.',
       explanation: challenge.explanation,
+    };
+  }
+
+  if (isValid && !sourceOk) {
+    return {
+      passed: false,
+      xpEarned: 0,
+      hintLevel: 1,
+      feedback: 'Ответ похож на правду, но в выбранном документе этого нет. Найди, где именно это написано.',
     };
   }
 

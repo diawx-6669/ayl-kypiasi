@@ -120,6 +120,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     availableDocs[0]?.id || caseData.documents[0].id
   );
   const [selectedFactOpt, setSelectedFactOpt] = useState<string | null>(null);
+  const [factSourceDoc, setFactSourceDoc] = useState<string | null>(null);
+  // options shuffled once per mount, so the right answer is not always in the same place
+  const factOptions = useMemo(
+    () => [...caseData.factChallenge.options].sort(() => Math.random() - 0.5),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [caseData.id]
+  );
   const [selectedCompOpt, setSelectedCompOpt] = useState<string | null>(null);
   const [stageFeedback, setStageFeedback] = useState<{
     type: 'success' | 'hint' | 'warning';
@@ -190,11 +197,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   };
 
   const handleCheckFact = () => {
-    if (!selectedFactOpt) return;
+    if (!selectedFactOpt || !factSourceDoc) return;
     const result = verifyFactChallenge(
       caseData.factChallenge,
       selectedFactOpt,
-      progress.mistakesCount
+      progress.mistakesCount,
+      factSourceDoc
     );
     if (result.passed) {
       playPuzzleSolved(saveData.soundMuted);
@@ -332,7 +340,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-6xl mx-auto px-3.5 py-4 md:px-6 md:py-5 pb-24 md:pb-28"
+        className="max-w-6xl mx-auto px-3.5 py-4 md:px-6 md:py-5 pb-[250px] md:pb-[210px]"
       >
       {/* Compact Case Header + Step Stepper */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
@@ -670,7 +678,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 </p>
 
                 <div className="space-y-2 my-4">
-                  {caseData.factChallenge.options.map((opt) => (
+                  {factOptions.map((opt) => (
                     <motion.button
                       key={opt.id}
                       type="button"
@@ -690,6 +698,30 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   ))}
                 </div>
 
+                <div className="mb-4">
+                  <div className="text-xs font-semibold text-[#18272C] mb-2">Где ты это прочитал? Без источника ответ не засчитывается.</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {caseData.documents.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => {
+                          playClick(saveData.soundMuted);
+                          setFactSourceDoc(d.id);
+                        }}
+                        aria-pressed={factSourceDoc === d.id}
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                          factSourceDoc === d.id
+                            ? 'bg-[#c8202b] border-[#c8202b] text-white'
+                            : 'bg-white border-[#E4D7BD] text-[#18272C] hover:border-[#c8202b]'
+                        }`}
+                      >
+                        {d.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {stageFeedback && (
                   <div
                     className={`rounded-xl p-3 text-xs leading-relaxed mb-4 border ${
@@ -707,7 +739,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.96 }}
-                      disabled={!selectedFactOpt}
+                      disabled={!selectedFactOpt || !factSourceDoc}
                       onClick={handleCheckFact}
                       className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl btn-ochre disabled:opacity-45 text-[#0D1B22] font-bold text-sm px-4 py-3 cursor-pointer"
                     >
