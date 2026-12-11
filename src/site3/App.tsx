@@ -369,6 +369,7 @@ function SewnThread() {
     const host = svg?.parentElement;
     if (!svg || !host) return;
     let st: ScrollTrigger | undefined;
+    const touch = matchMedia('(pointer: coarse), (max-width: 760px)').matches;
     const build = () => {
       const W = host.clientWidth;
       const H = host.scrollHeight;
@@ -402,6 +403,14 @@ function SewnThread() {
       st?.kill();
       const mask = svg.querySelector<SVGPathElement>('.st-mask')!;
       mask.style.strokeDasharray = `${len}`;
+      if (touch) {
+        // phones: a page-tall SVG with a shadow filter repainted on every scroll frame was the main jank.
+        // Draw it once, fully sewn, and let the top progress thread carry the motion.
+        main.removeAttribute('filter');
+        main.style.strokeDashoffset = '0';
+        mask.style.strokeDashoffset = '0';
+        return;
+      }
       st = ScrollTrigger.create({
         trigger: host,
         start: 'top 85%',
@@ -470,7 +479,8 @@ export default function App() {
 
   // smooth scroll
   useEffect(() => {
-    if (reduced()) return;
+    // phones scroll natively: smooth-scroll emulation on touch is what made the page feel heavy
+    if (reduced() || matchMedia('(pointer: coarse)').matches) return;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);

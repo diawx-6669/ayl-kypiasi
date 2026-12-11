@@ -116,9 +116,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <span>аул Көктал</span>
             <span>7–9 класс</span>
           </div>
-          <h1 className="ts3-title">
-            <span>Ауыл</span>
-            <span>құпиясы</span>
+          <h1 className="ts3-title" aria-label="Ауыл құпиясы">
+            {['Ауыл', 'құпиясы'].map((w, wi) => (
+              <span key={w} aria-hidden="true">
+                {[...w].map((ch, ci) => (
+                  <i key={ci} className="ts3-ch" style={{ '--i': wi * 4 + ci } as React.CSSProperties}>{ch}</i>
+                ))}
+              </span>
+            ))}
           </h1>
           <p className="ts3-sub">
             <em>Здесь побеждает не догадка, а доказательство.</em>

@@ -21,6 +21,13 @@ export const STOPS: Stop[] = [
 const lerp = THREE.MathUtils.lerp;
 const ease = (t: number) => t * t * (3 - 2 * t);
 
+/** Phones, tablets and weak laptops: no shadows, no bloom, lower resolution, 30 fps. */
+export function isLite() {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700 ||
+    (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) || (navigator.hardwareConcurrency || 8) <= 4;
+}
+
 export function hasWebGL(): boolean {
   try {
     const c = document.createElement('canvas');
@@ -55,6 +62,11 @@ export class AulScene {
   private clock = new THREE.Clock();
   private raf = 0;
   private small: boolean;
+  readonly lite: boolean;
+  private visible = true;
+  private io?: IntersectionObserver;
+  private lastFrame = 0;
+  private lastW = 0;
   onReady?: () => void;
   onFrame?: (s: AulScene) => void;
 
@@ -74,11 +86,12 @@ export class AulScene {
     this.withThread = opts.thread !== false;
     this.mode = opts.mode || 'site';
     this.small = Math.min(innerWidth, innerHeight) < 700;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.small, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.small ? 1.5 : 1.75));
+    this.lite = isLite();
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.lite, powerPreference: this.lite ? 'default' : 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.lite ? 1 : 1.75));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !this.lite;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const night = new THREE.Color('#0b1720');
@@ -89,7 +102,7 @@ export class AulScene {
     this.scene.add(hemi);
     const moon = new THREE.DirectionalLight('#b8c9ff', 2.1);
     moon.position.set(-14, 22, -10);
-    moon.castShadow = true;
+    moon.castShadow = !this.lite;
     moon.shadow.mapSize.set(this.small ? 1024 : 2048, this.small ? 1024 : 2048);
     const sc = moon.shadow.camera;
     sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 60;
@@ -104,7 +117,7 @@ export class AulScene {
     this.resize();
     this.renderer.setClearColor(night);
 
-    if (!this.small) {
+    if (!this.lite) {
       const composer = new EffectComposer(this.renderer);
       composer.addPass(new RenderPass(this.scene, this.camera));
       composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 0.9));
@@ -113,11 +126,14 @@ export class AulScene {
     }
     addEventListener('resize', this.resize);
     addEventListener('pointermove', this.onPointer, { passive: true });
+    // stop drawing when the canvas is scrolled away or the tab is hidden
+    this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; }, { rootMargin: '80px' });
+    this.io.observe(canvas);
   }
 
   private addSky() {
     // stars on a dome
-    const N = 1400;
+    const N = this.lite ? 500 : 1400;
     const p = new Float32Array(N * 3);
     const s = new Float32Array(N);
     for (let i = 0; i < N; i++) {
@@ -359,6 +375,9 @@ export class AulScene {
     const w = this.canvas.clientWidth || innerWidth;
     const h = this.canvas.clientHeight || innerHeight;
     if (!w || !h) return;
+    // mobile URL bar show/hide fires resize while scrolling; reallocating buffers then causes jank
+    if (this.lite && w === this.lastW && Math.abs(h - this.camera.aspect ** -1 * w) < 160 && this.lastW) return;
+    this.lastW = w;
     this.small = Math.min(w, h) < 700;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -411,7 +430,12 @@ export class AulScene {
     const tmpLook = new THREE.Vector3();
     const loop = () => {
       this.raf = requestAnimationFrame(loop);
-      if (!this.running) return;
+      if (!this.running || !this.visible || document.hidden) { this.clock.getDelta(); return; }
+      if (this.lite) {
+        const now = performance.now();
+        if (now - this.lastFrame < 31) return;
+        this.lastFrame = now;
+      }
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const time = this.clock.elapsedTime;
       if (this.controls) {
@@ -475,6 +499,7 @@ export class AulScene {
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    this.io?.disconnect();
     removeEventListener('resize', this.resize);
     removeEventListener('pointermove', this.onPointer);
     this.controls?.dispose();

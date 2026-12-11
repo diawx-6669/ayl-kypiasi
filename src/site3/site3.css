@@ -394,3 +394,10 @@ html.no-gl .labels { display: none; }
 .num.in .num-v { animation: num-land 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes num-land { 0% { transform: translateY(30px) scale(0.92); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .clue--on, .clue--on .clue-pin, .num.in .num-v { animation: none; } }
+
+/* phones & tablets: drop full-screen blend layers and live blurs, they repaint on every scroll frame */
+@media (pointer: coarse), (max-width: 760px) {
+  body::after { display: none !important; }
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .step-img img, .how-mag { filter: none !important; }
+}

@@ -174,8 +174,15 @@ export function playHighlight(muted: boolean): void {
   playSfx('highlight', muted);
 }
 
+/** Phone haptics (Android Chrome; iOS ignores it). Respects the mute toggle. */
+function buzz(muted: boolean, pattern: number | number[]): void {
+  if (muted) return;
+  try { navigator.vibrate?.(pattern); } catch { /* not supported */ }
+}
+
 export function playPuzzleSolved(muted: boolean): void {
   playSfx('puzzleSolved', muted);
+  buzz(muted, [14, 60, 22]);
 }
 
 export function playLevelEnter(muted: boolean): void {
@@ -188,8 +195,10 @@ export function playSuccess(muted: boolean): void {
 
 export function playError(muted: boolean): void {
   playSfx('error', muted);
+  buzz(muted, 45);
 }
 
 export function playStamp(muted: boolean): void {
   playSfx('stamp', muted);
+  buzz(muted, [30, 40, 60]);
 }

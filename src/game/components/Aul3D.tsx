@@ -85,9 +85,10 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
           else if (it) setFocus(it.loc.id);
         };
         const els = labels.current ? (Array.from(labels.current.children) as HTMLElement[]) : [];
+        let r = canvas.current!.getBoundingClientRect();
+        const ro = new ResizeObserver(() => { if (canvas.current) r = canvas.current.getBoundingClientRect(); });
+        ro.observe(canvas.current!);
         s.onFrame = (sc) => {
-          const r = canvas.current?.getBoundingClientRect();
-          if (!r) return;
           els.forEach((el) => {
             const p = sc.project(el.dataset.poi!, r.width, r.height);
             if (!p) return;

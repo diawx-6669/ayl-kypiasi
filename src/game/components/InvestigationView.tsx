@@ -373,7 +373,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       {/* 5-Step Zero-Scroll Stage Stepper */}
       <div
         aria-label="Этапы расследования"
-        className="grid grid-cols-5 gap-1 sm:gap-1.5 mb-4"
+        className="st3 grid grid-cols-5 gap-1 sm:gap-1.5 mb-4"
+        style={{ '--p': String(currentStageIdx / Math.max(1, STAGES.length - 1)) } as React.CSSProperties}
       >
         {STAGES.map((st, idx) => {
           const isActive = st.id === stage;
@@ -394,7 +395,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 }
               }}
               aria-label={st.label}
-              className={`min-h-[44px] px-1 sm:px-2.5 py-1.5 rounded-xl text-center font-semibold transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight ${
+              data-st={isActive ? 'on' : idx < currentStageIdx ? 'done' : undefined}
+              className={`st3-step min-h-[44px] px-1 sm:px-2.5 py-1.5 rounded-xl text-center font-semibold transition-colors flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 leading-tight ${
                 isActive
                   ? 'bg-[#18272C] text-white shadow-sm cursor-pointer'
                   : isReachable || idx <= currentStageIdx
@@ -440,7 +442,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       )}
 
       {/* Atmospheric Scene Illustration Banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#CFC2A8] mb-5 bg-[#18272C] shadow-sm">
+      <div className="cover3 relative rounded-2xl overflow-hidden border border-[#CFC2A8] mb-5 bg-[#18272C] shadow-sm">
+        <span key={caseData.id} className="cover3-stamp" aria-hidden="true">Дело №{caseData.number}</span>
         <img
           src={sceneArt.src}
           alt={sceneArt.alt}
