@@ -1,23 +1,8 @@
 @import '@fontsource-variable/unbounded/index.css';
 
+@import '../shared/village-theme.css';
+
 :root {
-  --night: #0b1720;
-  --night-2: #102230;
-  --paper: #dce7f4;
-  --paper-2: #eff5fc;
-  --paper-edge: #bccde1;
-  --ink: #15212b;
-  --ink-2: #47545c;
-  --red: #c8202b;
-  --red-deep: #8e1119;
-  --ice: #a9d4ff;
-  --cream: #f0f6ff;
-  --f-display: 'Unbounded Variable', 'Unbounded', system-ui, sans-serif;
-  --f-serif: 'Literata Variable', 'Literata', Georgia, serif;
-  --f-body: 'Onest Variable', 'Onest', system-ui, sans-serif;
-  --f-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-  --pad: clamp(18px, 4.4vw, 64px);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
 

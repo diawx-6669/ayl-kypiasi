@@ -8,11 +8,11 @@ export interface SceneIllustration {
 }
 
 const PREBAKED_SCENES = {
-  title: '/img/title_aul_keyart.webp',
-  schoolHallway: '/img/scene_school_hallway.webp',
-  busStop: '/img/scene_aul_bus_stop.webp',
-  deskLedger: '/img/scene_canteen_ledger.webp',
-  springBridge: '/img/scene_aul_spring_bridge.webp',
+  title: '/motion/koktal.svg',
+  schoolHallway: '/motion/school.svg',
+  busStop: '/motion/bus.svg',
+  deskLedger: '/motion/ledger.svg',
+  springBridge: '/motion/spring.svg',
 } as const;
 
 const sceneCache = new Map<string, SceneIllustration>();

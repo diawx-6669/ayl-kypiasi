@@ -13,7 +13,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { CaseDocument, HighlightColor } from '../types/game';
-import { playClick, playDocHover, playHighlight } from '../utils/soundFx';
+import { playClick, playHighlight } from '../utils/soundFx';
 import { GlossaryPopover, GlossaryText } from './GlossaryText';
 import type { GlossaryEntry } from '../data/glossary';
 
@@ -101,13 +101,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     <AnimatePresence mode="wait">
       <motion.article
         key={doc.id}
-        onMouseEnter={() => playDocHover(soundMuted)}
         initial={{ opacity: 0, rotateX: -24, y: 26, rotate: -1.2, scale: 0.97 }}
         animate={{ opacity: 1, rotateX: 0, y: 0, rotate: 0, scale: 1 }}
         exit={{ opacity: 0, y: -12, rotate: 0.8, scale: 0.98 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         style={{ transformPerspective: 1100, transformOrigin: '50% 0%' }}
-        className={`relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
+        className={`aq-evidence relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
       >
         {/* Document Header + Controls */}
         <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#c0cfe2]">
@@ -186,6 +185,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           ).map((tool) => (
             <button
               key={tool.id}
+              aria-pressed={activeMarker === tool.id}
               type="button"
               onClick={() => {
                 playClick(soundMuted);
@@ -220,7 +220,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
         {/* Optional Structured Table (Schedule / Ledger) */}
         {doc.tableHeaders && doc.tableRows && (
-          <div className="w-full overflow-hidden mb-4 rounded-xl border border-[#c0cfe2] bg-white">
+          <div className="w-full overflow-x-auto mb-4 rounded-xl border border-[#c0cfe2] bg-white">
             <table className="w-full table-auto text-left border-collapse">
               <thead>
                 <tr className="bg-[#e9f0f9] text-[11px] sm:text-xs font-semibold text-[#2C454B]">
@@ -237,6 +237,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   return (
                     <tr
                       key={row.id}
+                      tabIndex={0}
+                      onKeyDown={lineKey(row.id)}
                       onClick={() => handleLineClick(row.id)}
                       className={`cursor-pointer transition-colors ${
                         rowHl ? HIGHLIGHT_CLASSES[rowHl] : 'hover:bg-[#f5f9ff]'

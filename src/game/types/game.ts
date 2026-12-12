@@ -203,6 +203,7 @@ export interface ColdCaseInfo {
 }
 
 export interface PlayerSaveData {
+  village?: import("../../shared/settlement").Village;
   version: number;
   playerName: string;
   language: Language;

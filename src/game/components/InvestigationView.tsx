@@ -35,7 +35,6 @@ import {
 import { DocumentViewer } from './DocumentViewer';
 import {
   playClick,
-  playDocHover,
   playError,
   playPageFlip,
   playPuzzleSolved,
@@ -47,6 +46,7 @@ interface InvestigationViewProps {
   progress: CaseProgressState;
   saveData: PlayerSaveData;
   hasNextCase: boolean;
+  demo?: boolean;
   onUpdateProgress: (updater: (prev: CaseProgressState) => CaseProgressState) => void;
   onClueSolved: (skill: SkillType, xp: number) => void;
   onMistake: (skill: SkillType) => void;
@@ -83,6 +83,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   progress,
   saveData,
   hasNextCase,
+  demo,
   onUpdateProgress,
   onClueSolved,
   onMistake,
@@ -113,12 +114,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       resolution: 3,
     };
     const currentRank = stageRank[stage];
+    if (demo) return caseData.documents;
     return caseData.documents.filter((d) => {
       const docRank =
         d.unlockStage === 'inspection' ? 1 : d.unlockStage === 'comparison' ? 2 : 3;
       return docRank <= currentRank;
     });
-  }, [caseData.documents, stage]);
+  }, [caseData.documents, stage, demo]);
 
   const [activeDocId, setActiveDocId] = useState<string>(
     availableDocs[0]?.id || caseData.documents[0].id
@@ -404,7 +406,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         {STAGES.map((st, idx) => {
           const isActive = st.id === stage;
           const isReachable =
-            idx <= currentStageIdx ||
+            demo || idx <= currentStageIdx ||
             st.id === 'facts' ||
             (st.id === 'comparison' && progress.factSolved) ||
             (st.id === 'accusation' && progress.comparisonSolved);
@@ -526,7 +528,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     type="button"
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.96 }}
-                    onMouseEnter={() => playDocHover(saveData.soundMuted)}
                     onClick={() => selectDocument(doc.id)}
                     className={`min-h-[44px] w-full lg:w-auto inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold border transition-colors cursor-pointer whitespace-normal ${
                       isActive
@@ -938,7 +939,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   <button
                     key={doc.id}
                     type="button"
-                    onMouseEnter={() => playDocHover(saveData.soundMuted)}
                     onClick={() => {
                       playClick(saveData.soundMuted);
                       onUpdateProgress((prev) => {
@@ -1075,7 +1075,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2 text-sm font-bold text-amber-900">
                 <Award className="w-5 h-5 text-amber-600" aria-hidden="true" />
-                <span>Награда: «{caseData.resolution.earnedBadge}»</span>
+                <span>Награда: «{caseData.resolution.earnedBadge}» · {demo ? '∞' : '+150'} монет за первое раскрытие</span>
               </div>
               {solvedWithoutHints && (
                 <div

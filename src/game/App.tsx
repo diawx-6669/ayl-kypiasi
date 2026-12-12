@@ -30,7 +30,9 @@ import { ResetModal } from './components/ResetModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { TapFeedbackLayer } from './components/TapFeedbackLayer';
 import { playClick, syncHowlerMute } from './utils/soundFx';
-import { SiteBar, NetBanner } from '../shared/SiteBar';
+import { NetBanner } from '../shared/SiteBar';
+import { build, finishLead, makeSandbox, readVillage } from './engine/village';
+import { FieldDialog } from './components/FieldDialog';
 import { SecretB04 } from './components/SecretB04';
 
 /** A fresh (mid-level) hint for a returning cold case, based on where the student stopped. */
@@ -42,13 +44,20 @@ export function coldCaseHint(c: CaseData, stage: string): string {
 }
 
 export default function App() {
-  const [saveData, setSaveData] = useState<PlayerSaveData>(() => {
+  const [player, setPlayer] = useState<PlayerSaveData>(() => {
     const d = loadSaveData();
     // /game?lang=kk or ?lang=ru — open straight in that language (used by the site and the demo)
     const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lang') : null;
     return q === 'kk' || q === 'ru' ? { ...d, language: q } : d;
   });
 
+  // Only player is persisted. A sandbox is a new, isolated playthrough in memory.
+  const [sandbox,setSandbox] = useState<PlayerSaveData | null>(null);
+  const demo = sandbox !== null;
+  const saveData = sandbox ?? player;
+  const setSaveData = demo ? setSandbox : setPlayer;
+  const [askDemo,setAskDemo]=useState(false);
+  const kk = saveData.language === 'kk';
   const isAutostart =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('autostart') === '1';
@@ -66,9 +75,11 @@ export default function App() {
       secretB04: { solved: false, answerId: null, ...(prev.secretB04 || {}), unlocked: true },
     }));
     setSecretOpen(true);
-  }, []);
+  }, [setSaveData]);
+  const deepLinkChecked = useRef(false);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('b04') === '1') unlockSecret();
+    if (!deepLinkChecked.current && new URLSearchParams(window.location.search).get('b04') === '1') unlockSecret();
+    deepLinkChecked.current = true;
   }, [unlockSecret]);
   const handleSecretTap = () => {
     secretTapsRef.current += 1;
@@ -93,11 +104,20 @@ export default function App() {
     mood: 'guiding',
   });
 
-  // Persist save data offline on every state update & sync Howler mute
-  useEffect(() => {
-    persistSaveData(saveData);
-    syncHowlerMute(saveData.soundMuted);
-  }, [saveData]);
+  useEffect(()=>{ persistSaveData(player); },[player]);
+  useEffect(()=>{ syncHowlerMute(saveData.soundMuted); },[saveData.soundMuted]);
+  useEffect(()=>{
+    document.documentElement.lang = saveData.language;
+  },[saveData.language]);
+  useEffect(()=>{
+    const key = (e:KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (resetModalOpen) setResetModalOpen(false);
+      if (howToPlayOpen) setHowToPlayOpen(false);
+    };
+    document.addEventListener('keydown',key);
+    return ()=>document.removeEventListener('keydown',key);
+  },[resetModalOpen,howToPlayOpen]);
 
   // Sync body state attribute for Game Shell discipline
   useEffect(() => {
@@ -107,7 +127,8 @@ export default function App() {
 
   // Feature 11: cold cases — leaving an unsolved case after ≥2 mistakes «freezes» it
   const freezeIfNeeded = useCallback((caseId: string) => {
-    setSaveData((prev) => {
+    if (demo) return;
+    setPlayer((prev) => {
       const prog = prev.caseProgress[caseId];
       if (!prog || prev.completedCases.includes(caseId) || prog.mistakesCount < 2) return prev;
       if (prev.coldCases?.[caseId]) return prev;
@@ -119,7 +140,7 @@ export default function App() {
         },
       };
     });
-  }, []);
+  }, [demo]);
   const prevScreenRef = useRef<AppScreen>(screen);
   const activeCaseIdRef = useRef<string>(saveData.currentCaseId);
   useEffect(() => {
@@ -132,13 +153,24 @@ export default function App() {
     activeCaseIdRef.current = saveData.currentCaseId;
   }, [saveData.currentCaseId]);
 
+  const switchProfile = (next: boolean, destination: AppScreen='map') => {
+    // Do not freeze a case or write statistics in the other profile while switching.
+    prevScreenRef.current = destination;
+    secretTapsRef.current = 0;
+    setSecretOpen(false);
+    setAskDemo(false);
+    setSandbox(next ? makeSandbox(player) : null);
+    setScreen(destination);
+  };
+  const toggleDemo = () => demo ? switchProfile(false) : setAskDemo(true);
+
   const handleStartGame = useCallback(
-    (playerName: string) => {
+    (playerName: string, map = false) => {
       setSaveData((prev) => ({
         ...prev,
         playerName,
       }));
-      setScreen('investigation');
+      setScreen(map ? 'map' : 'investigation');
       const currentCase =
         SEASON_CASES.find((c) => c.id === saveData.currentCaseId) || SEASON_CASES[0];
       const prog =
@@ -282,6 +314,7 @@ export default function App() {
   };
 
   const handleFullReset = () => {
+    if (demo) return;
     const fresh = resetSaveData('Алихан', saveData.language);
     setSaveData(fresh);
     setResetModalOpen(false);
@@ -322,6 +355,7 @@ export default function App() {
   const nextCase = SEASON_CASES[currentIdx + 1];
 
   const hasExistingProgress =
+    Object.keys(readVillage(saveData).structures).length > 0 || !!saveData.village?.leads?.length ||
     saveData.completedCases.length > 0 ||
     saveData.streakCount > 0 ||
     Object.values(saveData.caseProgress).some(
@@ -330,8 +364,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div data-screen={screen} className="h-dvh w-full overflow-hidden flex flex-col bg-[#dce7f4] text-[#18272C]">
-        <SiteBar variant="game" current="game" />
+      <div data-screen={screen} data-demo={demo} className="aq-shell h-dvh w-full overflow-hidden flex flex-col bg-[#dce7f4] text-[#18272C]">
         <TapFeedbackLayer />
         {screen === 'title' ? (
           <TitleScreen
@@ -339,6 +372,8 @@ export default function App() {
             language={saveData.language}
             hasExistingProgress={hasExistingProgress}
             soundMuted={saveData.soundMuted}
+            structures={readVillage(saveData).structures}
+            onToggleMute={()=>setPlayer(prev=>({...prev,soundMuted:!prev.soundMuted}))}
             onStart={handleStartGame}
             onToggleLanguage={(lang: Language) =>
               setSaveData((prev) => ({ ...prev, language: lang }))
@@ -349,6 +384,8 @@ export default function App() {
           <>
             <GameHud
               saveData={saveData}
+              demo={demo}
+              onToggleDemo={toggleDemo}
               activeScreen={screen}
               activeCaseNumber={activeCase.number}
               onNavigate={(next) => {
@@ -384,12 +421,14 @@ export default function App() {
               }}
               onOpenHelp={() => setHowToPlayOpen(true)}
               onOpenReset={() => setResetModalOpen(true)}
-              onBackToTitle={() => setScreen('title')}
+              onBackToTitle={() => demo ? switchProfile(false,'title') : setScreen('title')}
             />
 
-            <main className="flex-1 min-h-0 flex flex-col relative overflow-hidden">
+            <main className="aq-play flex-1 min-h-0 flex flex-col relative overflow-hidden">
               {screen === 'investigation' && (
                 <InvestigationView
+                  key={activeCase.id}
+                  demo={demo}
                   caseData={activeCase}
                   progress={activeProgress}
                   saveData={saveData}
@@ -438,6 +477,10 @@ export default function App() {
               {screen === 'map' && (
                 <VillageMap
                   saveData={saveData}
+                  demo={demo}
+                  onToggleDemo={toggleDemo}
+                  onBuild={(i,b)=>setSaveData(prev=>build(prev,i,b,demo))}
+                  onFinishLead={(lead,answer,proof)=>setSaveData(prev=>finishLead(prev,lead,answer,proof,demo))}
                   onSelectCase={handleSelectCase}
                   onOpenSecret={() => setSecretOpen(true)}
                 />
@@ -491,10 +534,10 @@ export default function App() {
                 />
               )}
 
-              {screen === 'teacher' && <TeacherDashboard saveData={saveData} />}
+              {screen === 'teacher' && <TeacherDashboard saveData={player} />}
             </main>
 
-            <Agent
+            {screen === 'investigation' && <Agent
               message={agentState.message}
               mood={agentState.mood}
               canRequestHint={
@@ -505,10 +548,14 @@ export default function App() {
               }
               soundMuted={saveData.soundMuted}
               onRequestHint={handleRequestMaralHint}
-            />
+            />}
           </>
         )}
 
+        {askDemo && <FieldDialog title={kk?'Әзірлеуші режимі':'Режим разработчика'} tag={kk?'Сынақ ауылы':'Отдельный аул'} kk={kk} close={()=>setAskDemo(false)}>
+          <p>{kk?'Барлық үйлер, істер, дәлелдер мен марапаттар ашылады. Ақша шексіз. Бұл режимдегі өзгерістер ойыннан шыққанда жойылады. Негізгі ойының сақталады.':'Все дома, дела, улики и награды открыты. Монеты бесконечные. Пробуй любые постройки: при выходе вернётся твой обычный аул, а изменения в этом режиме исчезнут.'}</p>
+          <button type="button" className="aq-btn aq-main" data-testid="start-developer" onClick={()=>switchProfile(true)}>{kk?'Режимді қосу':'Включить режим'}</button>
+        </FieldDialog>}
         <ResetModal
           isOpen={resetModalOpen}
           language={saveData.language}
