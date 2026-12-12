@@ -23,6 +23,7 @@ import type {
   PlayerSaveData,
   SkillType,
 } from '../types/game';
+import { EvidenceLens, Fingerprint, StageMark } from './CaseMarks';
 import { SolvedStamp } from './SolvedStamp';
 import { getStageIllustration } from '../utils/imageGenerator';
 import {
@@ -420,9 +421,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   : 'bg-[#E9E1D0]/70 text-[#8A9BA0] cursor-not-allowed'
               }`}
             >
-              <span className="sm:hidden block text-[10px] opacity-80 leading-none">
-                {st.num}
-              </span>
+              <StageMark index={idx} done={idx < currentStageIdx} />
               <span className="sm:hidden block text-[11px] font-bold leading-tight">
                 {st.shortLabel}
               </span>
@@ -459,6 +458,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
       {/* Atmospheric Scene Illustration Banner */}
       <div className="cover3 relative rounded-2xl overflow-hidden border border-[#CFC2A8] mb-5 bg-[#18272C] shadow-sm">
+        <Fingerprint key={stage} />
         <span key={caseData.id} className="cover3-stamp" aria-hidden="true">Дело №{caseData.number}</span>
         <img
           src={sceneArt.src}
@@ -494,7 +494,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             </div>
           </div>
           <button type="button" onClick={() => selectDocument((unread ?? activeDoc).id)}>
-            <FileSearch size={17} />
+            <EvidenceLens />
             {unread ? 'Новый документ' : 'Читать снова'}
           </button>
         </div>

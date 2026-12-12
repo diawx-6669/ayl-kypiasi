@@ -300,3 +300,30 @@ button.bg-teal-700:hover { background-color: #22323e !important; }
   }
 }
 @media (min-width: 1024px) { .case-footer { display: none; } }
+
+.case-print {
+  position: absolute; z-index: 1; top: 8px; left: 14px;
+  width: 46px; color: #ffdb99; filter: drop-shadow(0 1px 3px #071e23);
+  pointer-events: none;
+}
+.print-sweep { opacity: 0; }
+.st3-step[data-st="on"] .stage-mark { color: #ffdb99; }
+@media (max-width: 639px) {
+  .cover3:has(.case-print) img { min-height: 152px; }
+  .case-print { width: 38px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ridges path, .stage-check path { stroke-dasharray: 1; animation: trace-mark .8s ease-out; }
+  .print-sweep { animation: scan-print 1.2s ease-in-out; }
+  .st3-step[data-st="on"] .stage-mark { animation: stage-pop .5s var(--g-ease); }
+  .evidence-lens { animation: inspect-page 1.3s ease-in-out .3s; }
+  .case-tools button:is(:hover,:focus-visible) .evidence-lens { animation: inspect-page .85s ease-in-out; }
+}
+@keyframes trace-mark { from { stroke-dashoffset: 1; } }
+@keyframes scan-print {
+  0% { transform: translateY(0); }
+  15%, 75% { opacity: 1; }
+  100% { transform: translateY(40px); opacity: 0; }
+}
+@keyframes stage-pop { from { transform: scale(.5) rotate(-24deg); } 60% { transform: scale(1.18); } }
+@keyframes inspect-page { 35% { transform: translate(-7px,-6px); } 70% { transform: translate(-5px,2px); } }
