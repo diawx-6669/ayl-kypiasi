@@ -22,6 +22,9 @@ const lerp = THREE.MathUtils.lerp;
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** Phones, tablets and weak laptops: no shadows, no bloom, lower resolution, 30 fps. */
+/** Public places the player restores by solving cases (Blender group names = village location ids). */
+export const PLACES = ['school', 'bridge', 'spring', 'bus_stop', 'library', 'akimat', 'club', 'shop', 'sports_ground'];
+
 export function isLite() {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700 ||
@@ -63,6 +66,10 @@ export class AulScene {
   private raf = 0;
   private small: boolean;
   readonly lite: boolean;
+  places: Record<string, THREE.Object3D> = {};
+  private plots: Record<string, THREE.Object3D> = {};
+  private anims: ((dt: number) => boolean)[] = [];
+  private buildLight?: THREE.PointLight;
   private visible = true;
   private io?: IntersectionObserver;
   private lastFrame = 0;
@@ -188,6 +195,7 @@ export class AulScene {
       if (o.name.startsWith('poi_')) this.pois[o.name] = o.getWorldPosition(new THREE.Vector3());
       if (o.name === 'mountains') this.mountains = o;
       if (o.name === 'bus') this.bus = o;
+      if (PLACES.includes(o.name)) this.places[o.name] = o;
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
@@ -279,6 +287,9 @@ export class AulScene {
     c.maxPolarAngle = 1.15;
     c.autoRotate = true;
     c.autoRotateSpeed = 0.5;
+    // added once up front: adding a light later would recompile every shader mid-animation
+    this.buildLight = new THREE.PointLight('#ffb466', 0, 9, 1.4);
+    this.scene.add(this.buildLight);
     c.target.set(0, -0.5, 0);
     const portrait = (this.canvas.clientWidth || 1) / (this.canvas.clientHeight || 1) < 0.9;
     this.camera.position.set(portrait ? 11 : 14, portrait ? 13 : 12.5, portrait ? 15 : 18);
@@ -289,8 +300,127 @@ export class AulScene {
     this.canvas.addEventListener('pointermove', this.onHover);
   }
 
+  /** Places not restored yet become empty building plots: a slab and an amber scaffold. */
+  setBuilt(built: string[]) {
+    for (const id of PLACES) {
+      const g = this.places[id];
+      if (!g) continue;
+      const on = built.includes(id);
+      g.visible = on;
+      if (!on && !this.plots[id]) this.plots[id] = this.makePlot(id, g);
+      if (this.plots[id]) this.plots[id].visible = !on;
+    }
+  }
+
+  private makePlot(id: string, g: THREE.Object3D) {
+    g.visible = true;
+    const box = new THREE.Box3().setFromObject(g);
+    g.visible = false;
+    const size = box.getSize(new THREE.Vector3());
+    const c = box.getCenter(new THREE.Vector3());
+    const plot = new THREE.Group();
+    plot.position.set(c.x, box.min.y, c.z);
+    if (id !== 'bridge') {
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(size.x * 0.92, 0.08, size.z * 0.92),
+        new THREE.MeshStandardMaterial({ color: '#9a8260', roughness: 1, flatShading: true }),
+      );
+      slab.position.y = 0.04;
+      slab.receiveShadow = true;
+      plot.add(slab);
+    }
+    const h = Math.max(0.6, size.y * 0.7);
+    const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x * 0.86, h, size.z * 0.86));
+    const lines = new THREE.LineSegments(edges, new THREE.LineDashedMaterial({ color: '#f0a63c', dashSize: 0.22, gapSize: 0.14, transparent: true, opacity: 0.85 }));
+    lines.computeLineDistances();
+    lines.position.y = h / 2 + 0.06;
+    plot.add(lines);
+    // corner stakes with little red flags
+    const stakeMat = new THREE.MeshStandardMaterial({ color: '#c9a36a', roughness: 0.8 });
+    const flagMat = new THREE.MeshStandardMaterial({ color: '#d1262f', emissive: '#5a0a0e', emissiveIntensity: 0.6, side: THREE.DoubleSide });
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.7, 5), stakeMat);
+      st.position.set((sx * size.x * 0.46), 0.35, (sz * size.z * 0.46));
+      plot.add(st);
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.14), flagMat);
+      fl.position.set(st.position.x + 0.11, 0.62, st.position.z);
+      plot.add(fl);
+    }
+    this.scene.add(plot);
+    return plot;
+  }
+
+  /** Play the restoration: the plot folds away, pieces of the building drop into place, dust rings out. */
+  build(id: string, delay = 0) {
+    const g = this.places[id];
+    if (!g) return;
+    const plot = this.plots[id];
+    const pieces: { o: THREE.Object3D; y: number; t0: number }[] = [];
+    g.visible = true;
+    g.updateMatrixWorld(true);
+    const kids = [...g.children].sort((a, b) => new THREE.Box3().setFromObject(a).min.y - new THREE.Box3().setFromObject(b).min.y);
+    const step = Math.min(0.12, 1.6 / Math.max(1, kids.length));
+    kids.forEach((o, i) => {
+      pieces.push({ o, y: o.position.y, t0: delay + 0.35 + i * step });
+      o.visible = false;
+    });
+    const box = new THREE.Box3().setFromObject(g);
+    const base = new THREE.Vector3(); box.getCenter(base); base.y = box.min.y + 0.05;
+    const R = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.55 + 0.4;
+    // dust ring
+    const N = 70;
+    const pos = new Float32Array(N * 3);
+    const vel: THREE.Vector3[] = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      pos.set([base.x + Math.cos(a) * R * 0.6, base.y, base.z + Math.sin(a) * R * 0.6], i * 3);
+      vel.push(new THREE.Vector3(Math.cos(a), 0.35 + Math.random() * 0.5, Math.sin(a)).multiplyScalar(1.2 + Math.random() * 1.6));
+    }
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const dm = new THREE.PointsMaterial({ color: '#ffd58a', size: 0.16, transparent: true, opacity: 0, depthWrite: false });
+    const dust = new THREE.Points(dg, dm);
+    this.scene.add(dust);
+    const flash = this.buildLight!;
+    flash.position.copy(base).add(new THREE.Vector3(0, 1.4, 0));
+    const end = delay + 0.35 + kids.length * step + 0.9;
+    let t = 0;
+    const backOut = (x: number) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+    this.anims.push((dt) => {
+      t += dt;
+      if (plot) {
+        const k = THREE.MathUtils.clamp((t - delay) / 0.4, 0, 1);
+        plot.scale.setScalar(Math.max(0.001, 1 - k));
+        plot.visible = k < 1;
+      }
+      for (const p of pieces) {
+        const k = THREE.MathUtils.clamp((t - p.t0) / 0.42, 0, 1);
+        p.o.visible = t >= p.t0;
+        p.o.position.y = p.y + (1 - backOut(k)) * 2.2;
+      }
+      const lastLand = end - 0.9;
+      const dk = THREE.MathUtils.clamp((t - lastLand + 0.15) / 1.1, 0, 1);
+      if (dk > 0) {
+        dm.opacity = Math.sin(dk * Math.PI) * 0.9;
+        const arr = dg.attributes.position.array as Float32Array;
+        for (let i = 0; i < N; i++) {
+          arr[i * 3] += vel[i].x * dt; arr[i * 3 + 1] += vel[i].y * dt * 0.6; arr[i * 3 + 2] += vel[i].z * dt;
+        }
+        dg.attributes.position.needsUpdate = true;
+        flash.intensity = Math.sin(dk * Math.PI) * 14;
+      }
+      if (t > end + 0.4) {
+        for (const p of pieces) { p.o.position.y = p.y; p.o.visible = true; }
+        this.scene.remove(dust); dg.dispose(); dm.dispose();
+        flash.intensity = 0;
+        return false;
+      }
+      return true;
+    });
+  }
+
   /** Fly the game camera to a place (or back to the overview with null). */
-  focus(poi: string | null) {
+  focus(poi: string | null, far = 1) {
     if (!this.controls) return;
     this.controls.autoRotate = false;
     if (!poi || !this.pois[poi]) {
@@ -302,7 +432,7 @@ export class AulScene {
     const dir = new THREE.Vector3(p.x, 0, p.z).normalize();
     if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
     this.focusLook = p.clone();
-    this.focusPos = p.clone().add(dir.multiplyScalar(6.5)).add(new THREE.Vector3(0, 5.5, 0));
+    this.focusPos = p.clone().add(dir.multiplyScalar(6.5 * far)).add(new THREE.Vector3(0, 5.5 * far, 0));
   }
 
   /** Close dive onto a place (used right before a case opens). */
@@ -446,6 +576,8 @@ export class AulScene {
           if (this.camera.position.distanceTo(this.focusPos) < 0.05) { this.focusPos = null; this.focusLook = null; }
         }
         this.controls.update();
+        if (this.anims.length) this.anims = this.anims.filter((a) => a(dt));
+        for (const p of Object.values(this.plots)) p.children.forEach((c) => { if ((c as THREE.LineSegments).isLineSegments) ((c as THREE.LineSegments).material as THREE.LineDashedMaterial).dashSize = 0.22 + Math.sin(time * 3) * 0.06; });
         for (const m of this.markers) {
           const on = m.userData.id === this.hovered;
           m.position.y = m.userData.base + Math.sin(time * 2 + m.userData.base) * 0.12 + (on ? 0.3 : 0);

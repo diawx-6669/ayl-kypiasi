@@ -448,3 +448,9 @@ button.bg-teal-700:hover { background-color: #22323e !important; }
 .ts3-steps li:has(.skill-icon) { align-items: center; }
 .ts3-steps .skill-icon { width: 21px; height: 21px; color: var(--g-ice); }
 .case-task .skill-icon { margin-right: 4px; }
+/* the aul grows: banner when a place is rebuilt on the map */
+.aul3d-toast { position: absolute; left: 50%; top: 18px; z-index: 6; display: grid; justify-items: center; gap: 2px; padding: 12px 22px 14px; border-radius: 14px; background: #f6eedd; color: #18272c; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px #d1262f; transform: translateX(-50%); animation: toast-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; pointer-events: none; text-align: center; }
+.aul3d-toast b { font-family: var(--g-display, sans-serif); font-size: clamp(20px, 4vw, 30px); line-height: 1; letter-spacing: -0.03em; }
+.aul3d-toast span { font-size: 12px; color: #4f6266; }
+.aul3d-toast .aul3d-toast-k { font: 700 10px/1 ui-monospace, monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #d1262f; }
+@keyframes toast-in { from { transform: translateX(-50%) translateY(-24px) scale(0.85); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }

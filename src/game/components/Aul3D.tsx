@@ -16,6 +16,8 @@ const LOC_POI: Record<string, string> = {
   sports_ground: 'poi_sports',
 };
 
+const BUILT_KEY = 'auyl_built3d_v1';
+
 type State = 'done' | 'open' | 'locked';
 const COLOR: Record<State, string> = { done: '#2f8c5a', open: '#d1262f', locked: '#8a949c' };
 const STATE_LABEL: Record<State, string> = { done: 'раскрыто', open: 'открыто', locked: 'скоро' };
@@ -49,6 +51,7 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const playable = new Set(SEASON_CASES.map((c) => c.id));
   const items = VILLAGE_LOCATIONS.map((loc) => {
     const st: State = saveData.completedCases.includes(loc.caseId) ? 'done' : playable.has(loc.caseId) ? 'open' : 'locked';
@@ -79,6 +82,22 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
         await s.load('/models/aul.glb');
         if (!alive) return;
         s.setMarkers(items.map((x) => ({ poi: x.poi, color: COLOR[x.st], id: x.loc.caseId, locked: x.st === 'locked' })));
+        // the aul grows with the player: unsolved places are empty plots, a freshly solved one is built on screen
+        const built = saveData.restoredLocations;
+        let seen: string[] = [];
+        try { seen = JSON.parse(localStorage.getItem(BUILT_KEY) || '[]'); } catch { /* private mode */ }
+        const fresh = built.filter((id) => !seen.includes(id));
+        s.setBuilt(built.filter((id) => !fresh.includes(id)));
+        if (fresh.length) {
+          const id = fresh[fresh.length - 1];
+          const loc = VILLAGE_LOCATIONS.find((l) => l.id === id);
+          s.focus(LOC_POI[id] || null, 1.7);
+          fresh.forEach((f, i) => s.build(f, 1.1 + i * 0.4));
+          window.setTimeout(() => alive && setToast(loc ? loc.name : 'Место'), 1300);
+          window.setTimeout(() => alive && setToast(null), 6200);
+          window.setTimeout(() => alive && s.focus(null), 5400);
+          try { localStorage.setItem(BUILT_KEY, JSON.stringify(Array.from(new Set([...seen, ...fresh])))); } catch { /* ignore */ }
+        }
         s.onPick = (id) => {
           const it = items.find((x) => x.loc.caseId === id);
           if (it && it.st !== 'locked') flyAndOpen(it.loc.id, id);
@@ -130,9 +149,16 @@ function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId
           ))}
         </div>
         <div className="aul3d-hint">
-          <span className="aul3d-eyebrow">Аул Көктал · сезон 1</span>
-          <span>Крути аул пальцем. Нажми на красную булавку, чтобы открыть дело.</span>
+          <span className="aul3d-eyebrow">Аул Көктал · построено {saveData.restoredLocations.length} из {items.length}</span>
+          <span>Жёлтые леса стоят там, где аул ещё ждёт. Раскрой дело, и здание вырастет на карте.</span>
         </div>
+        {toast && (
+          <div className="aul3d-toast" role="status">
+            <span className="aul3d-toast-k">Аул растёт</span>
+            <b>{toast}</b>
+            <span>построено заново</span>
+          </div>
+        )}
         {focus && (
           <button type="button" className="aul3d-back" onClick={() => setFocus(null)}>
             ← Весь аул
