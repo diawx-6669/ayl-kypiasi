@@ -55,7 +55,7 @@ const RestoreBurst: React.FC = () => {
   const sparks = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2;
     const d = 34 + (i % 3) * 12;
-    return { x: Math.cos(a) * d, y: Math.sin(a) * d, s: 4 + (i % 3) * 2, c: i % 2 ? '#f2b45a' : '#ffd58a' };
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d, s: 4 + (i % 3) * 2, c: i % 2 ? '#9ecaff' : '#c0cfe2' };
   });
   return (
     <span className="absolute left-1/2 top-1/2 pointer-events-none z-10" aria-hidden="true">
@@ -70,7 +70,7 @@ const RestoreBurst: React.FC = () => {
         <motion.span
           key={i}
           className="absolute rounded-full"
-          style={{ width: p.s, height: p.s, left: -p.s / 2, top: -p.s / 2, background: p.c, boxShadow: '0 0 8px #f2b45a' }}
+          style={{ width: p.s, height: p.s, left: -p.s / 2, top: -p.s / 2, background: p.c, boxShadow: '0 0 8px #9ecaff' }}
           initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
           animate={{ x: p.x, y: p.y + 10, opacity: [0, 1, 0], scale: [0.4, 1.2, 0.6] }}
           transition={{ duration: 1.2, delay: 0.35 + (i % 4) * 0.04, ease: [0.16, 1, 0.3, 1] }}
@@ -171,7 +171,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               {restoredCount} / {VILLAGE_LOCATIONS.length}
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-[#DFD4BE] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-[#c0cfe2] overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
               animate={{
@@ -189,7 +189,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
       <div className="flex items-center gap-3 mb-2 mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#47545c]"><span className="h-px w-6 bg-[#c8202b]" />Схема маршрута</div>
 
       {/* Zero-Scroll Illustrated Parchment Saga Progression Map */}
-      <div className="relative rounded-2xl border-2 border-[#C8B898] bg-[#E8DEC5] overflow-hidden shadow-md mb-6">
+      <div className="relative rounded-2xl border-2 border-[#95a9c1] bg-[#dce7f4] overflow-hidden shadow-md mb-6">
         <motion.div
           animate={enteringNode ? { scale: 1.88 } : { scale: 1 }}
           transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
@@ -210,9 +210,9 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
             >
               <defs>
                 <radialGradient id="parchmentVignetteMobile" cx="50%" cy="50%" r="72%">
-                  <stop offset="0%" stopColor="#EFE6CE" />
-                  <stop offset="72%" stopColor="#E4D6B7" />
-                  <stop offset="100%" stopColor="#CEBC95" />
+                  <stop offset="0%" stopColor="#dce7f4" />
+                  <stop offset="72%" stopColor="#c0cfe2" />
+                  <stop offset="100%" stopColor="#95a9c1" />
                 </radialGradient>
                 <linearGradient id="steppeRiverMobile" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#639FA3" />
@@ -225,12 +225,12 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               {/* Topographic contour areas */}
               <path
                 d="M-20 70 Q120 35 230 65 T420 50 L420 0 L-20 0 Z"
-                fill="#D7C7A3"
+                fill="#c0cfe2"
                 opacity="0.6"
               />
               <path
                 d="M-20 465 Q160 420 290 460 T420 440 L420 510 L-20 510 Z"
-                fill="#D6C6A1"
+                fill="#c0cfe2"
                 opacity="0.55"
               />
 
@@ -238,7 +238,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <path
                 d="M275 0 C255 95, 290 155, 230 220 C170 285, 340 315, 305 500"
                 fill="none"
-                stroke="#B9A682"
+                stroke="#95a9c1"
                 strokeWidth="26"
                 strokeLinecap="round"
               />
@@ -250,10 +250,10 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                 strokeLinecap="round"
               />
               <g transform="translate(262, 145) rotate(24)">
-                <rect x="-18" y="-9" width="36" height="18" rx="3" fill="#8C6239" stroke="#4D3319" strokeWidth="1.8" />
-                <line x1="-10" y1="-9" x2="-10" y2="9" stroke="#4D3319" strokeWidth="1.4" />
-                <line x1="0" y1="-9" x2="0" y2="9" stroke="#4D3319" strokeWidth="1.4" />
-                <line x1="10" y1="-9" x2="10" y2="9" stroke="#4D3319" strokeWidth="1.4" />
+                <rect x="-18" y="-9" width="36" height="18" rx="3" fill="#516680" stroke="#243852" strokeWidth="1.8" />
+                <line x1="-10" y1="-9" x2="-10" y2="9" stroke="#243852" strokeWidth="1.4" />
+                <line x1="0" y1="-9" x2="0" y2="9" stroke="#243852" strokeWidth="1.4" />
+                <line x1="10" y1="-9" x2="10" y2="9" stroke="#243852" strokeWidth="1.4" />
               </g>
 
               {/* Tree clusters placed away from nodes */}
@@ -261,7 +261,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                 [48, 175], [76, 185], [348, 92], [368, 250], [160, 295], [188, 304], [352, 445],
               ].map(([tx, ty], i) => (
                 <g key={i} transform={`translate(${tx}, ${ty})`}>
-                  <ellipse cx="0" cy="11" rx="10" ry="4" fill="#9E8C68" opacity="0.45" />
+                  <ellipse cx="0" cy="11" rx="10" ry="4" fill="#516680" opacity="0.45" />
                   <circle cx="-5" cy="2" r="9" fill="#8D9867" stroke="#4A5434" strokeWidth="1.4" />
                   <circle cx="5" cy="3" r="8" fill="#7B8757" stroke="#4A5434" strokeWidth="1.4" />
                   <circle cx="0" cy="-5" r="9" fill="#9DA775" stroke="#4A5434" strokeWidth="1.4" />
@@ -272,7 +272,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <path
                 d="M88 85 C140 85, 165 112, 208 120 C268 130, 305 142, 312 170 C318 200, 265 215, 216 225 C155 235, 108 232, 96 255 C84 282, 82 325, 96 340 C122 365, 175 342, 224 345 C272 348, 314 352, 320 375 C328 408, 275 435, 216 440 C165 445, 125 440, 88 435"
                 fill="none"
-                stroke="#CDB993"
+                stroke="#95a9c1"
                 strokeWidth="22"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -280,7 +280,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <path
                 d="M88 85 C140 85, 165 112, 208 120 C268 130, 305 142, 312 170 C318 200, 265 215, 216 225 C155 235, 108 232, 96 255 C84 282, 82 325, 96 340 C122 365, 175 342, 224 345 C272 348, 314 352, 320 375 C328 408, 275 435, 216 440 C165 445, 125 440, 88 435"
                 fill="none"
-                stroke="#6E5A3C"
+                stroke="#243852"
                 strokeWidth="3"
                 strokeDasharray="8 7"
                 strokeLinecap="round"
@@ -290,15 +290,15 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <g transform="translate(200, 28)">
                 <path
                   d="M-76 -12 L76 -12 L68 0 L76 12 L-76 12 L-68 0 Z"
-                  fill="#F5ECD7"
-                  stroke="#7D6744"
+                  fill="#dce7f4"
+                  stroke="#243852"
                   strokeWidth="1.6"
                 />
                 <text
                   x="0"
                   y="4"
                   textAnchor="middle"
-                  fill="#3D2E1B"
+                  fill="#243852"
                   fontSize="12"
                   fontWeight="700"
                   fontFamily="Literata Variable, Georgia, serif"
@@ -317,9 +317,9 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
             >
               <defs>
                 <radialGradient id="parchmentVignette" cx="50%" cy="50%" r="70%">
-                  <stop offset="0%" stopColor="#EFE6CE" />
-                  <stop offset="72%" stopColor="#E4D6B7" />
-                  <stop offset="100%" stopColor="#CEBC95" />
+                  <stop offset="0%" stopColor="#dce7f4" />
+                  <stop offset="72%" stopColor="#c0cfe2" />
+                  <stop offset="100%" stopColor="#95a9c1" />
                 </radialGradient>
                 <linearGradient id="steppeRiver" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#639FA3" />
@@ -333,12 +333,12 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               {/* Subtle topographic contour rings */}
               <path
                 d="M-30 130 Q180 70 390 120 T840 90 L1030 110 L1030 0 L-30 0 Z"
-                fill="#D7C7A3"
+                fill="#c0cfe2"
                 opacity="0.65"
               />
               <path
                 d="M120 470 Q320 400 520 450 T960 420 L1030 530 L-20 530 Z"
-                fill="#D6C6A1"
+                fill="#c0cfe2"
                 opacity="0.55"
               />
 
@@ -346,7 +346,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <path
                 d="M360 0 C395 110, 290 210, 320 315 C345 395, 250 450, 225 520"
                 fill="none"
-                stroke="#B9A682"
+                stroke="#95a9c1"
                 strokeWidth="34"
                 strokeLinecap="round"
               />
@@ -359,10 +359,10 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               />
               {/* Wooden bridge planks near node 2 -> 3 */}
               <g transform="translate(278, 260) rotate(-28)">
-                <rect x="-24" y="-12" width="48" height="24" rx="3" fill="#8C6239" stroke="#4D3319" strokeWidth="2" />
-                <line x1="-14" y1="-12" x2="-14" y2="12" stroke="#4D3319" strokeWidth="1.5" />
-                <line x1="0" y1="-12" x2="0" y2="12" stroke="#4D3319" strokeWidth="1.5" />
-                <line x1="14" y1="-12" x2="14" y2="12" stroke="#4D3319" strokeWidth="1.5" />
+                <rect x="-24" y="-12" width="48" height="24" rx="3" fill="#516680" stroke="#243852" strokeWidth="2" />
+                <line x1="-14" y1="-12" x2="-14" y2="12" stroke="#243852" strokeWidth="1.5" />
+                <line x1="0" y1="-12" x2="0" y2="12" stroke="#243852" strokeWidth="1.5" />
+                <line x1="14" y1="-12" x2="14" y2="12" stroke="#243852" strokeWidth="1.5" />
               </g>
 
               {/* Hand-drawn Tree Groves */}
@@ -373,7 +373,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                 [560, 415], [595, 405], [630, 425], [80, 360], [115, 375],
               ].map(([tx, ty], i) => (
                 <g key={i} transform={`translate(${tx}, ${ty})`}>
-                  <ellipse cx="0" cy="14" rx="13" ry="5" fill="#9E8C68" opacity="0.45" />
+                  <ellipse cx="0" cy="14" rx="13" ry="5" fill="#516680" opacity="0.45" />
                   <circle cx="-6" cy="2" r="12" fill="#8D9867" stroke="#4A5434" strokeWidth="1.6" />
                   <circle cx="7" cy="4" r="10" fill="#7B8757" stroke="#4A5434" strokeWidth="1.6" />
                   <circle cx="0" cy="-6" r="11" fill="#9DA775" stroke="#4A5434" strokeWidth="1.6" />
@@ -384,7 +384,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <path
                 d="M100 208 C140 310, 170 355, 210 343 C275 322, 290 245, 340 223 C405 196, 405 385, 450 374 C500 362, 520 295, 560 270 C605 242, 600 155, 640 140 C695 120, 715 170, 750 198 C795 232, 795 348, 830 343 C875 336, 900 275, 910 250 C920 215, 900 145, 880 114"
                 fill="none"
-                stroke="#CDB993"
+                stroke="#95a9c1"
                 strokeWidth="26"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -393,7 +393,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <path
                 d="M100 208 C140 310, 170 355, 210 343 C275 322, 290 245, 340 223 C405 196, 405 385, 450 374 C500 362, 520 295, 560 270 C605 242, 600 155, 640 140 C695 120, 715 170, 750 198 C795 232, 795 348, 830 343 C875 336, 900 275, 910 250 C920 215, 900 145, 880 114"
                 fill="none"
-                stroke="#6E5A3C"
+                stroke="#243852"
                 strokeWidth="3.5"
                 strokeDasharray="9 8"
                 strokeLinecap="round"
@@ -403,15 +403,15 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               <g transform="translate(465, 62)">
                 <path
                   d="M-85 -14 L85 -14 L76 0 L85 14 L-85 14 L-76 0 Z"
-                  fill="#F5ECD7"
-                  stroke="#7D6744"
+                  fill="#dce7f4"
+                  stroke="#243852"
                   strokeWidth="1.8"
                 />
                 <text
                   x="0"
                   y="4"
                   textAnchor="middle"
-                  fill="#3D2E1B"
+                  fill="#243852"
                   fontSize="13"
                   fontWeight="700"
                   fontFamily="Literata Variable, Georgia, serif"
@@ -422,11 +422,11 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
 
               {/* Compass Rose Bottom-Left */}
               <g transform="translate(60, 462)" opacity="0.68">
-                <circle cx="0" cy="0" r="22" fill="none" stroke="#6E5A3C" strokeWidth="1.4" />
-                <polygon points="0,-18 4,-4 0,-7 -4,-4" fill="#6E5A3C" />
-                <polygon points="0,18 4,4 0,7 -4,4" fill="#A6906D" />
-                <polygon points="-18,0 -4,-4 -7,0 -4,4" fill="#A6906D" />
-                <polygon points="18,0 4,-4 7,0 4,4" fill="#A6906D" />
+                <circle cx="0" cy="0" r="22" fill="none" stroke="#243852" strokeWidth="1.4" />
+                <polygon points="0,-18 4,-4 0,-7 -4,-4" fill="#243852" />
+                <polygon points="0,18 4,4 0,7 -4,4" fill="#516680" />
+                <polygon points="-18,0 -4,-4 -7,0 -4,4" fill="#516680" />
+                <polygon points="18,0 4,-4 7,0 4,4" fill="#516680" />
               </g>
             </svg>
           )}
@@ -484,7 +484,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                       Б-04
                     </span>
                   </div>
-                  <span className="mt-1 px-1.5 md:px-2 py-0.5 rounded bg-[#FAF4E4]/95 border border-[#B5A078] text-[9px] md:text-[10px] font-bold text-[#3D2E1B] shadow-sm whitespace-nowrap">
+                  <span className="mt-1 px-1.5 md:px-2 py-0.5 rounded bg-[#e9f0f9]/95 border border-[#95a9c1] text-[9px] md:text-[10px] font-bold text-[#243852] shadow-sm whitespace-nowrap">
                     {node.title}
                   </span>
                 </div>
@@ -501,7 +501,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                 {isPlayable && (
                   <div
                     aria-label={`${stars} из 3 звёзд`}
-                    className="flex items-center gap-0.5 mb-0.5 md:mb-1 px-1.5 py-0.5 rounded-full bg-[#3D2E1B]/75"
+                    className="flex items-center gap-0.5 mb-0.5 md:mb-1 px-1.5 py-0.5 rounded-full bg-[#243852]/75"
                   >
                     {[1, 2, 3].map((sIdx) => (
                       <Star
@@ -564,10 +564,10 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                     isCompleted
                       ? 'bg-emerald-600 border-amber-300 text-white cursor-pointer'
                       : isCurrent
-                      ? 'bg-amber-500 border-[#FFFDF7] text-[#0D1B22] cursor-pointer ring-4 ring-amber-400/50'
+                      ? 'bg-amber-500 border-[#f5f9ff] text-[#0D1B22] cursor-pointer ring-4 ring-amber-400/50'
                       : isPlayable
                       ? 'bg-[#18272C] border-amber-400 text-white cursor-pointer hover:bg-[#1D3A43]'
-                      : 'bg-[#CFC2A6] border-[#A79470] text-[#6E5A3C] cursor-not-allowed'
+                      : 'bg-[#c0cfe2] border-[#516680] text-[#243852] cursor-not-allowed'
                   }`}
                 >
                   {isPlayable ? (
@@ -578,7 +578,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                 </motion.button>
 
                 {/* Uncluttered Parchment Ribbon Title */}
-                <span className="mt-0.5 md:mt-1 px-1.5 md:px-2 py-0.5 rounded bg-[#FAF4E4]/95 border border-[#C3B18D] text-[10px] md:text-[11px] font-bold text-[#2A2012] shadow-sm whitespace-nowrap">
+                <span className="mt-0.5 md:mt-1 px-1.5 md:px-2 py-0.5 rounded bg-[#e9f0f9]/95 border border-[#95a9c1] text-[10px] md:text-[11px] font-bold text-[#243852] shadow-sm whitespace-nowrap">
                   {node.title}
                 </span>
               </div>
@@ -597,7 +597,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
         </motion.div>
 
         {/* Clean Mobile Instruction Footer (no swipe needed!) */}
-        <div className="md:hidden px-3 py-2 bg-[#DFD2B6] border-t border-[#C8B898] flex items-center gap-1.5 text-[11px] font-semibold text-[#4D3D26]">
+        <div className="md:hidden px-3 py-2 bg-[#c0cfe2] border-t border-[#95a9c1] flex items-center gap-1.5 text-[11px] font-semibold text-[#243852]">
           <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Нажми на медальон 1–3, чтобы войти в дело</span>
         </div>
@@ -615,7 +615,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
             playClick(saveData.soundMuted);
             onOpenSecret?.();
           }}
-          className="w-full mb-3.5 flex items-center gap-3 text-left rounded-xl bg-[#0D1B22] text-[#FBF6EC] border border-amber-400/50 p-3.5 cursor-pointer"
+          className="w-full mb-3.5 flex items-center gap-3 text-left rounded-xl bg-[#0D1B22] text-[#e9f0f9] border border-amber-400/50 p-3.5 cursor-pointer"
         >
           <GoldSeal className="w-12 h-12 shrink-0" />
           <span className="min-w-0">
@@ -644,7 +644,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
               className={`rounded-xl border p-4 flex flex-col justify-between shadow-sm relative overflow-hidden ${
                 cold
                   ? 'bg-gradient-to-br from-sky-50 via-[#eef5f8] to-[#dcebf2] border-sky-300'
-                  : 'paper-surface border-[#D9C7A3]'
+                  : 'paper-surface border-[#c0cfe2]'
               }`}
             >
               {cold && (
@@ -695,7 +695,7 @@ export const VillageMap: React.FC<VillageMapProps> = ({ saveData, onSelectCase, 
                 }}
                 className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   isCompleted
-                    ? 'bg-[#EAE2D0] hover:bg-[#DFD4BC] text-[#18272C]'
+                    ? 'bg-[#dce7f4] hover:bg-[#c0cfe2] text-[#18272C]'
                     : 'bg-[#18272C] hover:bg-[#1D3A43] text-white'
                 }`}
               >

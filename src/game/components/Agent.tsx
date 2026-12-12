@@ -77,11 +77,11 @@ export const Agent: React.FC<AgentProps> = ({
         }}
         aria-expanded={!collapsed}
         aria-label={collapsed ? 'Открыть подсказку Марал апай' : 'Марал апай — гид игры'}
-        className={`pointer-events-auto relative group rounded-full p-1 bg-[#FFFCF5] border-2 ${moodAccent.ring} animate-maral-float ${
+        className={`pointer-events-auto relative group rounded-full p-1 bg-[#f5f9ff] border-2 ${moodAccent.ring} animate-maral-float ${
           mood === 'celebrating' ? 'animate-maral-glow' : 'shadow-lg shadow-[#18272C]/15'
         } cursor-pointer shrink-0`}
       >
-        <div className="relative w-11 h-11 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-[#F3EDE0]">
+        <div className="relative w-11 h-11 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-[#e9f0f9]">
           <img
             src="/img/maral_apai_portrait.webp"
             alt="Марал апай"
@@ -108,7 +108,7 @@ export const Agent: React.FC<AgentProps> = ({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto w-[250px] sm:w-[295px] rounded-2xl bg-[#FFFCF5] border border-[#DFD5C3] shadow-xl shadow-[#18272C]/12 p-3 text-[#18272C]"
+            className="pointer-events-auto w-[250px] sm:w-[295px] rounded-2xl bg-[#f5f9ff] border border-[#c0cfe2] shadow-xl shadow-[#18272C]/12 p-3 text-[#18272C]"
           >
             <div className="flex items-center justify-between gap-2 mb-1">
               <div className="flex items-center gap-1.5">
@@ -129,7 +129,7 @@ export const Agent: React.FC<AgentProps> = ({
                   setCollapsed(true);
                 }}
                 aria-label="Свернуть диалог Марал апай"
-                className="p-0.5 rounded-md text-[#5B7076] hover:text-[#18272C] hover:bg-[#F1ECE1] transition-colors cursor-pointer"
+                className="p-0.5 rounded-md text-[#5B7076] hover:text-[#18272C] hover:bg-[#e9f0f9] transition-colors cursor-pointer"
               >
                 <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

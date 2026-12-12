@@ -133,7 +133,7 @@ export const GlossaryPopover: React.FC<{
             width: Math.min(300, typeof window !== 'undefined' ? window.innerWidth - 24 : 300),
             zIndex: 80,
           }}
-          className="rounded-2xl bg-[#0D1B22] text-[#FBF6EC] border border-amber-400/30 shadow-2xl p-4"
+          className="rounded-2xl bg-[#0D1B22] text-[#e9f0f9] border border-amber-400/30 shadow-2xl p-4"
         >
           <div>
             <div className="flex items-start justify-between gap-2">
@@ -165,7 +165,7 @@ export const GlossaryPopover: React.FC<{
               className={`mt-3 w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                 markedUnknown
                   ? 'bg-teal-700/40 text-teal-100 cursor-default'
-                  : 'bg-[#FBF6EC] text-[#0D1B22] hover:bg-white'
+                  : 'bg-[#e9f0f9] text-[#0D1B22] hover:bg-white'
               }`}
             >
               {markedUnknown ? (

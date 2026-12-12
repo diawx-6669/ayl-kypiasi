@@ -23,7 +23,7 @@ export function Fingerprint() {
         <path pathLength="1" d="M18 44q4-6 4-17a6 6 0 0 1 12 0q0 11 5 17" />
         <path pathLength="1" d="M23 46q5-8 5-20m1 20 2-6 3 6" />
       </g>
-      <path className="print-sweep" d="M5 8h46" stroke="#ffca73" />
+      <path className="print-sweep" d="M5 8h46" stroke="#9feaff" />
     </svg>
   );
 }
@@ -34,8 +34,35 @@ export function EvidenceLens() {
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 3h13l4 4v15H3zM7 8h7M7 12h5M7 16h3" />
       <g className="evidence-lens">
-        <circle cx="16" cy="15" r="5" fill="#fff4cd" />
+        <circle cx="16" cy="15" r="5" fill="#dce7f4" />
         <path d="m20 19 4 4" strokeWidth="3" />
+      </g>
+    </svg>
+  );
+}
+
+export function EvidenceSheet({ opened }: { opened: boolean }) {
+  return (
+    <svg className="evidence-sheet" viewBox="0 0 20 24" fill="none" stroke="currentColor"
+      strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" aria-hidden="true">
+      <path d="M3 2h9l5 5v15H3z" fill={opened ? 'currentColor' : 'none'} />
+      <path d="M12 2v5h5" stroke={opened ? 'white' : 'currentColor'} />
+      {opened ? <path className="sheet-check" pathLength="1" stroke="white" d="m6 14 3 3 5-6" />
+        : <path d="M6 11h8m-8 4h6" />}
+    </svg>
+  );
+}
+
+export function Trail() {
+  return (
+    <svg className="clue-trail" viewBox="0 0 102 30" fill="none" aria-hidden="true">
+      <path className="trail-line" pathLength="1" d="M6 21C24 21 24 6 42 6S62 23 76 23Q88 23 96 9"
+        stroke="currentColor" strokeWidth="1.6" />
+      <g fill="#ff6876" stroke="#152e44" strokeWidth="2">
+        <circle cx="6" cy="21" r="5" />
+        <circle cx="42" cy="6" r="5" />
+        <circle cx="76" cy="23" r="5" />
+        <circle cx="96" cy="9" r="5" />
       </g>
     </svg>
   );

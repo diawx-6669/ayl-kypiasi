@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
-/* Site-wide palette: Tailwind amber → ochre/ember, teal → aul teal; fonts → Onest/Literata/JetBrains */
+/* Site-wide palette: Legacy amber utilities → cool blue, teal → aul teal; fonts → Onest/Literata/JetBrains */
 @theme {
   --font-sans: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Literata Variable', 'Literata', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-  --color-amber-50: #fdf6e9;
-  --color-amber-100: #f9e8c6;
-  --color-amber-200: #f5d6a0;
-  --color-amber-300: #f4c477;
-  --color-amber-400: #f2b45a;
-  --color-amber-500: #e5a247;
-  --color-amber-600: #d4923a;
-  --color-amber-700: #a8661c;
-  --color-amber-800: #855013;
-  --color-amber-900: #69400f;
-  --color-amber-950: #3b2307;
+  --color-amber-50: #eff6ff;
+  --color-amber-100: #dbeafe;
+  --color-amber-200: #bdd9fc;
+  --color-amber-300: #9acaff;
+  --color-amber-400: #70affd;
+  --color-amber-500: #508ee9;
+  --color-amber-600: #3168bf;
+  --color-amber-700: #2856a0;
+  --color-amber-800: #21467c;
+  --color-amber-900: #193961;
+  --color-amber-950: #102640;
   --color-teal-50: #eef6f4;
   --color-teal-100: #d5ebe7;
   --color-teal-200: #acd6cf;
@@ -38,7 +38,7 @@
   html,
   body {
     font-family: var(--font-body);
-    background-color: #F3EADA;
+    background-color: #dce7f4;
     color: #18272C;
     margin: 0;
     -webkit-font-smoothing: antialiased;
@@ -87,16 +87,16 @@
 
 /* Authentic tactile paper-fiber surface for dossiers & page transitions */
 .paper-surface {
-  background-color: #FFFCF5;
+  background-color: #f5f9ff;
   background-image:
     radial-gradient(rgba(24, 49, 56, 0.035) 1px, transparent 0),
-    linear-gradient(180deg, rgba(226, 214, 190, 0.14) 0%, transparent 18%);
+    linear-gradient(180deg, rgba(178, 201, 234, 0.14) 0%, transparent 18%);
   background-size: 16px 16px, 100% 100%;
 }
 
 /* Semi-transparent paper grain overlay used during page-turn transitions */
 .paper-grain-overlay {
-  background-color: #f6eedc;
+  background-color: #e9f0f9;
   background-image:
     repeating-linear-gradient(
       0deg,
@@ -115,8 +115,8 @@
     linear-gradient(
       95deg,
       rgba(24, 49, 56, 0.12) 0%,
-      rgba(255, 253, 246, 0.5) 28%,
-      rgba(244, 234, 212, 0.85) 100%
+      rgba(244, 249, 255, 0.5) 28%,
+      rgba(226, 239, 255, 0.85) 100%
     );
 }
 
@@ -200,7 +200,7 @@ button:not(:disabled):active {
 
 /* Primary CTA — same ochre gradient as the site's .btn-primary */
 .btn-ochre {
-  background-image: linear-gradient(180deg, #f6c46e, #d4923a);
+  background-image: linear-gradient(180deg, #95a9c1, #516680);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 8px 22px -10px rgba(212, 146, 58, 0.75);
   border: 1px solid rgba(120, 70, 10, 0.35);
   transition: filter 0.2s, box-shadow 0.25s, transform 0.2s;

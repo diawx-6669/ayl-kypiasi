@@ -34,7 +34,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
         initial={{ opacity: 0, scale: 0.94, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md max-h-[88dvh] native-scroll rounded-2xl bg-[#FFFCF5] border border-[#E4D7BD] p-6 shadow-2xl text-[#18272C]"
+        className="w-full max-w-md max-h-[88dvh] native-scroll rounded-2xl bg-[#f5f9ff] border border-[#c0cfe2] p-6 shadow-2xl text-[#18272C]"
       >
         <div className="flex items-start gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -56,7 +56,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
               playClick(soundMuted);
               onCancel();
             }}
-            className="px-4 py-2 rounded-xl border border-[#DFD5C3] bg-white hover:bg-[#F3EFE6] text-sm font-semibold text-[#18272C] cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 rounded-xl border border-[#c0cfe2] bg-white hover:bg-[#e9f0f9] text-sm font-semibold text-[#18272C] cursor-pointer whitespace-nowrap"
           >
             {t.cancel}
           </motion.button>

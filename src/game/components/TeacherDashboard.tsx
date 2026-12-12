@@ -66,7 +66,7 @@ const WordVsMeaning: React.FC<{ saveData: PlayerSaveData }> = ({ saveData }) => 
     <section
       aria-label="Не знал слово или не понял смысл"
       data-testid="word-vs-meaning"
-      className="rounded-2xl bg-white border border-[#E4D7BD] p-5 mb-6"
+      className="rounded-2xl bg-white border border-[#c0cfe2] p-5 mb-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
@@ -85,15 +85,15 @@ const WordVsMeaning: React.FC<{ saveData: PlayerSaveData }> = ({ saveData }) => 
       </div>
 
       <div className="grid grid-cols-3 gap-2 md:gap-3 mb-4">
-        <div className="rounded-xl bg-[#FBF6EC] p-2.5 md:p-3.5">
+        <div className="rounded-xl bg-[#e9f0f9] p-2.5 md:p-3.5">
           <div className="text-xs text-[#4F6266]">Открыл словарик</div>
           <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{g.lookups}</div>
         </div>
-        <div className="rounded-xl bg-[#FBF6EC] p-2.5 md:p-3.5">
+        <div className="rounded-xl bg-[#e9f0f9] p-2.5 md:p-3.5">
           <div className="text-xs text-[#4F6266]">«Не знал слово»</div>
           <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{unknownTotal}</div>
         </div>
-        <div className="rounded-xl bg-[#FBF6EC] p-2.5 md:p-3.5">
+        <div className="rounded-xl bg-[#e9f0f9] p-2.5 md:p-3.5">
           <div className="text-xs text-[#4F6266]">Ошибки смысла</div>
           <div className="font-mono-tabular font-bold text-2xl text-[#18272C]">{meaningMistakes}</div>
         </div>
@@ -123,7 +123,7 @@ const WordVsMeaning: React.FC<{ saveData: PlayerSaveData }> = ({ saveData }) => 
             {skillRows.map((r) => (
               <div key={r.id} className="flex items-center gap-2 text-xs">
                 <span className="w-32 md:w-40 shrink-0 text-[#3E5257]">{r.name}</span>
-                <span className="flex-1 h-2 rounded-full bg-[#EDE7DA] overflow-hidden">
+                <span className="flex-1 h-2 rounded-full bg-[#dce7f4] overflow-hidden">
                   <span
                     className="block h-full rounded-full bg-amber-500"
                     style={{ width: `${((g.bySkill[r.id] || 0) / maxSkill) * 100}%` }}
@@ -149,7 +149,7 @@ const WordVsMeaning: React.FC<{ saveData: PlayerSaveData }> = ({ saveData }) => 
             </thead>
             <tbody>
               {classmates.map((c) => (
-                <tr key={c.name} className="border-t border-[#EFE8D8]">
+                <tr key={c.name} className="border-t border-[#dce7f4]">
                   <td className="py-1.5 text-[#18272C]">{c.name}</td>
                   <td className="py-1.5 text-right font-mono-tabular">{c.words}</td>
                   <td className="py-1.5 text-right font-mono-tabular">{c.meaning}</td>
@@ -245,7 +245,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 rounded-xl bg-white border border-[#E4D7BD] px-3.5 py-2 text-xs font-semibold text-[#2C454B]">
+        <div className="inline-flex items-center gap-2 rounded-xl bg-white border border-[#c0cfe2] px-3.5 py-2 text-xs font-semibold text-[#2C454B]">
           <WifiOff className="w-4 h-4 text-teal-700" aria-hidden="true" />
           <span>Пакет дел 1 сохранён офлайн</span>
         </div>
@@ -255,7 +255,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
       <div
         role="tablist"
         aria-label="Разделы панели учителя"
-        className="inline-flex items-center gap-1 bg-[#EDE7DA] p-1 rounded-xl mb-6"
+        className="inline-flex items-center gap-1 bg-[#dce7f4] p-1 rounded-xl mb-6"
       >
         <button
           type="button"
@@ -299,7 +299,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
 
       {activeTab === 'collection' ? (
         <section aria-label="Коллекция достижений" data-testid="collection-section">
-          <div className="rounded-2xl bg-[#FFF9EB] border border-amber-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-2xl bg-[#f5f9ff] border border-amber-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500 text-[#0D1B22] flex items-center justify-center shrink-0">
                 <Trophy className="w-5 h-5" aria-hidden="true" />
@@ -337,7 +337,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                   className={`rounded-2xl border p-4 flex flex-col justify-between transition-colors ${
                     isUnlocked
                       ? 'bg-white border-amber-300 shadow-sm'
-                      : 'bg-[#F3EFE6]/70 border-[#DFD5C3] opacity-75'
+                      : 'bg-[#e9f0f9]/70 border-[#c0cfe2] opacity-75'
                   }`}
                 >
                   <div>
@@ -346,7 +346,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                         className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
                           isUnlocked
                             ? tierAccent
-                            : 'bg-[#E6DFD1] border-[#D3C9B6] text-[#7B8F95]'
+                            : 'bg-[#dce7f4] border-[#c0cfe2] text-[#7B8F95]'
                         }`}
                       >
                         {isUnlocked ? (
@@ -372,7 +372,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                     </p>
                   </div>
 
-                  <div className="pt-2.5 border-t border-[#EDE7DA] text-[11px] font-semibold text-[#4F6266]">
+                  <div className="pt-2.5 border-t border-[#dce7f4] text-[11px] font-semibold text-[#4F6266]">
                     Условие: {badge.criteria}
                   </div>
                 </motion.div>
@@ -387,7 +387,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
             <DemoBadge /> Средние по классу считаются по текущему профилю и 4 демо-ученикам.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+            <div className="rounded-2xl bg-white border border-[#c0cfe2] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Users className="w-4 h-4 text-teal-700" aria-hidden="true" />
                 <span>Учеников в классе</span>
@@ -400,7 +400,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+            <div className="rounded-2xl bg-white border border-[#c0cfe2] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Eye className="w-4 h-4 text-sky-700" aria-hidden="true" />
                 <span>Средний «Глаз» (Поиск)</span>
@@ -409,7 +409,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
               <p className="text-xs text-[#4F6266] mt-1">Поиск времени, сумм и имён</p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+            <div className="rounded-2xl bg-white border border-[#c0cfe2] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Brain className="w-4 h-4 text-teal-700" aria-hidden="true" />
                 <span>Средний «Ум» (Связи)</span>
@@ -418,7 +418,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
               <p className="text-xs text-[#4F6266] mt-1">Сопоставление 2–3 документов</p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E4D7BD] p-4">
+            <div className="rounded-2xl bg-white border border-[#c0cfe2] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#4F6266] mb-1">
                 <Sparkles className="w-4 h-4 text-amber-600" aria-hidden="true" />
                 <span>Среднее «Чутьё» (Критика)</span>
@@ -429,7 +429,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
           </div>
 
           {/* Pedagogical Recommendations */}
-          <div className="rounded-2xl bg-[#FFF9EB] border border-amber-200 p-5 mb-6">
+          <div className="rounded-2xl bg-[#f5f9ff] border border-amber-200 p-5 mb-6">
             <div className="flex items-start gap-3">
               <Lightbulb className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
@@ -472,7 +472,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                 <div
                   key={st.name}
                   className={`rounded-2xl border p-4 bg-white ${
-                    st.isCurrent ? 'border-teal-600 ring-2 ring-teal-500/15' : 'border-[#E4D7BD]'
+                    st.isCurrent ? 'border-teal-600 ring-2 ring-teal-500/15' : 'border-[#c0cfe2]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -484,19 +484,19 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ saveData }) 
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs mb-3">
-                    <div className="rounded-lg bg-[#FBF6EC] p-2">
+                    <div className="rounded-lg bg-[#e9f0f9] p-2">
                       <div className="text-[#4F6266]">Глаз</div>
                       <div className="font-semibold text-[#18272C] mt-0.5">
                         {tierLabel(st.eye)} ({st.eye}%)
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#FBF6EC] p-2">
+                    <div className="rounded-lg bg-[#e9f0f9] p-2">
                       <div className="text-[#4F6266]">Ум</div>
                       <div className="font-semibold text-[#18272C] mt-0.5">
                         {tierLabel(st.mind)} ({st.mind}%)
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#FBF6EC] p-2">
+                    <div className="rounded-lg bg-[#e9f0f9] p-2">
                       <div className="text-[#4F6266]">Чутьё</div>
                       <div className="font-semibold text-[#18272C] mt-0.5">
                         {tierLabel(st.intuition)} ({st.intuition}%)

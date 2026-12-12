@@ -52,7 +52,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 30, opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="paper-surface w-full sm:max-w-lg max-h-[88dvh] native-scroll rounded-t-3xl sm:rounded-2xl border border-[#D9C7A3] p-5 sm:p-6 shadow-2xl"
+            className="paper-surface w-full sm:max-w-lg max-h-[88dvh] native-scroll rounded-t-3xl sm:rounded-2xl border border-[#c0cfe2] p-5 sm:p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
@@ -79,7 +79,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
                   onClose();
                 }}
                 aria-label="Закрыть инструкцию"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-[#D9C7A3] bg-white text-[#3E5257] hover:text-[#18272C] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-[#c0cfe2] bg-white text-[#3E5257] hover:text-[#18272C] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -89,7 +89,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               {steps.map(({ num, title, desc, Icon }) => (
                 <div
                   key={num}
-                  className="flex items-start gap-3 rounded-xl bg-white border border-[#E4D7BD] p-3.5"
+                  className="flex items-start gap-3 rounded-xl bg-white border border-[#c0cfe2] p-3.5"
                 >
                   <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-900 font-display font-bold text-sm flex items-center justify-center shrink-0">
                     {num}

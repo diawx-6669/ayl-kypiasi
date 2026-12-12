@@ -80,12 +80,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
   const kindStyle =
     doc.kind === 'receipt'
-      ? 'bg-[#FFFDF7] border-dashed border-2 border-[#CFC5B1] font-mono-tabular'
+      ? 'bg-[#f5f9ff] border-dashed border-2 border-[#c0cfe2] font-mono-tabular'
       : doc.kind === 'chat'
       ? 'bg-[#F2F6F5] border border-[#D4E0DD]'
       : doc.kind === 'notice'
-      ? 'bg-[#FFF9EB] border border-[#E6D6B3]'
-      : 'paper-surface border border-[#DDD4C2]';
+      ? 'bg-[#f5f9ff] border border-[#c0cfe2]'
+      : 'paper-surface border border-[#c0cfe2]';
 
   const handleLineClick = (lineId: string) => {
     playHighlight(soundMuted);
@@ -110,10 +110,10 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         className={`relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
       >
         {/* Document Header + Controls */}
-        <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#E3DAC7]">
+        <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#c0cfe2]">
           <div className="flex items-start gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#18272C]/8 text-[#18272C] flex items-center justify-center shrink-0">
-              <KindIcon className="w-4 h-4" aria-hidden="true" />
+              <KindIcon className="doc-symbol w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="font-display font-bold text-base md:text-lg text-[#18272C] leading-snug">
@@ -137,7 +137,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               }}
               aria-label="Изменить размер текста документа"
               title="Увеличить или уменьшить шрифт"
-              className="min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#DED5C3] text-xs font-semibold text-[#2C454B] hover:text-[#18272C] cursor-pointer whitespace-nowrap"
+              className="min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#c0cfe2] text-xs font-semibold text-[#2C454B] hover:text-[#18272C] cursor-pointer whitespace-nowrap"
             >
               {fontScale === 'large' ? (
                 <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
@@ -158,11 +158,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               className={`min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                 isArchived
                   ? 'bg-teal-700 border-teal-700 text-white'
-                  : 'bg-white border-[#DED5C3] text-[#2C454B] hover:text-[#18272C]'
+                  : 'bg-white border-[#c0cfe2] text-[#2C454B] hover:text-[#18272C]'
               }`}
             >
               {isArchived ? (
-                <BookmarkCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <BookmarkCheck className="archive-mark w-4 h-4" aria-hidden="true" />
               ) : (
                 <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
               )}
@@ -179,7 +179,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           </span>
           {(
             [
-              { id: 'yellow', label: 'Важно', dot: 'bg-amber-400' },
+              { id: 'yellow', label: 'Важно', dot: 'bg-violet-400' },
               { id: 'red', label: 'Подозрительно', dot: 'bg-rose-500' },
               { id: 'blue', label: 'Время/место', dot: 'bg-sky-500' },
             ] as const
@@ -194,7 +194,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               className={`min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 activeMarker === tool.id
                   ? 'bg-[#18272C] text-white border-[#18272C]'
-                  : 'bg-white/80 text-[#2C454B] border-[#DED5C3] hover:bg-white'
+                  : 'bg-white/80 text-[#2C454B] border-[#c0cfe2] hover:bg-white'
               }`}
             >
               <span className={`w-2 h-2 rounded-full ${tool.dot}`} aria-hidden="true" />
@@ -210,7 +210,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             className={`min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition-colors cursor-pointer whitespace-nowrap ${
               activeMarker === 'erase'
                 ? 'bg-[#18272C] text-white border-[#18272C]'
-                : 'bg-white/80 text-[#2C454B] border-[#DED5C3] hover:bg-white'
+                : 'bg-white/80 text-[#2C454B] border-[#c0cfe2] hover:bg-white'
             }`}
           >
             <Eraser className="w-3 h-3" aria-hidden="true" />
@@ -220,18 +220,18 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
         {/* Optional Structured Table (Schedule / Ledger) */}
         {doc.tableHeaders && doc.tableRows && (
-          <div className="w-full overflow-hidden mb-4 rounded-xl border border-[#DFD5C3] bg-white">
+          <div className="w-full overflow-hidden mb-4 rounded-xl border border-[#c0cfe2] bg-white">
             <table className="w-full table-auto text-left border-collapse">
               <thead>
-                <tr className="bg-[#EFECE4] text-[11px] sm:text-xs font-semibold text-[#2C454B]">
+                <tr className="bg-[#e9f0f9] text-[11px] sm:text-xs font-semibold text-[#2C454B]">
                   {doc.tableHeaders.map((header) => (
-                    <th key={header} className="px-2 py-2 sm:px-3 border-b border-[#DFD5C3] break-words">
+                    <th key={header} className="px-2 py-2 sm:px-3 border-b border-[#c0cfe2] break-words">
                       {header}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4]">
+              <tbody className="divide-y divide-[#e9f0f9]">
                 {doc.tableRows.map((row) => {
                   const rowHl = highlights[row.id];
                   return (
@@ -239,7 +239,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                       key={row.id}
                       onClick={() => handleLineClick(row.id)}
                       className={`cursor-pointer transition-colors ${
-                        rowHl ? HIGHLIGHT_CLASSES[rowHl] : 'hover:bg-[#FAF7F0]'
+                        rowHl ? HIGHLIGHT_CLASSES[rowHl] : 'hover:bg-[#f5f9ff]'
                       } ${fontScale === 'large' ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}
                     >
                       {row.cells.map((cell, idx) => (

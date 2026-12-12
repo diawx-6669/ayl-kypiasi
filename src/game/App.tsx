@@ -330,7 +330,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div data-screen={screen} className="h-dvh w-full overflow-hidden flex flex-col bg-[#F3EADA] text-[#18272C]">
+      <div data-screen={screen} className="h-dvh w-full overflow-hidden flex flex-col bg-[#dce7f4] text-[#18272C]">
         <SiteBar variant="game" current="game" />
         <TapFeedbackLayer />
         {screen === 'title' ? (

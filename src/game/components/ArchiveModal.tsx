@@ -59,7 +59,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
       </div>
 
       {allSeenDocs.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E4D7BD] p-10 text-center">
+        <div className="rounded-2xl bg-white border border-[#c0cfe2] p-10 text-center">
           <Archive className="w-10 h-10 text-[#7B8F95] mx-auto mb-3" aria-hidden="true" />
           <h2 className="font-display font-bold text-lg text-[#18272C]">
             Архив пока пуст
@@ -92,7 +92,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
                   className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-[#18272C] border-[#18272C] text-white'
-                      : 'bg-white border-[#E4D7BD] text-[#18272C] hover:border-amber-500'
+                      : 'bg-white border-[#c0cfe2] text-[#18272C] hover:border-amber-500'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs opacity-80 mb-1">

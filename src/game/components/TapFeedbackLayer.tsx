@@ -23,7 +23,7 @@ export const TapFeedbackLayer: React.FC = () => {
       const interactive = target.closest(
         'button, a, [role="button"], [role="tab"], tr.cursor-pointer'
       );
-      if (!interactive) return;
+      if (!interactive || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const id = nextId++;
       const x = e.clientX;
@@ -47,11 +47,11 @@ export const TapFeedbackLayer: React.FC = () => {
       className="fixed inset-0 z-[80] pointer-events-none overflow-hidden"
     >
       {ripples.map((r) => (
-        <span
-          key={r.id}
-          style={{ left: r.x, top: r.y }}
-          className="absolute w-9 h-9 rounded-full border-2 border-amber-500/75 bg-amber-400/15 animate-tap-ripple"
-        />
+        <svg key={r.id} style={{ left: r.x, top: r.y }} className="tap-signal"
+          viewBox="-24 -24 48 48" fill="none" strokeWidth="2" strokeLinecap="round">
+          <circle r="13" stroke="#83c5ff" />
+          <path d="M0-17v-5M0 17v5M17 0h5M-17 0h-5" stroke="#ff6475" />
+        </svg>
       ))}
     </div>
   );

@@ -76,7 +76,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   return (
     <>
       {/* Compact Top App Bar (48px mobile / 56px desktop) */}
-      <header className="hud3 shrink-0 z-30 h-12 md:h-14 bg-[#FBF6EC]/95 border-b border-[#DCCBA9] px-3.5 md:px-6 flex items-center">
+      <header className="hud3 shrink-0 z-30 h-12 md:h-14 bg-[#e9f0f9]/95 border-b border-[#c0cfe2] px-3.5 md:px-6 flex items-center">
         <div className="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 md:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
@@ -154,7 +154,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             </motion.div>
 
             {/* 3 Detective Skills on Large Screens */}
-            <div className="hidden lg:flex items-center gap-3 text-xs font-medium text-[#3E5257] border-l border-[#DCCBA9] pl-3">
+            <div className="hidden lg:flex items-center gap-3 text-xs font-medium text-[#3E5257] border-l border-[#c0cfe2] pl-3">
               <span className="inline-flex items-center gap-1 whitespace-nowrap" title={t.skills.eye}>
                 <Eye className="w-3.5 h-3.5 text-sky-700" aria-hidden="true" />
                 <span>{t.skills.eye}</span>
@@ -188,7 +188,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 }}
                 aria-label="Как играть: правила и шаги"
                 title="Как играть"
-                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1 px-2 rounded-lg border border-[#DCCBA9] bg-white hover:bg-amber-50 hover:border-amber-300 text-xs font-semibold text-[#18272C] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1 px-2 rounded-lg border border-[#c0cfe2] bg-white hover:bg-amber-50 hover:border-amber-300 text-xs font-semibold text-[#18272C] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <HelpCircle className="w-4 h-4 text-amber-700" aria-hidden="true" />
                 <span className="hidden sm:inline">Правила</span>
@@ -200,7 +200,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 onClick={onToggleMute}
                 aria-label={saveData.soundMuted ? 'Включить звук' : 'Выключить звук'}
                 title={saveData.soundMuted ? 'Включить звук' : 'Выключить звук'}
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#DCCBA9] bg-white hover:bg-[#F3EFE6] text-[#18272C] transition-colors cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-[#c0cfe2] bg-white hover:bg-[#e9f0f9] text-[#18272C] transition-colors cursor-pointer"
               >
                 {saveData.soundMuted ? (
                   <VolumeX className="w-4 h-4 text-[#6B7E84]" aria-hidden="true" />
@@ -219,7 +219,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 }}
                 aria-label="Сбросить игру и начать заново"
                 title="Начать всю игру с самого начала"
-                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-[#DCCBA9] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-800 text-xs font-semibold text-[#3E5257] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg border border-[#c0cfe2] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-800 text-xs font-semibold text-[#3E5257] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">{t.nav.reset}</span>
@@ -232,7 +232,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {/* Mobile Fixed Bottom Tab Bar (Thumb Zone, 56px height) */}
       <nav
         aria-label="Мобильная навигация"
-        className="hud3-tabs md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#FFFCF5]/95 border-t border-[#DCCBA9] grid grid-cols-4 items-center px-1"
+        className="hud3-tabs md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#f5f9ff]/95 border-t border-[#c0cfe2] grid grid-cols-4 items-center px-1"
       >
         {navItems.map(({ id, mobileLabel, Icon }) => {
           const active = activeScreen === id;
