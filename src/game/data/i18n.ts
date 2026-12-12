@@ -33,6 +33,26 @@ export const UI_TEXT: Record<
     offlineBadge: string;
   }
 > = {
+  en: {
+    brandTitle: 'Ауыл құпиясы',
+    brandSub: 'Village Mystery · A school detective game',
+    startGame: 'Start investigating',
+    continueGame: 'Continue game',
+    yourNameLabel: 'Detective name',
+    controlHint: 'Read documents · Mark clues · Prove your theory',
+    streakLabel: 'Streak',
+    streakDaysSuffix: 'days',
+    streakTooltip: 'Consecutive days with clues solved',
+    skills: { eye: 'Observation', mind: 'Reasoning', intuition: 'Intuition' },
+    nav: { map: 'Village map', investigation: 'Case', archive: 'Archive', teacher: 'Teacher', reset: 'Reset' },
+    maralTitle: 'Ms Maral',
+    maralHintBtn: 'Hint',
+    resetModalTitle: 'Start over?',
+    resetModalBody: 'Your restored locations, skills, archive, streak and solved cases will be cleared.',
+    resetConfirm: 'Reset and start over',
+    cancel: 'Cancel',
+    offlineBadge: 'Offline ready',
+  },
   ru: {
     brandTitle: 'Ауыл құпиясы',
     brandSub: 'Тайна аула · Школьный детектив',
@@ -66,12 +86,12 @@ export const UI_TEXT: Record<
   },
   kk: {
     brandTitle: 'Ауыл құпиясы',
-    brandSub: 'Тайна аула · Мектеп детективы',
+    brandSub: 'Ауыл құпиясы · Мектеп детективі',
     startGame: 'Тергеуді бастау',
     continueGame: 'Ойынды жалғастыру',
     yourNameLabel: 'Тергеушінің есімі',
     controlHint: 'Құжаттарды оқы · Дәлел тап · Нұсқаңды дәлелде',
-    streakLabel: 'Серия',
+    streakLabel: 'Қатарынан',
     streakDaysSuffix: 'күн',
     streakTooltip: 'Қатарынан шешілген жұмбақ күндері',
     skills: {

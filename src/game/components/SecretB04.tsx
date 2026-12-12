@@ -1,3 +1,4 @@
+import { say } from '../data/copy';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, X } from 'lucide-react';
@@ -11,23 +12,6 @@ import { playClick, playError, playPuzzleSolved, playStamp } from '../utils/soun
  */
 
 export const B04_ANSWER_ID = 'b04_c';
-
-const OPTIONS = [
-  { id: 'b04_a', label: 'Ничего не пропало без записи — всё есть в журнале выдачи.' },
-  { id: 'b04_b', label: 'Один лист — Тимур взял лист 7 и не вернул его.' },
-  {
-    id: 'b04_c',
-    label:
-      'Один лист без записи — квитанция подрядчика: не хватает двух листов, а в журнале записан только лист 7 (схема).',
-  },
-  { id: 'b04_d', label: 'Два листа — их унёс завхоз Ерлан 11 октября.' },
-];
-
-const HINTS: Record<string, string> = {
-  b04_a: 'Сравни число листов в описи и в записке библиотекаря. Сходится ли?',
-  b04_b: 'Лист 7 записан в журнале. Но сколько листов не хватает по записке?',
-  b04_d: 'Посмотри графу «Вернул»: что завхоз вернул 13 октября?',
-};
 
 export const GoldSeal: React.FC<{ className?: string }> = ({ className = 'w-14 h-14' }) => (
   <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
@@ -68,6 +52,23 @@ interface SecretB04Props {
 }
 
 export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, onClose, onSolve }) => {
+const OPTIONS = [
+  { id: 'b04_a', label: say("Ничего не пропало без записи — всё есть в журнале выдачи.") },
+  { id: 'b04_b', label: say("Один лист — Тимур взял лист 7 и не вернул его.") },
+  {
+    id: 'b04_c',
+    label:
+      say("Один лист без записи — квитанция подрядчика: не хватает двух листов, а в журнале записан только лист 7 (схема)."),
+  },
+  { id: 'b04_d', label: say("Два листа — их унёс завхоз Ерлан 11 октября.") },
+];
+
+const HINTS: Record<string, string> = {
+  b04_a: say("Сравни число листов в описи и в записке библиотекаря. Сходится ли?"),
+  b04_b: say("Лист 7 записан в журнале. Но сколько листов не хватает по записке?"),
+  b04_d: say("Посмотри графу «Вернул»: что завхоз вернул 13 октября?"),
+};
+
   const [pick, setPick] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -87,7 +88,7 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
       onSolve(pick);
     } else {
       playError(soundMuted);
-      setFeedback(HINTS[pick] || 'Перечитай три документа ещё раз.');
+      setFeedback(HINTS[pick] || say("Перечитай три документа ещё раз."));
     }
   };
 
@@ -104,7 +105,7 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Секретное дело «Тайна Б-04»"
+            aria-label={say("Секретное дело «Тайна Б-04»")}
             data-testid="secret-b04"
             onClick={(e) => e.stopPropagation()}
             initial={{ y: 40, opacity: 0, scale: 0.97 }}
@@ -122,15 +123,13 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
                 <GoldSeal className="w-11 h-11" />
               </motion.span>
               <div className="min-w-0">
-                <div className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-amber-400">
-                  Секретное дело · для самых внимательных
-                </div>
-                <div className="font-display text-lg sm:text-xl font-semibold leading-tight">Тайна «Б-04»: опись папки</div>
+                <div className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-amber-400">{say("Секретное дело · для самых внимательных")} </div>
+                <div className="font-display text-lg sm:text-xl font-semibold leading-tight">{say("Тайна «Б-04»: опись папки")}</div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Закрыть секретное дело"
+                aria-label={say("Закрыть секретное дело")}
                 className="ml-auto p-2 rounded-full hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -138,55 +137,48 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
             </div>
 
             <div className="p-4 sm:p-6 space-y-4">
-              <p className="text-sm text-[#243F47]">
-                Ты заметил то, мимо чего проходят все: код «Б-04» на школьных бумагах. В библиотеке нашлась старая папка
-                с этим кодом. Прочитай три документа и ответь на один вопрос.
-              </p>
+              <p className="text-sm text-[#243F47]">{say("Ты заметил то, мимо чего проходят все: код «Б-04» на школьных бумагах. В библиотеке нашлась старая папка с этим кодом. Прочитай три документа и ответь на один вопрос.")} </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <Paper title="Опись архивной папки «Б-04»" meta="Школьная библиотека · 1998 год">
-                  <p>Папка «Б-04» — смета водопровода к школе. Всего листов: <b>12</b>.</p>
-                  <p>Листы 1–4: смета. Листы 5–9: схема веток водопровода. Листы 10–12: квитанции подрядчика.</p>
-                  <p>Выдача только с записью в журнале.</p>
+                <Paper title={say("Опись архивной папки «Б-04»")} meta={say("Школьная библиотека · 1998 год")}>
+                  <p>{say("Папка «Б-04» — смета водопровода к школе. Всего листов:")} <b>12</b>.</p>
+                  <p>{say("Листы 1–4: смета. Листы 5–9: схема веток водопровода. Листы 10–12: квитанции подрядчика.")}</p>
+                  <p>{say("Выдача только с записью в журнале.")}</p>
                 </Paper>
-                <Paper title="Журнал выдачи библиотеки" meta="Октябрь · записи библиотекаря">
+                <Paper title={say("Журнал выдачи библиотеки")} meta={say("Октябрь · записи библиотекаря")}>
                   <div className="overflow-hidden rounded-lg border border-[#c0cfe2] bg-white">
                     <table className="w-full text-[12px]">
                       <thead className="bg-[#e9f0f9] text-[#2C454B]">
                         <tr>
-                          <th className="px-1.5 py-1 text-left">Дата</th>
-                          <th className="px-1.5 py-1 text-left">Кто · что</th>
-                          <th className="px-1.5 py-1 text-left">Вернул</th>
+                          <th className="px-1.5 py-1 text-left">{say("Дата")}</th>
+                          <th className="px-1.5 py-1 text-left">{say("Кто · что")}</th>
+                          <th className="px-1.5 py-1 text-left">{say("Вернул")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#e9f0f9]">
                         <tr>
                           <td className="px-1.5 py-1 font-mono-tabular">11.10</td>
-                          <td className="px-1.5 py-1">Завхоз Ерлан · папка, листы 1–12</td>
-                          <td className="px-1.5 py-1">13.10, все 12</td>
+                          <td className="px-1.5 py-1">{say("Завхоз Ерлан · папка, листы 1–12")}</td>
+                          <td className="px-1.5 py-1">{say("13.10, все 12")}</td>
                         </tr>
                         <tr>
                           <td className="px-1.5 py-1 font-mono-tabular">15.10</td>
-                          <td className="px-1.5 py-1">Тимур, 8 «А» · лист 7</td>
-                          <td className="px-1.5 py-1">не вернул</td>
+                          <td className="px-1.5 py-1">{say("Тимур, 8 «А» · лист 7")}</td>
+                          <td className="px-1.5 py-1">{say("не вернул")}</td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                 </Paper>
-                <Paper title="Записка библиотекаря" meta="20 октября · проверка фонда">
-                  <p>
-                    Пересчитала папку «Б-04»: на месте <b>10</b> листов. Не хватает одного листа схемы и одной квитанции.
-                  </p>
-                  <p className="text-[12px] text-[#4F6266]">Других записей о выдаче папки нет.</p>
+                <Paper title={say("Записка библиотекаря")} meta={say("20 октября · проверка фонда")}>
+                  <p>{say("Пересчитала папку «Б-04»: на месте")} <b>10</b> {say("листов. Не хватает одного листа схемы и одной квитанции.")} </p>
+                  <p className="text-[12px] text-[#4F6266]">{say("Других записей о выдаче папки нет.")}</p>
                 </Paper>
               </div>
 
               {!solved ? (
                 <div className="rounded-2xl bg-white border border-[#c0cfe2] p-4">
-                  <h3 className="font-display font-bold text-base text-[#18272C] mb-3">
-                    Сколько листов пропало из папки без записи в журнале — и какой это лист?
-                  </h3>
+                  <h3 className="font-display font-bold text-base text-[#18272C] mb-3">{say("Сколько листов пропало из папки без записи в журнале — и какой это лист?")} </h3>
                   <div className="space-y-2">
                     {OPTIONS.map((o) => (
                       <button
@@ -208,8 +200,7 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
                     ))}
                   </div>
                   {feedback && (
-                    <p role="alert" className="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">
-                      Подсказка: {feedback}
+                    <p role="alert" className="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950">{say("Подсказка:")} {feedback}
                     </p>
                   )}
                   <button
@@ -218,9 +209,7 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
                     onClick={check}
                     data-testid="b04-check"
                     className="btn-ochre mt-3 w-full min-h-[48px] rounded-xl text-[#243852] font-bold text-sm disabled:opacity-45 cursor-pointer"
-                  >
-                    Проверить по документам
-                  </button>
+                  >{say("Проверить по документам")} </button>
                 </div>
               ) : (
                 <motion.div
@@ -238,14 +227,10 @@ export const SecretB04: React.FC<SecretB04Props> = ({ open, solved, soundMuted, 
                     <GoldSeal className="w-16 h-16 sm:w-20 sm:h-20" />
                   </motion.div>
                   <div className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-amber-400 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Тайна найдена
-                  </div>
-                  <p className="font-display text-xl font-semibold mt-1 pr-20">Пропала квитанция — и никто её не записал.</p>
-                  <p className="text-sm text-white/75 mt-2 pr-16">
-                    12 − 10 = 2 листа. Лист 7 (схему) взял Тимур — это есть в журнале. Квитанцию подрядчика 1998 года
-                    унесли без записи. Кому понадобилась старая квитанция? Ответ — в финальном деле сезона.
-                  </p>
-                  <p className="text-xs text-amber-300 mt-3">Золотая печать «Б-04» теперь стоит на твоей карте.</p>
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> {say("Тайна найдена")} </div>
+                  <p className="font-display text-xl font-semibold mt-1 pr-20">{say("Пропала квитанция — и никто её не записал.")}</p>
+                  <p className="text-sm text-white/75 mt-2 pr-16">{say("12 − 10 = 2 листа. Лист 7 (схему) взял Тимур — это есть в журнале. Квитанцию подрядчика 1998 года унесли без записи. Кому понадобилась старая квитанция? Ответ — в финальном деле сезона.")} </p>
+                  <p className="text-xs text-amber-300 mt-3">{say("Золотая печать «Б-04» теперь стоит на твоей карте.")}</p>
                 </motion.div>
               )}
             </div>

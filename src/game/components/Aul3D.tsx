@@ -1,188 +1,144 @@
-import React, { Component, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { PlayerSaveData } from '../types/game';
-import { SEASON_CASES, VILLAGE_LOCATIONS } from '../data/cases';
-import type { AulScene } from '../../site3/AulScene';
+import { say } from '../data/copy';
+import { useEffect, useRef, useState } from 'react';
+import { Check, LockKeyhole, Minus, Plus, RotateCcw } from 'lucide-react';
+import { type AulScene } from '../../site3/AulScene';
+import { type Layout } from '../../shared/settlement';
+import { CompassRose, ModelIcon } from './VillageMarks';
 
-/** village location → place in the Blender aul */
-const LOC_POI: Record<string, string> = {
-  school: 'poi_school',
-  bridge: 'poi_bridge',
-  spring: 'poi_spring',
-  bus_stop: 'poi_bus',
-  library: 'poi_library',
-  akimat: 'poi_akimat',
-  club: 'poi_club',
-  shop: 'poi_shop',
-  sports_ground: 'poi_sports',
+export type Pin = {
+  id: string; poi: string; label: string; state: 'locked'|'done'|'open'|'empty'|'built';
+  number: number; x: number; y: number;
 };
 
-type State = 'done' | 'open' | 'locked';
-const COLOR: Record<State, string> = { done: '#2f8c5a', open: '#d1262f', locked: '#8a949c' };
-const STATE_LABEL: Record<State, string> = { done: 'раскрыто', open: 'открыто', locked: 'скоро' };
+type MapProps = {
+  pins: Pin[]; layout: Layout; preview: number | null; active: string;
+  kk: boolean; focus: string | null; flying: boolean; onPick:(id:string)=>void;
+  onReset:()=>void;
+};
+const TINT = { open:'#c8202b', done:'#f0f6ff', locked:'#bccde1', empty:'#a9d4ff', built:'#f0f6ff' };
 
-function webgl() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
+/** One interactive map for both Three.js and its reduced-cost SVG alternative.
+ * The accessible side list stays available even when rotating pins overlap. */
+export function Aul3D({pins,layout,preview,active,kk,focus,flying,onPick,onReset}:MapProps) {
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const labels=useRef<HTMLDivElement>(null);
+  const compass=useRef<HTMLDivElement>(null);
+  const scene=useRef<AulScene|null>(null);
+  const [flat,setFlat]=useState(false);
+  const [failed,setFailed]=useState(false);
+  const [ready,setReady]=useState(false);
+  const [guide,setGuide]=useState(true);
+  const onPickRef=useRef(onPick);
+  onPickRef.current=onPick;
+  const building = pins[0]?.id.startsWith("plot_");
+  const useFlat = flat || failed;
+  const [motion]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(e: unknown) {
-    console.warn('[aul3d disabled]', e);
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-function Inner({ saveData, onOpen }: { saveData: PlayerSaveData; onOpen: (caseId: string) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const labels = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<AulScene | null>(null);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [focus, setFocus] = useState<string | null>(null);
-  const playable = new Set(SEASON_CASES.map((c) => c.id));
-  const items = VILLAGE_LOCATIONS.map((loc) => {
-    const st: State = saveData.completedCases.includes(loc.caseId) ? 'done' : playable.has(loc.caseId) ? 'open' : 'locked';
-    const cd = SEASON_CASES.find((c) => c.id === loc.caseId);
-    return { loc, st, poi: LOC_POI[loc.id], title: cd?.title || loc.description.replace(/^Дело \d+:\s*/, '') };
-  }).filter((x) => x.poi);
-  const onOpenRef = useRef(onOpen);
-  onOpenRef.current = onOpen;
-  const [flying, setFlying] = useState(false);
-  /** Camera dives to the pin, the screen inks over, then the case opens. */
-  const flyAndOpen = (locId: string, caseId: string) => {
-    if (flying) return;
-    setFlying(true);
-    sceneRef.current?.dive(LOC_POI[VILLAGE_LOCATIONS.find((l) => l.id === locId)?.id || ''] || '');
-    window.setTimeout(() => onOpenRef.current(caseId), 900);
-  };
-
-  useEffect(() => {
-    let alive = true;
-    let dispose = () => {};
-    import('../../site3/AulScene')
-      .then(async ({ AulScene }) => {
-        if (!alive || !canvas.current) return;
-        const s = new AulScene(canvas.current, { mode: 'game' });
-        sceneRef.current = s;
-        dispose = () => s.dispose();
-        s.start();
-        await s.load('/models/aul.glb');
-        if (!alive) return;
-        s.setMarkers(items.map((x) => ({ poi: x.poi, color: COLOR[x.st], id: x.loc.caseId, locked: x.st === 'locked' })));
-        s.onPick = (id) => {
-          const it = items.find((x) => x.loc.caseId === id);
-          if (it && it.st !== 'locked') flyAndOpen(it.loc.id, id);
-          else if (it) setFocus(it.loc.id);
-        };
-        const els = labels.current ? (Array.from(labels.current.children) as HTMLElement[]) : [];
-        let r = canvas.current!.getBoundingClientRect();
-        const ro = new ResizeObserver(() => { if (canvas.current) r = canvas.current.getBoundingClientRect(); });
-        ro.observe(canvas.current!);
-        s.onFrame = (sc) => {
-          els.forEach((el) => {
-            const p = sc.project(el.dataset.poi!, r.width, r.height);
-            if (!p) return;
-            el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-            el.style.opacity = p.visible ? '1' : '0';
-          });
-        };
-        setReady(true);
-      })
-      .catch((e) => {
-        console.warn('[aul3d] failed', e);
-        if (alive) setFailed(true);
-      });
-    return () => {
-      alive = false;
-      dispose();
+  useEffect(()=>{
+    if (useFlat || !canvas.current) return;
+    let alive=true;
+    let engine:AulScene | undefined;
+    const element=canvas.current;
+    const fallback=()=>{if(alive){setFailed(true);setReady(false);}};
+    element.addEventListener('webglcontextlost',fallback);
+    import('../../site3/AulScene').then(async ({AulScene})=>{
+      if (!alive) return;
+      const s=new AulScene(element,{mode:'game'});
+      engine=s;
+      scene.current=s;
+      s.onPick=id=>onPickRef.current(id);
+      await s.load('/models/aul.glb');
+      if (!alive) return;
+      s.onFrame=sc=>{
+        if (!labels.current) return;
+        const children=labels.current.children as HTMLCollectionOf<HTMLButtonElement>;
+        const width=element.clientWidth, height=element.clientHeight;
+        const placed:{x:number;y:number}[]=[];
+        // Preserve the selected location, then prioritize unlocked cases over locked ones.
+        for (let priority=0; priority<3;priority++) {
+          for (let i=0; i<children.length; i++) {
+            const el=children[i];
+            if (Number(el.dataset.rank)!==priority) continue;
+            const p=sc.project(el.dataset.poi!,width,height);
+            const hide = !p?.visible || p.x<17 || p.x>width-17 || p.y<37 || p.y>height+10 ||
+              placed.some(pos=>Math.abs(pos.x-p.x)<38 && Math.abs(pos.y-p.y)<40);
+            if (!p || hide) { if (!el.hidden) el.hidden=true;continue; }
+            placed.push(p);
+            if (el.hidden) el.hidden=false;
+            el.style.transform = 'translate3d('+Math.round(p.x)+'px,'+Math.round(p.y)+'px,0) translate(-50%,-87%)';
+            const hover = sc.hovered===el.dataset.id;
+            if (el.classList.contains('is-hovered')!==hover) el.classList.toggle('is-hovered',hover);
+          }
+        }
+        if (compass.current) compass.current.style.transform='rotate('+(-sc.controls!.getAzimuthalAngle())+'rad)';
+      };
+      s.start();
+      setReady(true);
+    }).catch(fallback);
+    return ()=>{
+      alive=false;
+      element.removeEventListener('webglcontextlost',fallback);
+      engine?.dispose();
+      scene.current=null;
     };
-    // markers are set once per mount; the map remounts after each case
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  },[useFlat]);
 
-  useEffect(() => {
-    const it = items.find((x) => x.loc.id === focus);
-    sceneRef.current?.focus(it ? it.poi : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus]);
+  useEffect(()=>{
+    if(!ready || !scene.current) return;
+    scene.current.setMarkers(pins.map(p=>({id:p.id,poi:p.poi,color:TINT[p.state],locked:p.state==='locked'})));
+  },[ready,pins]);
+  useEffect(()=>{
+    if (ready) scene.current?.setBuildings(layout,preview);
+  },[ready,layout,preview]);
+  useEffect(()=>{
+    if(!ready) return;
+    if(flying && focus) scene.current?.dive(focus);
+    else scene.current?.focus(focus);
+  },[ready,focus,flying]);
+  useEffect(()=>{
+    if (!ready && !useFlat) return;
+    const timer=window.setTimeout(()=>setGuide(false),7200);
+    return ()=>clearTimeout(timer);
+  },[ready,useFlat]);
+  const reset=()=>{onReset();scene.current?.focus(null);};
+  const hint=building
+    ? (say("Выбери участок и поставь здание."))
+    : (say("Нажми на метку, чтобы выбрать дело."));
 
-  if (failed) return null;
-  const done = items.filter((x) => x.st === 'done').length;
-  return (
-    <section className="aul3d" aria-label="Карта аула Көктал в 3D">
-      <div className="aul3d-stage">
-        <canvas ref={canvas} className="aul3d-canvas" aria-label="3D-модель аула. Нажми на булавку, чтобы открыть дело." />
-        <div ref={labels} className="aul3d-labels" aria-hidden="true">
-          {items.map((x) => (
-            <div key={x.loc.id} data-poi={x.poi} className={'aul3d-lbl aul3d-lbl--' + x.st + (focus === x.loc.id ? ' is-focus' : '')}>
-              <b>№{x.loc.caseNumber}</b> {x.loc.name}
-            </div>
-          ))}
-        </div>
-        <div className="aul3d-hint">
-          <span className="aul3d-eyebrow">Аул Көктал · сезон 1</span>
-          <span>Крути аул пальцем. Нажми на красную булавку, чтобы открыть дело.</span>
-        </div>
-        {focus && (
-          <button type="button" className="aul3d-back" onClick={() => setFocus(null)}>
-            ← Весь аул
-          </button>
-        )}
-        {!ready && <div className="aul3d-loading">Загружаем аул…</div>}
-        <div className={'aul3d-ink' + (flying ? ' is-on' : '')} aria-hidden="true" />
-      </div>
-      <aside className="aul3d-list">
-        <div className="aul3d-list-head">
-          <span>Дела сезона</span>
-          <span className="aul3d-count">
-            {done}/{items.length}
-          </span>
-        </div>
-        <ol>
-          {items.map((x) => (
-            <li key={x.loc.id}>
-              <button
-                type="button"
-                className={'aul3d-case aul3d-case--' + x.st + (focus === x.loc.id ? ' is-focus' : '')}
-                onMouseEnter={() => setFocus(x.loc.id)}
-                onFocus={() => setFocus(x.loc.id)}
-                onClick={() => (x.st === 'locked' ? setFocus(x.loc.id) : flyAndOpen(x.loc.id, x.loc.caseId))}
-                aria-disabled={x.st === 'locked'}
-              >
-                <span className="aul3d-n">{String(x.loc.caseNumber).padStart(2, '0')}</span>
-                <span className="aul3d-t">
-                  <b>{x.loc.name}</b>
-                  <small>{x.title}</small>
-                </span>
-                <span className="aul3d-st" style={{ color: COLOR[x.st] }}>
-                  {STATE_LABEL[x.st]}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </aside>
-    </section>
-  );
+  return <section className={'aq-stage'+(useFlat?' is-flat':'')+(flying?' is-flying':'')} aria-label={say("Карта аула Көктал")}>
+    {useFlat ? <div className="aq-flat" aria-hidden="true">
+      <svg viewBox="0 0 1000 720" preserveAspectRatio="none" fill="none">
+        <path d="M0 458Q231 523 458 445T1000 424" stroke="var(--ice)" strokeOpacity=".32" strokeWidth="22"/>
+        <path d="M0 456Q231 521 458 443T1000 422" stroke="var(--ice)" strokeOpacity=".62" strokeWidth="2"/>
+        <path d="M0 387 1000 387M397 385L347 211M659 387 659 482 545 720M127 389 114 174 604 87 856 230M127 389l50 170 300 71 328-22" stroke="currentColor" strokeDasharray="6 9" strokeWidth="4"/>
+      </svg>
+    </div>:<canvas ref={canvas} aria-label={say("Вращай аул пальцем или мышью")} onPointerDown={()=>setGuide(false)}/>}
+    <div key={useFlat ? 'plan' : 'orbit'} ref={labels} className="aq-pins" data-ready={ready||useFlat}>
+      {pins.map(p=><button key={p.id} data-id={p.id} data-poi={p.poi} data-rank={p.id===active ? 0 : p.state==='locked'?2:1}
+        data-testid={building?'plot-pin-'+p.number:'map-node-'+p.number}
+        type="button" aria-label={p.label} data-state={p.state} aria-pressed={p.id===active}
+        onClick={()=>{setGuide(false);onPick(p.id);}}
+        style={useFlat?{left:p.x+'%',top:p.y+'%'}:undefined}>
+        <span className="aq-pin-body">
+          <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 46Q18 43 8 33C-8 16 5 2 20 2s28 14 12 31Z" fill="currentColor" stroke="var(--night)" strokeWidth="1.4"/></svg>
+          <b>{p.state==='locked'?<LockKeyhole size={13}/>:p.state==='done'?<Check size={16}/>:p.state==='empty'?<Plus size={15}/>:p.number}</b>
+        </span>
+        {useFlat && building && layout[p.number-1] && <ModelIcon kind={layout[p.number-1]!.kind}/>}
+      </button>)}
+    </div>
+    {!useFlat && !ready && <div className="aq-loading" role="status"><CompassRose loading/>{say("Открываем Көктал")}</div>}
+    <div className="aq-map-tools">
+      {!useFlat && <>
+        <button type="button" title={say("Весь аул")} aria-label={say("Весь аул")} onClick={reset}><div ref={compass}><CompassRose/></div></button>
+        <button type="button" aria-label={say("Приблизить")} onClick={()=>scene.current?.zoom(.75)}><Plus size={18}/></button>
+        <button type="button" aria-label={say("Отдалить")} onClick={()=>scene.current?.zoom(1.32)}><Minus size={18}/></button>
+      </>}
+      {!failed && <button type="button" aria-label={useFlat?'3D':'2D'} onClick={()=>{setReady(false);setFlat(!flat);}}>{useFlat?'3D':'2D'}</button>}
+      {failed && <button type="button" aria-label={say("Повторить загрузку 3D")} onClick={()=>setFailed(false)}><RotateCcw size={16}/></button>}
+    </div>
+    {(ready||useFlat) && (guide||building) && <div className="aq-map-guide">
+      {motion && !useFlat && !building && <span>{say("Поверни аул пальцем или мышью.")} </span>}{hint}
+    </div>}
+    <div className="aq-dive" aria-hidden="true" />
+  </section>;
 }
-
-/** Big interactive 3D aul map. Purely additive: no WebGL or any error → renders nothing (2D map stays). */
-export const Aul3D: React.FC<{ saveData: PlayerSaveData; onOpen: (caseId: string) => void }> = (p) => {
-  const [ok] = useState(() => webgl() && !matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (!ok) return null;
-  return (
-    <Guard>
-      <Inner {...p} />
-    </Guard>
-  );
-};

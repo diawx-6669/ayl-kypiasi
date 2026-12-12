@@ -1,0 +1,40 @@
+import { STATUS_LABEL } from './ideas';
+
+export const roadmapLabels = {
+  kk: {
+    title: 'Жол картасы', description: 'Оқушыларға, мұғалімдерге, ата-аналарға, мектептер мен әкімдіктерге арналған идеялар.',
+    skip: 'Идеяларға өту', first: 'Ауылдың', second: 'болашағы',
+    intro: 'идея оқушыларға, мұғалімдерге, ата-аналарға, мектептер мен әкімдіктерге арналған. Қайсысы дайын, қайсысы келесі қадам, қайсысы әзірге арман екенін белгілерден көресіз.',
+    ideas: 'идея', current: 'дайын', fresh: 'жаңа идея', section: 'Бөлім', all: 'Барлығы', status: 'Күйі',
+    stages: { all: 'барлық кезең', live: 'дайын', next: 'келесі қадам', future: 'болашақта', new: 'тек жаңалары' },
+    search: 'Идея іздеу', hint: 'Іздеу: SMS, PISA, офлайн…', shown: 'Көрсетілгені',
+    empty: 'Ештеңе табылмады. Марал апай да білмей тұр.', reset: 'Сүзгілерді алып тастау',
+    badge: 'жаңа', view: 'көру', about: 'Белгілер нені білдіреді?',
+    explanation: '«Дайын» мүмкіндіктерін қазір қолданып көруге болады. Кейбірі үлгі деректермен көрсетілген. «Келесі қадам» үшін жаңа серверлер қажет емес. «Болашақта» деген белгі қосымша зерттеу, команда немесе серіктестер қажет екенін білдіреді.',
+    cta: 'Алдымен', action: 'бірінші істі аш', play: 'Ойнау', home: 'Басты бет',
+  },
+  ru: {
+    title: 'Дорожная карта', description: 'Идеи для учеников, учителей, родителей, школ и акиматов.',
+    skip: 'К идеям', first: 'Куда идёт', second: 'аул',
+    intro: 'идеи для учеников, учителей, родителей, школ и акиматов. По меткам видно, что уже работает в этой сборке, что станет следующим шагом, а что пока мечта.',
+    ideas: 'идеи', current: 'уже работает', fresh: 'новых идей', section: 'Раздел', all: 'Все', status: 'Статус',
+    stages: { ...STATUS_LABEL, all: 'любой статус', new: 'только новые' },
+    search: 'Поиск по идеям', hint: 'Поиск: SMS, PISA, офлайн…', shown: 'Показано',
+    empty: 'Ничего не нашлось. Даже Марал апай разводит руками.', reset: 'Сбросить фильтры',
+    badge: 'новое', view: 'посмотреть', about: 'Как читать метки.',
+    explanation: '«Уже работает» можно открыть в этой сборке. Часть функций показана на условных данных, это отмечено в карточке. «Следующий шаг» не требует новых серверов. Для «Будущего» нужна команда, партнёры или исследования.',
+    cta: 'Лучшая идея:', action: 'раскрыть первое дело', play: 'Играть', home: 'На главную',
+  },
+  en: {
+    title: 'Roadmap', description: 'Ideas for students, teachers, families, schools and local authorities.',
+    skip: 'Skip to ideas', first: 'The village', second: 'ahead',
+    intro: 'ideas for students, teachers, families, schools and local authorities. The labels tell you what works now, what comes next and what is still a dream.',
+    ideas: 'ideas', current: 'available now', fresh: 'new ideas', section: 'Section', all: 'All', status: 'Status',
+    stages: { all: 'any status', live: 'available now', next: 'up next', future: 'future', new: 'new only' },
+    search: 'Search ideas', hint: 'Search: SMS, PISA, offline…', shown: 'Showing',
+    empty: 'No matches. Even Maral is stumped.', reset: 'Clear filters',
+    badge: 'new', view: 'view', about: 'How to read these labels.',
+    explanation: 'Available now means you can try it in this version. Some cards mark demos with sample data. Ideas marked Up next need no new servers. Future features need a team, partners or research.',
+    cta: 'Start by', action: 'solving the first case', play: 'Play', home: 'Home',
+  },
+};

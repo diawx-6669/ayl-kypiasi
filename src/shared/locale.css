@@ -1,0 +1,15 @@
+.aq-locale {
+  display:inline-flex; align-items:center; flex:none; border-radius:100px; padding:3px;
+  border:1px solid rgba(169,212,255,.28); background:rgba(16,34,48,.94); color:#eff5fc;
+}
+.aq-locale > button {
+  display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:32px;
+  padding:0 5px; font:650 12px/1 var(--f-body, 'Onest', sans-serif); border:0;
+  border-radius:100px; color:inherit; background:transparent; cursor:pointer; letter-spacing:.01em;
+  touch-action:manipulation; transition:background-color .18s,color .18s;
+}
+.aq-locale.is-compact > button { min-width:37px; min-height:27px; font-size:11px; }
+.aq-locale > button:hover { background:#294354; }
+.aq-locale > button[aria-pressed=true] { color:#0b1720; background:#eff5fc; }
+.aq-locale > button:focus-visible { outline:2px solid #a9d4ff; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce){ .aq-locale > button { transition:none; } }

@@ -13,7 +13,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('auyl-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -28,13 +28,16 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       }).catch(async () => {
         const c = await caches.open(CACHE);
-        const p = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
-        return (await c.match(req)) || (await c.match(p)) || (await c.match('/'));
+        const path = url.pathname.replace(/\/index\.html$/, '/');
+        const page = path.endsWith('/') ? path : path + '/';
+        return (await c.match(req)) || (await c.match(page)) || (await c.match('/')) || Response.error();
       })
     );
     return;

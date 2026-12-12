@@ -1,3 +1,4 @@
+import { say } from '../data/copy';
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -13,7 +14,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { CaseDocument, HighlightColor } from '../types/game';
-import { playClick, playDocHover, playHighlight } from '../utils/soundFx';
+import { playClick, playHighlight } from '../utils/soundFx';
 import { GlossaryPopover, GlossaryText } from './GlossaryText';
 import type { GlossaryEntry } from '../data/glossary';
 
@@ -101,13 +102,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     <AnimatePresence mode="wait">
       <motion.article
         key={doc.id}
-        onMouseEnter={() => playDocHover(soundMuted)}
         initial={{ opacity: 0, rotateX: -24, y: 26, rotate: -1.2, scale: 0.97 }}
         animate={{ opacity: 1, rotateX: 0, y: 0, rotate: 0, scale: 1 }}
         exit={{ opacity: 0, y: -12, rotate: 0.8, scale: 0.98 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         style={{ transformPerspective: 1100, transformOrigin: '50% 0%' }}
-        className={`relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
+        className={`aq-evidence relative rounded-2xl p-5 md:p-6 shadow-md shadow-[#18272C]/5 ${kindStyle}`}
       >
         {/* Document Header + Controls */}
         <div className="flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#c0cfe2]">
@@ -135,8 +135,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 playClick(soundMuted);
                 onToggleFontScale();
               }}
-              aria-label="Изменить размер текста документа"
-              title="Увеличить или уменьшить шрифт"
+              aria-label={say("Изменить размер текста документа")}
+              title={say("Увеличить или уменьшить шрифт")}
               className="min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#c0cfe2] text-xs font-semibold text-[#2C454B] hover:text-[#18272C] cursor-pointer whitespace-nowrap"
             >
               {fontScale === 'large' ? (
@@ -154,7 +154,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 playClick(soundMuted);
                 onToggleArchive(doc.id);
               }}
-              aria-label={isArchived ? 'Убрать из архива' : 'Сохранить в архив'}
+              aria-label={isArchived ? say("Убрать из архива") : say("Сохранить в архив")}
               className={`min-h-[40px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                 isArchived
                   ? 'bg-teal-700 border-teal-700 text-white'
@@ -166,7 +166,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
               ) : (
                 <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-              <span>{isArchived ? 'В архиве' : 'В архив'}</span>
+              <span>{isArchived ? say("В архиве") : say("В архив")}</span>
             </motion.button>
           </div>
         </div>
@@ -175,17 +175,18 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 mb-4 text-xs">
           <span className="inline-flex items-center gap-1 text-[#4F6266] mr-1 font-medium">
             <Highlighter className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Маркер:</span>
+            <span>{say("Маркер:")}</span>
           </span>
           {(
             [
-              { id: 'yellow', label: 'Важно', dot: 'bg-violet-400' },
-              { id: 'red', label: 'Подозрительно', dot: 'bg-rose-500' },
-              { id: 'blue', label: 'Время/место', dot: 'bg-sky-500' },
+              { id: 'yellow', label: say("Важно"), dot: 'bg-violet-400' },
+              { id: 'red', label: say("Подозрительно"), dot: 'bg-rose-500' },
+              { id: 'blue', label: say("Время/место"), dot: 'bg-sky-500' },
             ] as const
           ).map((tool) => (
             <button
               key={tool.id}
+              aria-pressed={activeMarker === tool.id}
               type="button"
               onClick={() => {
                 playClick(soundMuted);
@@ -214,13 +215,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             }`}
           >
             <Eraser className="w-3 h-3" aria-hidden="true" />
-            <span>Стереть</span>
+            <span>{say("Стереть")}</span>
           </button>
         </div>
 
         {/* Optional Structured Table (Schedule / Ledger) */}
         {doc.tableHeaders && doc.tableRows && (
-          <div className="w-full overflow-hidden mb-4 rounded-xl border border-[#c0cfe2] bg-white">
+          <div className="w-full overflow-x-auto mb-4 rounded-xl border border-[#c0cfe2] bg-white">
             <table className="w-full table-auto text-left border-collapse">
               <thead>
                 <tr className="bg-[#e9f0f9] text-[11px] sm:text-xs font-semibold text-[#2C454B]">
@@ -237,6 +238,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   return (
                     <tr
                       key={row.id}
+                      tabIndex={0}
+                      onKeyDown={lineKey(row.id)}
                       onClick={() => handleLineClick(row.id)}
                       className={`cursor-pointer transition-colors ${
                         rowHl ? HIGHLIGHT_CLASSES[rowHl] : 'hover:bg-[#f5f9ff]'
@@ -317,11 +320,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
           </div>
         )}
 
-        <p className="mt-3 text-[11px] text-[#6B7E84]">
-          Совет: нажми на строчку, чтобы выделить её маркером. Подчёркнутое{' '}
-          <span className="underline decoration-dotted decoration-[#1f6f69]/70 underline-offset-[3px]">слово</span> — открой
-          словарик ru → kk.
-        </p>
+        <p className="mt-3 text-[11px] text-[#6B7E84]">{say("Совет: нажми на строчку, чтобы выделить её маркером. Подчёркнутое")}{' '}
+          <span className="underline decoration-dotted decoration-[#1f6f69]/70 underline-offset-[3px]">{say("слово")}</span> {say("— открой словарик ru → kk.")} </p>
         <GlossaryPopover
           entry={term?.entry || null}
           anchor={term?.el || null}

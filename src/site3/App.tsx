@@ -1,3 +1,5 @@
+import { LanguageSelector, useLocale, withLocale } from '../shared/locale';
+import { content } from './content';
 import { SkillIcon, type Skill } from '../shared/SkillIcon';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
@@ -15,44 +17,8 @@ const lightMode = () => {
   return innerWidth < 760 || (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) || (navigator.hardwareConcurrency || 8) <= 4;
 };
 
-const CLUES = [
-  {
-    n: '01',
-    place: 'Школа',
-    tag: 'Дело №1',
-    title: 'Пропавшие деньги на ремонт школы',
-    text: 'Вечером из школы аула Көктал исчез конверт с 48 000 ₸ на ремонт крыши спортзала. Четыре подозреваемых, шесть документов и ни одного свидетеля, которому можно верить на слово.',
-    doc: 'Объявление директора · журнал вахты',
-    skill: null as null | string,
-  },
-  {
-    n: '02',
-    place: 'Остановка',
-    tag: 'Улика',
-    title: 'Расписание автобуса №12',
-    text: 'После 16:15 следующий автобус уходит из аула только в 17:40, в пути 35 минут. Одна строчка в таблице, и чьё-то алиби рассыпается.',
-    doc: 'Навык «Глаз»: найти точный факт',
-    skill: 'Глаз',
-  },
-  {
-    n: '03',
-    place: 'Деревянный мост',
-    tag: 'Дело №2',
-    title: 'Поддельное расписание',
-    text: 'Утром на стенде у моста появился лист с неверным временем выезда на олимпиаду. Его надо сверить с приказом директора №18 строчка за строчкой.',
-    doc: 'Навык «Ум»: сравнить два документа',
-    skill: 'Ум',
-  },
-  {
-    n: '04',
-    place: 'Дом Марал апай',
-    tag: 'Наставник',
-    title: 'Подсказка, а не ответ',
-    text: 'Марал апай не скажет, кто виноват. Она даст подсказку в три уровня и примет версию, только если ты докажешь её двумя документами.',
-    doc: 'Навык «Чутьё»: доказать двумя уликами',
-    skill: 'Чутьё',
-  },
-];
+const clueNumber = (i: number) => String(i + 1).padStart(2, '0');
+const illustrations = ['/img3/timetable.webp', '/img3/receipt.webp', '/img3/ledger.webp'];
 
 function Logo() {
   return (
@@ -65,28 +31,33 @@ function Logo() {
 }
 
 function Header() {
+  const lang = useLocale();
+  const t = content[lang];
   return (
     <header className="hd">
-      <a className="hd-logo" href="#top" aria-label="Ауыл құпиясы, наверх">
+      <a className="hd-logo" href="#top" aria-label={`Ауыл құпиясы, ${t.top}`}>
         <Logo />
         <span>Ауыл құпиясы</span>
       </a>
-      <nav className="hd-nav" aria-label="Разделы">
-        <a href="#tour">Расследование</a>
-        <a href="#why">Зачем</a>
-        <a href="#how">Как играть</a>
-        <a href="#teacher">Учителю</a>
+      <nav className="hd-nav" aria-label={t.navigation}>
+        <a href="#tour">{t.investigation}</a>
+        <a href="#why">{t.why}</a>
+        <a href="#how">{t.how}</a>
+        <a href="#teacher">{t.teacher}</a>
       </nav>
-      <a className="btn btn--paper btn--sm" href="/game">Играть</a>
+      <LanguageSelector />
+      <a className="btn btn--paper btn--sm" href={withLocale('/game', lang)}>{t.play}</a>
     </header>
   );
 }
 
 function Preloader({ pct, done }: { pct: number; done: boolean }) {
+  const lang = useLocale();
+  const t = content[lang];
   return (
     <div className={'pre' + (done ? ' pre--done' : '')} aria-hidden={done}>
       <div className="pre-card">
-        <div className="pre-stamp">Дело №1</div>
+        <div className="pre-stamp">{t.caseOne}</div>
         <svg className="pre-thread" viewBox="0 0 300 40" aria-hidden="true">
           <path d="M4 30 C60 -6, 110 50, 160 18 S 250 6, 296 22" pathLength={1} style={{ strokeDashoffset: 1 - pct }} />
         </svg>
@@ -97,7 +68,9 @@ function Preloader({ pct, done }: { pct: number; done: boolean }) {
 }
 
 function Marquee() {
-  const items = ['Глаз', 'найди факт', 'Ум', 'сравни документы', 'Чутьё', 'докажи двумя уликами', 'Без интернета', 'ru · kk'];
+  const lang = useLocale();
+  const t = content[lang];
+  const items = t.marquee;
   const row = (
     <div className="mq-row">
       {items.map((t, i) => (
@@ -119,12 +92,14 @@ function Marquee() {
 }
 
 function Hero() {
+  const lang = useLocale();
+  const t = content[lang];
   return (
     <section className="hero" id="top">
       <div className="hero-meta">
-        <span>Дело №1</span>
-        <span>аул Көктал</span>
-        <span>7–9 класс</span>
+        <span>{t.caseOne}</span>
+        <span>{t.village}</span>
+        <span>{t.grades}</span>
       </div>
       <h1 className="hero-title" aria-label="Ауыл құпиясы">
         <span className="ht-line"><span className="ht-in">Ауыл</span></span>
@@ -132,15 +107,15 @@ function Hero() {
       </h1>
       <div className="hero-bottom">
         <p className="hero-sub">
-          <em>Детектив, который учит читать.</em>
+          <em>{t.tagline}</em>
         </p>
         <div className="hero-side">
           <p>
-            Ученик раскрывает дело только одним способом: внимательно читает документы аула и доказывает версию двумя уликами. Работает без интернета.
+            {t.intro}
           </p>
           <div className="hero-cta">
-            <a className="btn btn--red" href="/game/"><SkillIcon kind="folder" /> Открыть дело №1</a>
-            <a className="btn btn--ghost" href="#tour">Пройти по аулу ↓</a>
+            <a className="btn btn--red" href={withLocale('/game/', lang)}><SkillIcon kind="folder" /> {t.openCase}</a>
+            <a className="btn btn--ghost" href="#tour">{t.walk} ↓</a>
           </div>
         </div>
       </div>
@@ -155,25 +130,27 @@ const skills: Skill[] = ['eye', 'compare', 'proof'];
 function jumpToStop(index: number) {
   const tour = ScrollTrigger.getById('village-tour');
   if (!tour) return;
-  const fraction = (index + 1.5) / (CLUES.length + 1);
+  const fraction = (index + 1.5) / (STOPS.length + 1);
   window.scrollTo({ top: tour.start + fraction * (tour.end - tour.start), behavior: 'instant' });
 }
 
 function Tour({ active }: { active: number }) {
+  const lang = useLocale();
+  const t = content[lang];
   return (
-    <section className="tour" id="tour" aria-label="Расследование: четыре места аула">
+    <section className="tour" id="tour" aria-label={t.tour}>
       <div className="tour-sticky">
         <div className="tour-head">
-          <span className="eyebrow eyebrow--light">Расследование</span>
+          <span className="eyebrow eyebrow--light">{t.investigation}</span>
           <span className="tour-count">
-            <b>{active < 0 ? '00' : CLUES[active].n}</b> / 04
+            <b>{active < 0 ? '00' : clueNumber(active)}</b> / 04
           </span>
         </div>
         <div className="tour-cards">
-          {CLUES.map((c, i) => (
-            <article key={c.n} className={'clue' + (i === active ? ' clue--on' : i < active ? ' clue--past' : '')} aria-hidden={i !== active}>
+          {t.clues.map((c, i) => (
+            <article key={clueNumber(i)} className={'clue' + (i === active ? ' clue--on' : i < active ? ' clue--past' : '')} aria-hidden={i !== active}>
               <div className="clue-top">
-                <span className="clue-n">{c.n}</span>
+                <span className="clue-n">{clueNumber(i)}</span>
                 <span className="clue-place">{c.place}</span>
                 <span className="clue-tag">{c.tag}</span>
               </div>
@@ -188,18 +165,18 @@ function Tour({ active }: { active: number }) {
           ))}
           <div className={'tour-intro' + (active < 0 ? ' tour-intro--on' : '')}>
             <p>
-              Четыре места. Красная нить свяжет улики,
+              {t.thread}
               <br />
-              <em>как на доске следователя.</em>
+              <em>{t.threadEnd}</em>
             </p>
           </div>
         </div>
-        <nav className="stop-picker" aria-label="Места аула">
-          {CLUES.map((c, i) => (
-            <button type="button" key={c.n} onClick={() => jumpToStop(i)}
+        <nav className="stop-picker" aria-label={t.places}>
+          {t.clues.map((c, i) => (
+            <button type="button" key={clueNumber(i)} onClick={() => jumpToStop(i)}
               aria-current={active === i ? 'step' : undefined} aria-label={c.place}>
               <SkillIcon kind={stopIcons[i]} />
-              <span>{['Школа', 'Остановка', 'Мост', 'Дом'][i]}</span>
+              <span>{c.short}</span>
             </button>
           ))}
         </nav>
@@ -207,7 +184,7 @@ function Tour({ active }: { active: number }) {
       <div className="labels" aria-hidden="true">
         {STOPS.map((s, i) => (
           <div key={s.poi} className="lbl" data-poi={s.poi}>
-            <b>{CLUES[i].n}</b> {CLUES[i].place}
+            <b>{clueNumber(i)}</b> {t.clues[i].place}
           </div>
         ))}
       </div>
@@ -215,15 +192,14 @@ function Tour({ active }: { active: number }) {
   );
 }
 
-const MANIFESTO =
-  'В Казахстане только 36 из 100 пятнадцатилетних читают на базовом уровне. Это не лень. Их просто никто не учил читать как следователь: искать факт, сверять источники, доказывать.';
-
 function Why() {
+  const lang = useLocale();
+  const t = content[lang];
   return (
     <section className="why paper" id="why">
-      <span className="eyebrow">Зачем это нужно</span>
+      <span className="eyebrow">{t.purpose}</span>
       <p className="mf" data-words>
-        {MANIFESTO.split(' ').map((w, i) => (
+        {t.manifesto.split(' ').map((w, i) => (
           <span key={i} className={'mf-w' + (/36|100/.test(w) ? ' mf-w--red' : '')}>
             {w}{' '}
           </span>
@@ -233,41 +209,37 @@ function Why() {
         <div className="num">
           <div className="num-v"><span data-count="36">0</span>%</div>
           <div className="num-bar"><i style={{ ['--w' as string]: '36%' }} /></div>
-          <div className="num-l">Казахстан</div>
+          <div className="num-l">{t.country}</div>
         </div>
         <div className="num num--muted">
           <div className="num-v"><span data-count="69">0</span>%</div>
           <div className="num-bar"><i style={{ ['--w' as string]: '69%' }} /></div>
-          <div className="num-l">в среднем по ОЭСР</div>
+          <div className="num-l">{t.average}</div>
         </div>
       </div>
-      <p className="src">PISA 2025, чтение: доля учеников на уровне 2 и выше.</p>
+      <p className="src">{t.source}</p>
     </section>
   );
 }
 
-const STEPS = [
-  { k: 'Глаз', h: 'Найди факт', p: 'Время, сумма, номер рейса. Ответ стоит прямо в документе, если читать, а не пробегать глазами.', img: '/img3/timetable.webp' },
-  { k: 'Ум', h: 'Сравни документы', p: 'Квитанция говорит одно, журнал вахты другое. Нестыковка и есть зацепка.', img: '/img3/receipt.webp' },
-  { k: 'Чутьё', h: 'Докажи версию', p: 'Выбери виновного и приложи минимум два документа. Угаданный ответ без доказательств не засчитывается.', img: '/img3/ledger.webp' },
-];
-
 function How() {
+  const lang = useLocale();
+  const t = content[lang];
   return (
     <section className="how paper paper--2" id="how">
       <div className="how-head">
-        <span className="eyebrow">Как играть</span>
+        <span className="eyebrow">{t.how}</span>
         <h2 className="h2">
-          Три навыка.
+          {t.three}
           <br />
-          <em>Ноль угадываний.</em>
+          <em>{t.noGuess}</em>
         </h2>
       </div>
       <div className="steps">
-        {STEPS.map((s, i) => (
-          <article className="step" key={s.k}>
+        {t.steps.map((s, i) => (
+          <article className="step" key={i}>
             <div className="step-img">
-              <img src={s.img} alt="" loading="lazy" width={450} height={450} />
+              <img src={illustrations[i]} alt="" loading="lazy" width={450} height={450} />
             </div>
             <div className="step-n">0{i + 1}</div>
             <div className="step-k"><SkillIcon kind={skills[i]} /> «{s.k}»</div>
@@ -282,33 +254,29 @@ function How() {
 }
 
 function Teacher() {
-  const bars = [
-    { k: 'Глаз', v: 82, note: 'находят факты' },
-    { k: 'Ум', v: 54, note: 'путают источники' },
-    { k: 'Чутьё', v: 38, note: 'не доказывают' },
-  ];
+  const lang = useLocale();
+  const t = content[lang];
+  const bars = [82, 54, 38].map((v, i) => ({ k: t.steps[i].k, v, note: t.notes[i] }));
   return (
     <section className="teacher" id="teacher">
       <div className="t-copy">
-        <span className="eyebrow eyebrow--light">Учителю</span>
+        <span className="eyebrow eyebrow--light">{t.teacher}</span>
         <h2 className="h2 h2--light">
-          Не балл,
+          {t.teacherTitle}
           <br />
-          <em>а шаг, где споткнулось чтение.</em>
+          <em>{t.teacherFocus}</em>
         </h2>
         <p>
-          Обычный тест показывает итог. Панель учителя показывает, что именно не получилось: найти факт, сопоставить источники или сделать вывод. И отдельно: «не знал слово» или «не понял смысл».
+          {t.teacherText}
         </p>
         <ul className="t-list">
-          <li>План урока ҚМЖ/КСП из дела</li>
-          <li>Режим малокомплектного класса</li>
-          <li>Русский и казахский, словарик по нажатию</li>
+          {t.features.map((item) => <li key={item}>{item}</li>)}
         </ul>
       </div>
-      <div className="t-panel" role="img" aria-label="Так выглядит панель учителя на примере класса: Глаз 82%, Ум 54%, Чутьё 38%">
+      <div className="t-panel" role="img" aria-label={[t.panel, ...bars.map(b => b.k + ' ' + b.v + '%')].join(', ')}>
         <div className="t-panel-top">
-          <span>8 «Б» · дело №1</span>
-          <span className="demo">пример</span>
+          <span>{t.class}</span>
+          <span className="demo">{t.sample}</span>
         </div>
         {bars.map((b) => (
           <div className="t-row" key={b.k}>
@@ -319,7 +287,7 @@ function Teacher() {
           </div>
         ))}
         <div className="t-tip">
-          <b>Рекомендация:</b> на следующем уроке разобрать, как сверять два документа по времени.
+          <b>{t.tip}</b> {t.advice}
         </div>
       </div>
     </section>
@@ -327,6 +295,8 @@ function Teacher() {
 }
 
 function OfflineTry() {
+  const lang = useLocale();
+  const t = content[lang];
   const [off, setOff] = useState(() => getNetMode() === 'offline');
   return (
     <div className="off-try">
@@ -339,40 +309,41 @@ function OfflineTry() {
           setOff(next === 'offline');
         }}
       >
-        {off ? 'Включить интернет обратно' : 'Проверить: выключить интернет'}
+        {off ? t.reconnect : t.disconnect}
       </button>
-      <a className="btn btn--ink" href="/game">Открыть игру{off ? ' без сети' : ''}</a>
-      <a className="btn btn--ghost-ink" href="/game?lang=kk">Ойнау қазақша</a>
-      {off && <p className="off-note">Интернет выключен для этого сайта. Откройте игру: дела, документы и прогресс работают так же. Для полной проверки включите авиарежим.</p>}
+      <a className="btn btn--ink" href={withLocale('/game', lang)}>{off ? t.openOffline : t.open}</a>
+      {off && <p className="off-note">{t.offlineNote}</p>}
     </div>
   );
 }
 
 function Offline() {
+  const lang = useLocale();
+  const t = content[lang];
   const [sw, setSw] = useState<'wait' | 'yes' | 'no'>('wait');
   useEffect(() => {
     if (!('serviceWorker' in navigator)) { setSw('no'); return; }
-    const t = setTimeout(() => setSw((s) => (s === 'wait' ? 'no' : s)), 6000);
+    const timeout = setTimeout(() => setSw((s) => (s === 'wait' ? 'no' : s)), 6000);
     navigator.serviceWorker.ready.then(() => setSw('yes')).catch(() => setSw('no'));
-    return () => clearTimeout(t);
+    return () => clearTimeout(timeout);
   }, []);
   return (
     <section className="offline paper">
-      <div className="off-big" aria-hidden="true">0&nbsp;КБ/с</div>
+      <div className="off-big" aria-hidden="true">0&nbsp;{t.unit}</div>
       <div className="off-copy">
-        <span className="eyebrow">Без интернета</span>
+        <span className="eyebrow">{t.offline}</span>
         <h2 className="h2">
-          Один раз открыли.
+          {t.once}
           <br />
-          <em>Дальше аул живёт в телефоне.</em>
+          <em>{t.then}</em>
         </h2>
         <p>
-          В сельской школе связь бывает не каждый день. Игра, документы и прогресс сохраняются на устройстве, без регистрации и без базы данных.
+          {t.offlineText}
         </p>
         <OfflineTry />
         <div className={'off-status off-status--' + sw}>
           <i />
-          {sw === 'yes' ? 'Этот сайт уже сохранён для офлайна' : sw === 'no' ? 'Офлайн включится после первой загрузки' : 'Сохраняем для офлайна…'}
+          {t.status[sw]}
         </div>
       </div>
     </section>
@@ -466,21 +437,21 @@ function SewnThread() {
 }
 
 function Finale() {
+  const lang = useLocale();
+  const t = content[lang];
   return (
     <section className="finale">
-      <p className="eyebrow eyebrow--light">Конверт всё ещё не найден</p>
-      <a className="finale-cta" href="/game">
-        <span>Открыть</span>
-        <span>
-          <em>дело</em> №1
-        </span>
+      <p className="eyebrow eyebrow--light">{t.mystery}</p>
+      <a className="finale-cta" href={withLocale('/game', lang)}>
+        <span>{t.finaleFirst}</span>
+        <span><em>{t.finaleLast}</em></span>
       </a>
       <footer className="ft">
-        <div>Команда shreders · Órleu Hack 2026</div>
+        <div>{t.team} · Órleu Hack 2026</div>
         <div className="ft-links">
-          <a href="/game">Игра</a>
-          <a href="/roadmap">Дорожная карта</a>
-          <a href="/game?b04=1" title="Для самых внимательных">Б-04</a>
+          <a href={withLocale('/game', lang)}>{t.game}</a>
+          <a href={withLocale('/roadmap', lang)}>{t.roadmap}</a>
+          <a href={withLocale('/game?b04=1', lang)} title={t.secret}>Б-04</a>
         </div>
       </footer>
     </section>
@@ -488,12 +459,22 @@ function Finale() {
 }
 
 export default function App() {
+  const lang = useLocale();
+  const t = content[lang];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<AulScene | null>(null);
   const [active, setActive] = useState(-1);
   const [pct, setPct] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [gl] = useState(() => hasWebGL() && !reduced() && !lightMode());
+
+  useEffect(() => {
+    document.title = t.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', t.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', t.description);
+    ScrollTrigger.refresh();
+  }, [t]);
 
   // smooth scroll
   useEffect(() => {
@@ -576,7 +557,7 @@ export default function App() {
   // scroll choreography
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      const n = CLUES.length;
+      const n = STOPS.length;
       ScrollTrigger.create({
         id: 'village-tour',
         trigger: '.tour',
@@ -644,7 +625,7 @@ export default function App() {
       gsap.from('.finale-cta span', { yPercent: 110, duration: 1.2, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.finale', start: 'top 70%', once: true } });
     });
     return () => ctx.revert();
-  }, []);
+  }, [lang]);
 
   // hero entrance after preloader
   useEffect(() => {
@@ -657,7 +638,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#main">К содержанию</a>
+      <a className="skip" href="#main">{t.skip}</a>
       <Preloader pct={pct} done={loaded} />
       <div className="stage" aria-hidden="true">
         {gl ? <canvas ref={canvasRef} className="stage-gl" /> : null}

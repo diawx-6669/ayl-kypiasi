@@ -1,7 +1,10 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { SiteBar, NetBanner } from '../shared/SiteBar';
 import { useCountUp } from '../site/lib/hooks';
-import { IDEAS, SECTIONS, STATUS_LABEL, type Section, type Status } from './ideas';
+import { IDEAS, SECTIONS, type Section, type Status } from './ideas';
+import { LanguageSelector, useLocale, withLocale } from '../shared/locale';
+import { roadmapLabels } from './labels';
+import { localizeIdeas } from './translations';
 import './roadmap.css';
 
 type SecFilter = Section | 'all';
@@ -55,6 +58,14 @@ function HeroRoad() {
 }
 
 export default function Roadmap() {
+  const lang = useLocale();
+  const t = roadmapLabels[lang];
+  const ideas = useMemo(() => localizeIdeas(lang), [lang]);
+  const sectionLabel = (s: typeof SECTIONS[number]) => lang === 'ru' ? s.label : s[lang];
+  useEffect(() => {
+    document.title = t.title + ' · Ауыл құпиясы';
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.description);
+  }, [t]);
   const [sec, setSec] = useState<SecFilter>('all');
   const [st, setSt] = useState<StFilter>('all');
   const [q, setQ] = useState('');
@@ -67,8 +78,8 @@ export default function Roadmap() {
     return { total: IDEAS.length, live, next, future, fresh };
   }, []);
 
-  const matchQ = (t: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
-  const bySec = (s: SecFilter) => IDEAS.filter((i) => (s === 'all' || i.section === s));
+  const matchQ = (text: string) => !q.trim() || text.toLowerCase().includes(q.trim().toLowerCase());
+  const bySec = (s: SecFilter) => ideas.filter((i) => (s === 'all' || i.section === s));
   const bySt = (list: typeof IDEAS, s: StFilter) =>
     list.filter((i) => (s === 'all' ? true : s === 'new' ? i.isNew : i.status === s));
 
@@ -83,25 +94,24 @@ export default function Roadmap() {
 
   return (
     <>
-      <a className="skip-link" href="#board">К идеям</a>
-      <SiteBar current="roadmap" />
+      <a className="skip-link" href="#board">{t.skip}</a>
+      <SiteBar current="roadmap" extra={<LanguageSelector compact />} />
       <main className="rm">
         <header className="rm-hero sec--night">
           <div className="rm-stars" aria-hidden="true" />
           <HeroRoad />
           <div className="wrap rm-hero-inner">
-            <span className="eyebrow">Дорожная карта · Жол картасы</span>
+            <span className="eyebrow">{t.title}</span>
             <h1 className="h1 rm-title">
-              Куда идёт <em>аул</em>
+              {t.first} <em>{t.second}</em>
             </h1>
             <p className="lede">
-              {counts.total} идей развития для учеников, учителей, родителей, школ и акиматов. Честные метки: что уже
-              работает в этой сборке, что следующий шаг, а что пока мечта.
+              {counts.total} {t.intro}
             </p>
             <dl className="rm-stats">
-              <div><dt>идей</dt><dd className="mono">{cTotal}</dd></div>
-              <div><dt>уже работает</dt><dd className="mono rm-c-live">{cLive}</dd></div>
-              <div><dt>новых идей</dt><dd className="mono rm-c-new">{cFresh}</dd></div>
+              <div><dt>{t.ideas}</dt><dd className="mono">{cTotal}</dd></div>
+              <div><dt>{t.current}</dt><dd className="mono rm-c-live">{cLive}</dd></div>
+              <div><dt>{t.fresh}</dt><dd className="mono rm-c-new">{cFresh}</dd></div>
             </dl>
           </div>
         </header>
@@ -109,30 +119,30 @@ export default function Roadmap() {
         <section id="board" className="rm-board sec--paper">
           <div className="rm-filters">
             <div className="wrap rm-filters-inner">
-              <div className="rm-row" role="group" aria-label="Раздел">
+              <div className="rm-row" role="group" aria-label={t.section}>
                 <button type="button" className={`rm-chip ${sec === 'all' ? 'is-on' : ''}`} aria-pressed={sec === 'all'} onClick={() => setSec('all')}>
-                  Все <span className="rm-n">{bySt(bySec('all'), st).length}</span>
+                  {t.all} <span className="rm-n">{bySt(bySec('all'), st).length}</span>
                 </button>
                 {SECTIONS.map((s) => (
                   <button key={s.id} type="button" className={`rm-chip ${sec === s.id ? 'is-on' : ''}`} aria-pressed={sec === s.id} onClick={() => setSec(s.id)}>
-                    <SecIcon s={s.id} /> {s.label} <span className="rm-n">{bySt(bySec(s.id), st).length}</span>
+                    <SecIcon s={s.id} /> {sectionLabel(s)} <span className="rm-n">{bySt(bySec(s.id), st).length}</span>
                   </button>
                 ))}
               </div>
               <div className="rm-row rm-row--2">
-                <div className="rm-status" role="group" aria-label="Статус">
+                <div className="rm-status" role="group" aria-label={t.status}>
                   {(['all', 'live', 'next', 'future', 'new'] as StFilter[]).map((s) => (
                     <button key={s} type="button" className={`rm-st rm-st--${s} ${st === s ? 'is-on' : ''}`} aria-pressed={st === s} onClick={() => setSt(s)}>
                       <i aria-hidden="true" />
-                      {s === 'all' ? 'любой статус' : s === 'new' ? 'только новые' : STATUS_LABEL[s]}
+                      {t.stages[s]}
                       <span className="rm-n">{bySt(bySec(sec), s).length}</span>
                     </button>
                   ))}
                 </div>
                 <label className="rm-search">
                   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M13 13l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-                  <span className="sr-only">Поиск по идеям</span>
-                  <input type="search" placeholder="Поиск: SMS, PISA, офлайн…" value={q} onChange={(e) => setQ(e.target.value)} />
+                  <span className="sr-only">{t.search}</span>
+                  <input type="search" placeholder={t.hint} value={q} onChange={(e) => setQ(e.target.value)} />
                 </label>
               </div>
             </div>
@@ -140,12 +150,12 @@ export default function Roadmap() {
 
           <div className="wrap">
             <p className="rm-count" aria-live="polite">
-              Показано <b>{visible.length}</b> из {counts.total}
+              {t.shown}: <b>{visible.length}</b> / {counts.total}
             </p>
             {visible.length === 0 ? (
               <div className="rm-empty">
-                <p>Ничего не нашлось. Даже Марал апай разводит руками.</p>
-                <button type="button" className="btn btn-sm" onClick={reset}>Сбросить фильтры</button>
+                <p>{t.empty}</p>
+                <button type="button" className="btn btn-sm" onClick={reset}>{t.reset}</button>
               </div>
             ) : (
               <ul className="rm-grid" key={filterKey}>
@@ -154,16 +164,16 @@ export default function Roadmap() {
                   return (
                     <li key={i.id} className={`rm-card rm-card--${i.status}`} style={{ ['--n' as string]: Math.min(n, 14) }}>
                       <div className="rm-card-top">
-                        <span className="rm-sec"><SecIcon s={i.section} /> {s.label}</span>
-                        {i.isNew && <span className="rm-new">новое</span>}
+                        <span className="rm-sec"><SecIcon s={i.section} /> {sectionLabel(s)}</span>
+                        {i.isNew && <span className="rm-new">{t.badge}</span>}
                       </div>
                       <h3 className="rm-card-title">{i.title}</h3>
                       <p className="rm-card-text">{i.text}</p>
                       <div className="rm-card-foot">
-                        <span className={`chip chip--${i.status}`}>{STATUS_LABEL[i.status]}</span>
+                        <span className={`chip chip--${i.status}`}>{t.stages[i.status]}</span>
                         {i.link && i.status === 'live' && (
-                          <a className="rm-see" href={i.link}>
-                            посмотреть
+                          <a className="rm-see" href={withLocale(i.link, lang)}>
+                            {t.view}
                             <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           </a>
                         )}
@@ -175,19 +185,17 @@ export default function Roadmap() {
             )}
 
             <aside className="rm-honest">
-              <b>Как читать метки.</b> «Уже работает» — можно открыть и потрогать в этой сборке (часть — в виде демо с
-              условными данными, это отмечено в карточке). «Следующий шаг» — понятно, как делать, и не требует новых
-              серверов. «Будущее» — нужна команда, партнёры или исследования.
+              <b>{t.about}</b> {t.explanation}
             </aside>
           </div>
         </section>
 
         <section className="rm-cta sec--night">
           <div className="wrap rm-cta-inner">
-            <h2 className="h2">Лучшая идея — <em>раскрыть первое дело</em></h2>
+            <h2 className="h2">{t.cta} <em>{t.action}</em></h2>
             <div className="rm-cta-btns">
-              <a className="btn btn-primary btn-lg" href="/game">Играть</a>
-              <a className="btn btn-ghost btn-lg rm-ghost" href="/">На главную</a>
+              <a className="btn btn-primary btn-lg" href={withLocale('/game', lang)}>{t.play}</a>
+              <a className="btn btn-ghost btn-lg rm-ghost" href={withLocale('/', lang)}>{t.home}</a>
             </div>
           </div>
         </section>

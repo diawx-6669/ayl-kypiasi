@@ -1,3 +1,5 @@
+import { say } from './data/copy';
+import { useLocale } from '../shared/locale';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import type {
@@ -5,11 +7,10 @@ import type {
   AppScreen,
   CaseData,
   CaseProgressState,
-  Language,
   PlayerSaveData,
   SkillType,
 } from './types/game';
-import { SEASON_CASES } from './data/cases';
+import { localizedCases } from './data/localizedCases';
 import {
   createEmptyGlossaryStats,
   createInitialCaseProgress,
@@ -30,25 +31,35 @@ import { ResetModal } from './components/ResetModal';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { TapFeedbackLayer } from './components/TapFeedbackLayer';
 import { playClick, syncHowlerMute } from './utils/soundFx';
-import { SiteBar, NetBanner } from '../shared/SiteBar';
+import { NetBanner } from '../shared/SiteBar';
+import { build, finishLead, makeSandbox, readVillage } from './engine/village';
+import { FieldDialog } from './components/FieldDialog';
 import { SecretB04 } from './components/SecretB04';
 
 /** A fresh (mid-level) hint for a returning cold case, based on where the student stopped. */
 export function coldCaseHint(c: CaseData, stage: string): string {
-  if (stage === 'accusation') return `Подсказка: ${c.accusation.hints[1]}`;
+  if (stage === 'accusation') return say("Подсказка: {0}", c.accusation.hints[1]);
   if (stage === 'comparison' || stage === 'suspects' || stage === 'theory')
-    return `Подсказка: ${c.comparisonChallenge.hints[1]}`;
-  return `Подсказка: ${c.factChallenge.hints[1]}`;
+    return say("Подсказка: {0}", c.comparisonChallenge.hints[1]);
+  return say("Подсказка: {0}", c.factChallenge.hints[1]);
 }
 
 export default function App() {
-  const [saveData, setSaveData] = useState<PlayerSaveData>(() => {
-    const d = loadSaveData();
-    // /game?lang=kk or ?lang=ru — open straight in that language (used by the site and the demo)
-    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lang') : null;
-    return q === 'kk' || q === 'ru' ? { ...d, language: q } : d;
-  });
+  const language = useLocale();
+  const SEASON_CASES = localizedCases(language);
+  const [player, setPlayer] = useState<PlayerSaveData>(() => ({ ...loadSaveData(), language }));
+  useEffect(() => {
+    document.title = ({kk:'Ойнау',ru:'Играть',en:'Play'})[language] + ' · Ауыл құпиясы';
+  }, [language]);
 
+  // Only player is persisted. A sandbox is a new, isolated playthrough in memory.
+  const [sandbox,setSandbox] = useState<PlayerSaveData | null>(null);
+  const demo = sandbox !== null;
+  const profile = sandbox ?? player;
+  const saveData = profile.language === language ? profile : { ...profile, language };
+  const setSaveData = demo ? setSandbox : setPlayer;
+  const [askDemo,setAskDemo]=useState(false);
+  const kk = saveData.language === 'kk';
   const isAutostart =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('autostart') === '1';
@@ -66,9 +77,11 @@ export default function App() {
       secretB04: { solved: false, answerId: null, ...(prev.secretB04 || {}), unlocked: true },
     }));
     setSecretOpen(true);
-  }, []);
+  }, [setSaveData]);
+  const deepLinkChecked = useRef(false);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('b04') === '1') unlockSecret();
+    if (!deepLinkChecked.current && new URLSearchParams(window.location.search).get('b04') === '1') unlockSecret();
+    deepLinkChecked.current = true;
   }, [unlockSecret]);
   const handleSecretTap = () => {
     secretTapsRef.current += 1;
@@ -77,7 +90,7 @@ export default function App() {
       unlockSecret();
     } else {
       setAgentState({
-        message: secretTapsRef.current === 1 ? 'Хм… «Б-04». Странный код, правда?' : 'Ещё раз — и, кажется, что-то откроется…',
+        message: secretTapsRef.current === 1 ? say("Хм… «Б-04». Странный код, правда?") : say("Ещё раз — и, кажется, что-то откроется…"),
         mood: 'thinking',
       });
     }
@@ -93,11 +106,24 @@ export default function App() {
     mood: 'guiding',
   });
 
-  // Persist save data offline on every state update & sync Howler mute
+  useEffect(()=>{ persistSaveData(player); },[player]);
   useEffect(() => {
-    persistSaveData(saveData);
-    syncHowlerMute(saveData.soundMuted);
-  }, [saveData]);
+    if (!demo && player.language !== language) setPlayer(prev => ({ ...prev, language }));
+    setAgentState({ message: activeCase.maralNarrationByStage[activeProgress.stage], mood:'guiding' });
+  }, [language, demo]);
+  useEffect(()=>{ syncHowlerMute(saveData.soundMuted); },[saveData.soundMuted]);
+  useEffect(()=>{
+    document.documentElement.lang = saveData.language;
+  },[saveData.language]);
+  useEffect(()=>{
+    const key = (e:KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (resetModalOpen) setResetModalOpen(false);
+      if (howToPlayOpen) setHowToPlayOpen(false);
+    };
+    document.addEventListener('keydown',key);
+    return ()=>document.removeEventListener('keydown',key);
+  },[resetModalOpen,howToPlayOpen]);
 
   // Sync body state attribute for Game Shell discipline
   useEffect(() => {
@@ -107,7 +133,8 @@ export default function App() {
 
   // Feature 11: cold cases — leaving an unsolved case after ≥2 mistakes «freezes» it
   const freezeIfNeeded = useCallback((caseId: string) => {
-    setSaveData((prev) => {
+    if (demo) return;
+    setPlayer((prev) => {
       const prog = prev.caseProgress[caseId];
       if (!prog || prev.completedCases.includes(caseId) || prog.mistakesCount < 2) return prev;
       if (prev.coldCases?.[caseId]) return prev;
@@ -119,7 +146,7 @@ export default function App() {
         },
       };
     });
-  }, []);
+  }, [demo]);
   const prevScreenRef = useRef<AppScreen>(screen);
   const activeCaseIdRef = useRef<string>(saveData.currentCaseId);
   useEffect(() => {
@@ -132,13 +159,24 @@ export default function App() {
     activeCaseIdRef.current = saveData.currentCaseId;
   }, [saveData.currentCaseId]);
 
+  const switchProfile = (next: boolean, destination: AppScreen='map') => {
+    // Do not freeze a case or write statistics in the other profile while switching.
+    prevScreenRef.current = destination;
+    secretTapsRef.current = 0;
+    setSecretOpen(false);
+    setAskDemo(false);
+    setSandbox(next ? makeSandbox(player) : null);
+    setScreen(destination);
+  };
+  const toggleDemo = () => demo ? switchProfile(false) : setAskDemo(true);
+
   const handleStartGame = useCallback(
-    (playerName: string) => {
+    (playerName: string, map = false) => {
       setSaveData((prev) => ({
         ...prev,
         playerName,
       }));
-      setScreen('investigation');
+      setScreen(map ? 'map' : 'investigation');
       const currentCase =
         SEASON_CASES.find((c) => c.id === saveData.currentCaseId) || SEASON_CASES[0];
       const prog =
@@ -148,7 +186,7 @@ export default function App() {
         mood: 'guiding',
       });
     },
-    [saveData.caseProgress, saveData.currentCaseId]
+    [saveData.caseProgress, saveData.currentCaseId, language]
   );
 
   const handleSelectCase = (caseId: string) => {
@@ -166,7 +204,7 @@ export default function App() {
     const cold = saveData.coldCases?.[caseId];
     setAgentState(
       cold
-        ? { message: `Холодное дело вернулось! ${coldCaseHint(targetCase, prog.stage)}`, mood: 'thinking' }
+        ? { message: say("Холодное дело вернулось! {0}", coldCaseHint(targetCase, prog.stage)), mood: 'thinking' }
         : { message: targetCase.maralNarrationByStage[prog.stage], mood: 'guiding' }
     );
     setScreen('investigation');
@@ -282,7 +320,8 @@ export default function App() {
   };
 
   const handleFullReset = () => {
-    const fresh = resetSaveData('Алихан', saveData.language);
+    if (demo) return;
+    const fresh = resetSaveData(say("Алихан"), saveData.language);
     setSaveData(fresh);
     setResetModalOpen(false);
     setAgentState({
@@ -322,6 +361,7 @@ export default function App() {
   const nextCase = SEASON_CASES[currentIdx + 1];
 
   const hasExistingProgress =
+    Object.keys(readVillage(saveData).structures).length > 0 || !!saveData.village?.leads?.length ||
     saveData.completedCases.length > 0 ||
     saveData.streakCount > 0 ||
     Object.values(saveData.caseProgress).some(
@@ -330,8 +370,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div data-screen={screen} className="h-dvh w-full overflow-hidden flex flex-col bg-[#dce7f4] text-[#18272C]">
-        <SiteBar variant="game" current="game" />
+      <div data-screen={screen} data-demo={demo} className="aq-shell h-dvh w-full overflow-hidden flex flex-col bg-[#dce7f4] text-[#18272C]">
         <TapFeedbackLayer />
         {screen === 'title' ? (
           <TitleScreen
@@ -339,16 +378,17 @@ export default function App() {
             language={saveData.language}
             hasExistingProgress={hasExistingProgress}
             soundMuted={saveData.soundMuted}
+            structures={readVillage(saveData).structures}
+            onToggleMute={()=>setPlayer(prev=>({...prev,soundMuted:!prev.soundMuted}))}
             onStart={handleStartGame}
-            onToggleLanguage={(lang: Language) =>
-              setSaveData((prev) => ({ ...prev, language: lang }))
-            }
             onOpenReset={() => setResetModalOpen(true)}
           />
         ) : (
           <>
             <GameHud
               saveData={saveData}
+              demo={demo}
+              onToggleDemo={toggleDemo}
               activeScreen={screen}
               activeCaseNumber={activeCase.number}
               onNavigate={(next) => {
@@ -356,19 +396,19 @@ export default function App() {
                 if (next === 'map') {
                   setAgentState({
                     message:
-                      'На карте видно, какие части аула мы уже восстановили. Выбери любое доступное дело!',
+                      say("На карте видно, какие части аула мы уже восстановили. Выбери любое доступное дело!"),
                     mood: 'guiding',
                   });
                 } else if (next === 'archive') {
                   setAgentState({
                     message:
-                      'В архиве удобно сравнивать документы и твои цветные выделения из разных источников.',
+                      say("В архиве удобно сравнивать документы и твои цветные выделения из разных источников."),
                     mood: 'guiding',
                   });
                 } else if (next === 'teacher') {
                   setAgentState({
                     message:
-                      'Здесь учитель видит развитие навыков «Глаз», «Ум» и «Чутьё» и педагогические подсказки.',
+                      say("Здесь учитель видит развитие навыков «Глаз», «Ум» и «Чутьё» и педагогические подсказки."),
                     mood: 'thinking',
                   });
                 } else if (next === 'investigation') {
@@ -384,12 +424,14 @@ export default function App() {
               }}
               onOpenHelp={() => setHowToPlayOpen(true)}
               onOpenReset={() => setResetModalOpen(true)}
-              onBackToTitle={() => setScreen('title')}
+              onBackToTitle={() => demo ? switchProfile(false,'title') : setScreen('title')}
             />
 
-            <main className="flex-1 min-h-0 flex flex-col relative overflow-hidden">
+            <main className="aq-play flex-1 min-h-0 flex flex-col relative overflow-hidden">
               {screen === 'investigation' && (
                 <InvestigationView
+                  key={activeCase.id}
+                  demo={demo}
                   caseData={activeCase}
                   progress={activeProgress}
                   saveData={saveData}
@@ -427,7 +469,7 @@ export default function App() {
                       },
                     }));
                     setAgentState({
-                      message: 'Дело ушло в «холодные». Вернись к нему позже — я подготовлю новую подсказку.',
+                      message: say("Дело ушло в «холодные». Вернись к нему позже — я подготовлю новую подсказку."),
                       mood: 'guiding',
                     });
                     setScreen('map');
@@ -438,6 +480,10 @@ export default function App() {
               {screen === 'map' && (
                 <VillageMap
                   saveData={saveData}
+                  demo={demo}
+                  onToggleDemo={toggleDemo}
+                  onBuild={(i,b)=>setSaveData(prev=>build(prev,i,b,demo))}
+                  onFinishLead={(lead,answer,proof)=>setSaveData(prev=>finishLead(prev,lead,answer,proof,demo))}
                   onSelectCase={handleSelectCase}
                   onOpenSecret={() => setSecretOpen(true)}
                 />
@@ -491,10 +537,10 @@ export default function App() {
                 />
               )}
 
-              {screen === 'teacher' && <TeacherDashboard saveData={saveData} />}
+              {screen === 'teacher' && <TeacherDashboard saveData={player} />}
             </main>
 
-            <Agent
+            {screen === 'investigation' && <Agent
               message={agentState.message}
               mood={agentState.mood}
               canRequestHint={
@@ -505,10 +551,14 @@ export default function App() {
               }
               soundMuted={saveData.soundMuted}
               onRequestHint={handleRequestMaralHint}
-            />
+            />}
           </>
         )}
 
+        {askDemo && <FieldDialog title={say("Режим разработчика")} tag={say("Отдельный аул")} kk={kk} close={()=>setAskDemo(false)}>
+          <p>{say("Все дома, дела, улики и награды открыты. Монеты бесконечные. Пробуй любые постройки: при выходе вернётся твой обычный аул, а изменения в этом режиме исчезнут.")}</p>
+          <button type="button" className="aq-btn aq-main" data-testid="start-developer" onClick={()=>switchProfile(true)}>{say("Включить режим")}</button>
+        </FieldDialog>}
         <ResetModal
           isOpen={resetModalOpen}
           language={saveData.language}
@@ -534,7 +584,7 @@ export default function App() {
               secretB04: { unlocked: true, solved: true, answerId },
             }));
             setAgentState({
-              message: 'Ты раскрыл тайну «Б-04»! Золотая печать теперь на карте аула.',
+              message: say("Ты раскрыл тайну «Б-04»! Золотая печать теперь на карте аула."),
               mood: 'celebrating',
             });
           }}

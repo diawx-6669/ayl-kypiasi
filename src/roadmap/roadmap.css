@@ -159,3 +159,22 @@
   .rm-chip { min-height: 38px; }
   .rm-search { min-height: 36px; }
 }
+
+/* Leave room for the language selector, even when translations run long. */
+.sb .sb-right .aq-locale { flex: none; }
+.sb .sb-nav a, .sb .sb-play { white-space: nowrap; }
+@media (max-width: 1320px) {
+  .sb .sb-nav, .sb .sb-net-wrap { display: none; }
+  .sb .sb-burger { display: grid; }
+  .sb .sb-net-wrap-m { display: block; }
+}
+@media (max-width: 740px) {
+  .sb .sb-net-wrap-m { display: none; }
+  .sb .sb-right { gap: 6px; }
+  .sb .sb-right .aq-locale > button { min-height: 32px; }
+}
+@media (max-width: 490px) {
+  .sb .sb-word { display: none; }
+  .sb .sb-right .aq-locale > button { min-width: 40px; }
+}
+.rm-card-title, .rm-card-text { overflow-wrap: anywhere; }

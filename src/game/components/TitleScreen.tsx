@@ -1,179 +1,85 @@
-import { SkillIcon } from '../../shared/SkillIcon';
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { Play, RotateCcw, Globe } from 'lucide-react';
+import { say } from '../data/copy';
+import { LanguageSelector, withLocale } from '../../shared/locale';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Map, RotateCcw } from 'lucide-react';
 import type { Language } from '../types/game';
+import type { Layout } from '../../shared/settlement';
 import { UI_TEXT } from '../data/i18n';
 import { playClick } from '../utils/soundFx';
+import { Ornament, Pulse } from './VillageMarks';
 
 interface TitleScreenProps {
   playerName: string;
   language: Language;
   hasExistingProgress: boolean;
   soundMuted: boolean;
-  onStart: (name: string) => void;
-  onToggleLanguage: (lang: Language) => void;
+  structures: Layout;
+  onStart: (name: string, map?: boolean) => void;
   onOpenReset: () => void;
+  onToggleMute: () => void;
 }
 
-export const TitleScreen: React.FC<TitleScreenProps> = ({
-  playerName,
-  language,
-  hasExistingProgress,
-  soundMuted,
-  onStart,
-  onToggleLanguage,
-  onOpenReset,
-}) => {
-  const [nameInput, setNameInput] = useState(playerName);
+export function TitleScreen({playerName, language, hasExistingProgress, soundMuted, onStart,
+  onOpenReset, onToggleMute, structures}: TitleScreenProps) {
+  const [name, setName] = useState(playerName);
   const t = UI_TEXT[language];
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag === 'input' || activeTag === 'textarea') {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          playClick(soundMuted);
-          onStart(nameInput.trim() || 'Алихан');
-        }
-        return;
-      }
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        playClick(soundMuted);
-        onStart(nameInput.trim() || 'Алихан');
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [nameInput, onStart, soundMuted]);
-
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [gl3d, setGl3d] = useState(false);
+  const kk = language === 'kk';
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+  const initial = useRef(structures);
   useEffect(() => {
     let alive = true;
-    let dispose = () => {};
-    let ok = false;
-    try {
-      const c = document.createElement('canvas');
-      ok = !!(c.getContext('webgl2') || c.getContext('webgl')) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch {
-      ok = false;
-    }
-    if (!ok) return;
-    import('../../site3/AulScene')
-      .then(async ({ AulScene }) => {
-        if (!alive || !canvasRef.current) return;
-        const s = new AulScene(canvasRef.current, { mode: 'site', thread: false });
-        s.heroShift = -0.2;
-        dispose = () => s.dispose();
-        s.start();
-        await s.load('/models/aul.glb');
-        if (alive) setGl3d(true);
-      })
-      .catch((e) => console.warn('[title 3d]', e));
-    return () => {
-      alive = false;
-      dispose();
-    };
+    let stop = () => {};
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    import('../../site3/AulScene').then(async ({ AulScene }) => {
+      if (!alive || !canvas.current) return;
+      const scene = new AulScene(canvas.current, { mode:'site', thread:false });
+      scene.heroShift = -.205;
+      stop = () => scene.dispose();
+      await scene.load('/models/aul.glb');
+      if (!alive) return;
+      scene.setBuildings(initial.current);
+      scene.start();
+      setReady(true);
+    }).catch(() => stop());
+    return () => { alive=false; stop(); };
   }, []);
 
-  const start = () => {
+  function start(map = false) {
     playClick(soundMuted);
-    onStart(nameInput.trim() || 'Алихан');
-  };
-
-  return (
-    <div className="ts3 relative flex-1 min-h-0 w-full native-scroll">
-      <img src="/img3/aul-night.webp" alt="" className={'ts3-still' + (gl3d ? ' is-hidden' : '')} aria-hidden="true" />
-      <canvas ref={canvasRef} className={'ts3-gl' + (gl3d ? ' is-on' : '')} aria-hidden="true" />
-      <div className="ts3-scrim" aria-hidden="true" />
-
-      <div className="ts3-top">
-        <div className="ts3-lang" role="group" aria-label="Язык">
-          <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-          {(['ru', 'kk'] as Language[]).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={language === l}
-              className={language === l ? 'is-on' : ''}
-              onClick={() => {
-                playClick(soundMuted);
-                onToggleLanguage(l);
-              }}
-            >
-              {l === 'ru' ? 'RU' : 'ҚАЗ'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <main className="ts3-main">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className="ts3-col">
-          <div className="ts3-meta">
-            <span className="is-red">Сезон 1</span>
-            <span>аул Көктал</span>
-            <span>7–9 класс</span>
-          </div>
-          <h1 className="ts3-title" aria-label="Ауыл құпиясы">
-            {['Ауыл', 'құпиясы'].map((w, wi) => (
-              <span key={w} aria-hidden="true">
-                {[...w].map((ch, ci) => (
-                  <i key={ci} className="ts3-ch" style={{ '--i': wi * 4 + ci } as React.CSSProperties}>{ch}</i>
-                ))}
-              </span>
-            ))}
-          </h1>
-          <p className="ts3-sub">
-            <em>Здесь побеждает не догадка, а доказательство.</em>
-          </p>
-
-          <ol className="ts3-steps">
-            <li><SkillIcon kind="eye" /><b>Глаз</b><span>найди факт в документе</span></li>
-            <li><SkillIcon kind="compare" /><b>Ум</b><span>сверь время и алиби</span></li>
-            <li><SkillIcon kind="proof" /><b>Чутьё</b><span>докажи двумя уликами</span></li>
-          </ol>
-
-          <div className="ts3-card">
-            <label htmlFor="detective-name">{t.yourNameLabel}</label>
-            <div className="ts3-row">
-              <input
-                id="detective-name"
-                type="text"
-                maxLength={24}
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Алихан"
-                autoComplete="off"
-              />
-              <motion.button type="button" data-start="true" whileTap={{ scale: 0.96 }} onClick={start} className="ts3-cta">
-                <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                <span>{hasExistingProgress ? t.continueGame : t.startGame}</span>
-              </motion.button>
-            </div>
-            {hasExistingProgress && (
-              <button
-                type="button"
-                className="ts3-reset"
-                onClick={() => {
-                  playClick(soundMuted);
-                  onOpenReset();
-                }}
-              >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Начать заново
-              </button>
-            )}
-          </div>
-        </motion.div>
-      </main>
-
-      <footer className="ts3-foot">
-        <span>{t.controlHint} · Enter — старт</span>
-        <span className="ts3-off"><i />{t.offlineBadge}</span>
-      </footer>
+    onStart(name.trim() || say("Алихан"), map);
+  }
+  return <main className="aq-landing native-scroll" lang={language}>
+    <div className={'aq-landscape' + (ready ? ' ready' : '')} aria-hidden="true">
+      <img src="/motion/koktal.svg" alt="" />
+      <canvas ref={canvas} />
     </div>
-  );
-};
+    <header className="aq-titlebar">
+      <a href={withLocale("/")} className="aq-return"><ArrowRight size={15}/>{say("На сайт")}</a>
+      <LanguageSelector/>
+      <button className="aq-round" type="button" onClick={onToggleMute} aria-label={soundMuted?(say("Включить звук")):(say("Выключить звук"))} aria-pressed={!soundMuted}><Pulse muted={soundMuted}/></button>
+    </header>
+    <section className="aq-intro">
+      <div className="aq-kicker"><Ornament/>{say("Көктал · Сезон 01")}</div>
+      <h1 aria-label="Ауыл құпиясы"><span>Ауыл</span><em>құпиясы</em>
+        <svg viewBox="0 0 370 36" aria-hidden="true">
+          <path pathLength={1} d="M4 30C89 32 199 -12 309 14Q350 25 366 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
+          <circle cx="365" cy="6" r="5" fill="currentColor"/>
+        </svg>
+      </h1>
+      <p>{say("Сверяй показания, находи улики и докажи свою версию. На награды за дела обустрой свой аул.")}</p>
+      <form onSubmit={e=>{e.preventDefault();start();}}>
+        <div className="aq-name">
+          <label htmlFor="detective-name">{t.yourNameLabel}</label>
+          <input id="detective-name" name="detective" maxLength={24} value={name} autoComplete="off" onChange={e=>setName(e.target.value)} placeholder={say("Алихан")} />
+        </div>
+        <div className="aq-starts">
+          <button className="aq-btn aq-main" data-start="true" type="submit">{hasExistingProgress?t.continueGame:t.startGame}<ArrowRight size={18}/></button>
+          <button className="aq-btn aq-ghost" data-testid="start-map" type="button" onClick={()=>start(true)}><Map size={18}/>{t.nav.map}</button>
+        </div>
+      </form>
+      {hasExistingProgress && <button className="aq-reset" type="button" onClick={onOpenReset}><RotateCcw size={14}/>{say("Начать заново")}</button>}
+    </section>
+    <footer className="aq-caption"><span>{say("Детектив о чтении")}</span><span>01 — 09</span></footer>
+  </main>;
+}

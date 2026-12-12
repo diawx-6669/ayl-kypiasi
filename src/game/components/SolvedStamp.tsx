@@ -1,3 +1,4 @@
+import { say } from '../data/copy';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
@@ -7,8 +8,8 @@ import { motion, useReducedMotion } from 'motion/react';
  * The parent applies a screen shake (see InvestigationView resolution section).
  */
 export const SolvedStamp: React.FC<{ label?: string; sub?: string }> = ({
-  label = 'РАСКРЫТО',
-  sub = 'Дело закрыто · доказано документами',
+  label = say("РАСКРЫТО"),
+  sub = say("Дело закрыто · доказано документами"),
 }) => {
   const reduce = useReducedMotion();
   const IMPACT = 0.32;

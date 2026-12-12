@@ -1,7 +1,9 @@
+import { say } from '../data/copy';
 import React, { useState } from 'react';
 import { Archive, BookmarkCheck, Highlighter } from 'lucide-react';
 import type { PlayerSaveData } from '../types/game';
-import { SEASON_CASES } from '../data/cases';
+import { localizedCases } from '../data/localizedCases';
+import { useLocale } from '../../shared/locale';
 import { DocumentViewer } from './DocumentViewer';
 import { playClick, playPageFlip } from '../utils/soundFx';
 
@@ -24,7 +26,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
   onToggleLineHighlight,
   onGlossary,
 }) => {
-  const allSeenDocs = SEASON_CASES.flatMap((c) => {
+  const allSeenDocs = localizedCases(useLocale()).flatMap((c) => {
     const prog = saveData.caseProgress[c.id];
     const opened = prog?.openedDocIds || [];
     const archived = prog?.archivedDocIds || [];
@@ -50,23 +52,15 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
     <div className="flex-1 min-h-0 w-full native-scroll">
       <div className="max-w-6xl mx-auto px-4 py-6 md:px-6 pb-28">
         <div className="mb-6">
-        <h1 className="font-display font-bold text-2xl text-[#18272C]">
-          Архив расследования
-        </h1>
-        <p className="text-sm text-[#3E5257] mt-1">
-          Здесь хранятся все изученные документы и твои цветные пометки для сравнения источников.
-        </p>
+        <h1 className="font-display font-bold text-2xl text-[#18272C]">{say("Архив расследования")} </h1>
+        <p className="text-sm text-[#3E5257] mt-1">{say("Здесь хранятся все изученные документы и твои цветные пометки для сравнения источников.")} </p>
       </div>
 
       {allSeenDocs.length === 0 ? (
         <div className="rounded-2xl bg-white border border-[#c0cfe2] p-10 text-center">
           <Archive className="w-10 h-10 text-[#7B8F95] mx-auto mb-3" aria-hidden="true" />
-          <h2 className="font-display font-bold text-lg text-[#18272C]">
-            Архив пока пуст
-          </h2>
-          <p className="text-sm text-[#3E5257] mt-1 max-w-md mx-auto">
-            Начни расследование и открой первые документы — они автоматически появятся здесь для быстрого сравнения.
-          </p>
+          <h2 className="font-display font-bold text-lg text-[#18272C]">{say("Архив пока пуст")} </h2>
+          <p className="text-sm text-[#3E5257] mt-1 max-w-md mx-auto">{say("Начни расследование и открой первые документы — они автоматически появятся здесь для быстрого сравнения.")} </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -96,7 +90,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs opacity-80 mb-1">
-                    <span>Дело {item.caseData.number}</span>
+                    <span>{say("Дело")} {item.caseData.number}</span>
                     <div className="flex items-center gap-2">
                       {highlightCount > 0 && (
                         <span className="inline-flex items-center gap-0.5">

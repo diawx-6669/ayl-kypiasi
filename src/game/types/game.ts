@@ -1,4 +1,4 @@
-export type Language = 'ru' | 'kk';
+export type Language = 'ru' | 'kk' | 'en';
 
 export type SkillType = 'eye' | 'mind' | 'intuition';
 
@@ -203,6 +203,7 @@ export interface ColdCaseInfo {
 }
 
 export interface PlayerSaveData {
+  village?: import("../../shared/settlement").Village;
   version: number;
   playerName: string;
   language: Language;

@@ -1,3 +1,4 @@
+import { say } from '../data/copy';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookA, Check, HelpCircle, X } from 'lucide-react';
@@ -12,7 +13,7 @@ export const GlossaryText: React.FC<{
   onTerm: (entry: GlossaryEntry, el: HTMLElement) => void;
   onSecret?: () => void;
 }> = ({ text, onTerm, onSecret }) => {
-  const parts = text.split(/(Б-04|[А-Яа-яЁё]+)/g);
+  const parts = text.split(/(Б-04|[А-Яа-яЁёӘәҚқӨөҢңҮүҰұІіҒғҺһ]+)/g);
   const seen = new Set<string>();
   return (
     <>
@@ -37,13 +38,13 @@ export const GlossaryText: React.FC<{
                 }
               }}
               className="font-mono-tabular font-semibold text-[#a4241c] cursor-help decoration-[#a4241c]/40 hover:underline underline-offset-2"
-              title="Странный код…"
+              title={say("Странный код…")}
             >
               {part}
             </span>
           );
         }
-        if (/^[А-Яа-яЁё]+$/.test(part)) {
+        if (/^[А-Яа-яЁёӘәҚқӨөҢңҮүҰұІіҒғҺһ]+$/.test(part)) {
           const entry = findGlossaryEntry(part);
           // underline only the first occurrence per line to keep text calm
           if (entry && !seen.has(entry.id)) {
@@ -121,7 +122,7 @@ export const GlossaryPopover: React.FC<{
         <motion.div
           ref={ref}
           role="dialog"
-          aria-label={`Словарик: ${entry.ru}`}
+          aria-label={say("Словарик: {0}", entry.ru)}
           initial={{ opacity: 0, y: pos.above ? 6 : -6, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
@@ -138,13 +139,11 @@ export const GlossaryPopover: React.FC<{
           <div>
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-amber-400">
-                <BookA className="w-3.5 h-3.5" aria-hidden="true" />
-                Словарик · ru → kk
-              </div>
+                <BookA className="w-3.5 h-3.5" aria-hidden="true" />{say("Словарик · ru → kk")} </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Закрыть словарик"
+                aria-label={say("Закрыть словарик")}
                 className="-mt-1 -mr-1 p-1 rounded-md text-white/60 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -170,12 +169,10 @@ export const GlossaryPopover: React.FC<{
             >
               {markedUnknown ? (
                 <>
-                  <Check className="w-4 h-4" aria-hidden="true" /> Отмечено — учитель увидит
-                </>
+                  <Check className="w-4 h-4" aria-hidden="true" /> {say("Отмечено — учитель увидит")} </>
               ) : (
                 <>
-                  <HelpCircle className="w-4 h-4" aria-hidden="true" /> Не знал это слово
-                </>
+                  <HelpCircle className="w-4 h-4" aria-hidden="true" /> {say("Не знал это слово")} </>
               )}
             </button>
           </div>

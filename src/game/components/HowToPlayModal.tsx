@@ -1,3 +1,4 @@
+import { say } from '../data/copy';
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookOpenCheck, FileCheck2, Highlighter, Search, X } from 'lucide-react';
@@ -17,20 +18,20 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
   const steps = [
     {
       num: '1',
-      title: 'Читай документы и отмечай факты',
-      desc: 'Переключай записки, таблицы и чеки. Нажимай на важные строчки, чтобы выделить их цветным маркером.',
+      title: say("Читай документы и отмечай факты"),
+      desc: say("Переключай записки, таблицы и чеки. Нажимай на важные строчки, чтобы выделить их цветным маркером."),
       Icon: Highlighter,
     },
     {
       num: '2',
-      title: 'Сверяй время, суммы и показания',
-      desc: 'Ответь на вопрос «Глаз» (поиск факта) и «Ум» (сопоставление нескольких источников), чтобы открыть новые улики.',
+      title: say("Сверяй время, суммы и показания"),
+      desc: say("Ответь на вопрос «Глаз» (поиск факта) и «Ум» (сопоставление нескольких источников), чтобы открыть новые улики."),
       Icon: Search,
     },
     {
       num: '3',
-      title: 'Докажи виновного документами',
-      desc: 'Одного имени недостаточно: выбери подозреваемого, минимум 2 документа-доказательства и точное объяснение.',
+      title: say("Докажи виновного документами"),
+      desc: say("Одного имени недостаточно: выбери подозреваемого, минимум 2 документа-доказательства и точное объяснение."),
       Icon: FileCheck2,
     },
   ];
@@ -63,12 +64,8 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
                   <h2
                     id="how-to-play-title"
                     className="font-display font-bold text-lg text-[#18272C]"
-                  >
-                    Как играть в «Ауыл құпиясы»
-                  </h2>
-                  <p className="text-xs text-[#4F6266]">
-                    Короткая памятка следователя
-                  </p>
+                  >{say("Как играть в «Ауыл құпиясы»")} </h2>
+                  <p className="text-xs text-[#4F6266]">{say("Короткая памятка следователя")} </p>
                 </div>
               </div>
 
@@ -78,7 +75,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
                   playClick(soundMuted);
                   onClose();
                 }}
-                aria-label="Закрыть инструкцию"
+                aria-label={say("Закрыть инструкцию")}
                 className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-[#c0cfe2] bg-white text-[#3E5257] hover:text-[#18272C] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -107,9 +104,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
               ))}
             </div>
 
-            <p className="text-xs text-[#4F6266] mb-4">
-              Совет: если пройдёшь все этапы дела без подсказок Марал апай, получишь золотую награду в раздел «Коллекция».
-            </p>
+            <p className="text-xs text-[#4F6266] mb-4">{say("Совет: если пройдёшь все этапы дела без подсказок Марал апай, получишь золотую награду в раздел «Коллекция».")} </p>
 
             <button
               type="button"
@@ -118,9 +113,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
                 onClose();
               }}
               className="w-full min-h-[48px] rounded-xl bg-[#18272C] hover:bg-[#1D3A43] text-white font-bold text-sm cursor-pointer"
-            >
-              Понятно, вернуться к делу
-            </button>
+            >{say("Понятно, вернуться к делу")} </button>
           </motion.div>
         </motion.div>
       )}

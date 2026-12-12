@@ -1,3 +1,5 @@
+import { caseText } from '../data/localizedCases';
+import { say } from '../data/copy';
 import { SkillIcon } from '../../shared/SkillIcon';
 import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -35,7 +37,6 @@ import {
 import { DocumentViewer } from './DocumentViewer';
 import {
   playClick,
-  playDocHover,
   playError,
   playPageFlip,
   playPuzzleSolved,
@@ -47,6 +48,7 @@ interface InvestigationViewProps {
   progress: CaseProgressState;
   saveData: PlayerSaveData;
   hasNextCase: boolean;
+  demo?: boolean;
   onUpdateProgress: (updater: (prev: CaseProgressState) => CaseProgressState) => void;
   onClueSolved: (skill: SkillType, xp: number) => void;
   onMistake: (skill: SkillType) => void;
@@ -64,14 +66,6 @@ interface InvestigationViewProps {
   onShelveCase?: () => void;
 }
 
-const STAGES: { id: InvestigationStage; num: string; shortLabel: string; label: string }[] = [
-  { id: 'intro', num: '1', shortLabel: 'Дело', label: '1. Дело и документы' },
-  { id: 'facts', num: '2', shortLabel: 'Факты', label: '2. Факты' },
-  { id: 'comparison', num: '3', shortLabel: 'Сверка', label: '3. Сравнение и версии' },
-  { id: 'accusation', num: '4', shortLabel: 'Докажи', label: '4. Докажи' },
-  { id: 'resolution', num: '5', shortLabel: 'Финал', label: '5. Развязка' },
-];
-
 function normalizeStage(stage: InvestigationStage): InvestigationStage {
   if (stage === 'inspection') return 'intro';
   if (stage === 'suspects' || stage === 'theory') return 'comparison';
@@ -83,6 +77,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   progress,
   saveData,
   hasNextCase,
+  demo,
   onUpdateProgress,
   onClueSolved,
   onMistake,
@@ -99,6 +94,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   coldHint,
   onShelveCase,
 }) => {
+const STAGES: { id: InvestigationStage; num: string; shortLabel: string; label: string }[] = [
+  { id: 'intro', num: '1', shortLabel: say("Дело"), label: say("1. Дело и документы") },
+  { id: 'facts', num: '2', shortLabel: say("Факты"), label: say("2. Факты") },
+  { id: 'comparison', num: '3', shortLabel: say("Сверка"), label: say("3. Сравнение и версии") },
+  { id: 'accusation', num: '4', shortLabel: say("Докажи"), label: say("4. Докажи") },
+  { id: 'resolution', num: '5', shortLabel: say("Финал"), label: say("5. Развязка") },
+];
+
   const stage = normalizeStage(progress.stage);
 
   const availableDocs = useMemo(() => {
@@ -113,12 +116,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       resolution: 3,
     };
     const currentRank = stageRank[stage];
+    if (demo) return caseData.documents;
     return caseData.documents.filter((d) => {
       const docRank =
         d.unlockStage === 'inspection' ? 1 : d.unlockStage === 'comparison' ? 2 : 3;
       return docRank <= currentRank;
     });
-  }, [caseData.documents, stage]);
+  }, [caseData.documents, stage, demo]);
 
   const [activeDocId, setActiveDocId] = useState<string>(
     availableDocs[0]?.id || caseData.documents[0].id
@@ -233,14 +237,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       onUpdateProgress((prev) => ({ ...prev, factSolved: true }));
       onClueSolved('eye', result.xpEarned);
       onAgentFeedback(
-        'Точно в цель! Навык «Глаз» вырос. Переходим к сравнению документов и версий.',
+        say("Точно в цель! Навык «Глаз» вырос. Переходим к сравнению документов и версий."),
         'celebrating'
       );
     } else {
       playError(saveData.soundMuted);
       setStageFeedback({
         type: 'hint',
-        text: `Подсказка (уровень ${result.hintLevel}/3): ${result.feedback}`,
+        text: say("Подсказка (уровень {0}/3): {1}", result.hintLevel, result.feedback),
       });
       onMistake('eye');
       onUseHint('eye');
@@ -269,14 +273,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       onUpdateProgress((prev) => ({ ...prev, comparisonSolved: true }));
       onClueSolved('mind', result.xpEarned);
       onAgentFeedback(
-        'Великолепная логика! Ты связал несколько источников — пора доказать версию.',
+        say("Великолепная логика! Ты связал несколько источников — пора доказать версию."),
         'celebrating'
       );
     } else {
       playError(saveData.soundMuted);
       setStageFeedback({
         type: 'hint',
-        text: `Подсказка (уровень ${result.hintLevel}/3): ${result.feedback}`,
+        text: say("Подсказка (уровень {0}/3): {1}", result.hintLevel, result.feedback),
       });
       onMistake('mind');
       onUseHint('mind');
@@ -316,7 +320,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       playError(saveData.soundMuted);
       setStageFeedback({
         type: 'warning',
-        text: `${result.message} Подсказка: ${result.hint || ''}`,
+        text: say("{0} Подсказка: {1}", result.message, result.hint || ''),
       });
       onMistake('intuition');
       onUseHint('intuition');
@@ -330,7 +334,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       playError(saveData.soundMuted);
       setStageFeedback({
         type: 'hint',
-        text: `${result.message} Подсказка: ${result.hint || ''}`,
+        text: say("{0} Подсказка: {1}", result.message, result.hint || ''),
       });
       onMistake('intuition');
       onUseHint('intuition');
@@ -356,7 +360,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
   const documentTools = activeDoc && (
     <div className={stage === 'intro' ? 'case-tools' : 'case-tools compact-tools'}>
       <div aria-live="polite">
-        <strong>Документы · {progress.openedDocIds.length} из {caseData.documents.length}</strong>
+        <strong>{say("Документы ·")} {progress.openedDocIds.length} {say("из")} {caseData.documents.length}</strong>
         <div className="case-meter" aria-hidden="true">
           {caseData.documents.map(doc => (
             <EvidenceSheet key={doc.id} opened={progress.openedDocIds.includes(doc.id)} />
@@ -365,12 +369,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
       </div>
       <button className="btn-ochre" type="button" onClick={() => selectDocument((unread ?? activeDoc).id)}>
         <EvidenceLens />
-        {unread ? (progress.openedDocIds.length ? 'Следующий документ' : 'Открыть первый документ') : 'Вернуться к документам'}
+        {unread ? (progress.openedDocIds.length ? say("Следующий документ") : say("Открыть первый документ")) : say("Вернуться к документам")}
         <ArrowRight size={18} />
       </button>
       {stage !== 'intro' && <button className="shelf-link" type="button" onClick={() => jumpTo(shelfRef.current)}>
-        <FileSearch size={16} /> Все документы
-      </button>}
+        <FileSearch size={16} /> {say("Все документы")} </button>}
     </div>
   );
 
@@ -387,8 +390,8 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         <img src={sceneArt.src} alt={sceneArt.alt} referrerPolicy="no-referrer" />
         <Fingerprint key={stage} />
         <div className="case-id">
-          <b>Дело №{String(caseData.number).padStart(2, '0')}</b>
-          <span>{caseData.gradeLevel} класс</span>
+          <b>{say("Дело №")}{String(caseData.number).padStart(2, '0')}</b>
+          <span>{caseData.gradeLevel} {say("класс")}</span>
           <span className="hidden sm:inline">{caseData.readingFocus}</span>
         </div>
         <h1 className="font-display">{caseData.title}</h1>
@@ -397,14 +400,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
       {/* 5-Step Zero-Scroll Stage Stepper */}
       <div
-        aria-label="Этапы расследования"
+        aria-label={say("Этапы расследования")}
         className="case-steps grid grid-cols-5 gap-1 sm:gap-1.5 mb-4"
         style={{ '--p': String(currentStageIdx / Math.max(1, STAGES.length - 1)) } as React.CSSProperties}
       >
         {STAGES.map((st, idx) => {
           const isActive = st.id === stage;
           const isReachable =
-            idx <= currentStageIdx ||
+            demo || idx <= currentStageIdx ||
             st.id === 'facts' ||
             (st.id === 'comparison' && progress.factSolved) ||
             (st.id === 'accusation' && progress.comparisonSolved);
@@ -456,10 +459,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               <Snowflake className="w-5 h-5" aria-hidden="true" />
             </span>
             <div>
-              <div className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-sky-800">
-                Холодное дело · ошибок было: {coldInfo.mistakes}
+              <div className="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-sky-800">{say("Холодное дело · ошибок было:")} {coldInfo.mistakes}
               </div>
-              <p className="text-sm font-semibold text-[#18272C] mt-0.5">Вернись к делу: {coldHint}</p>
+              <p className="text-sm font-semibold text-[#18272C] mt-0.5">{say("Вернись к делу:")} {coldHint}</p>
             </div>
           </div>
         </motion.div>
@@ -511,9 +513,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Document Shelf & Animated Document Viewer (below task on mobile, left on desktop) */}
           <div ref={shelfRef} tabIndex={-1} className="case-files lg:col-span-7 space-y-3.5 order-2 lg:max-h-[calc(100dvh-13.5rem)] lg:native-scroll">
-            <h2 className="file-heading"><FileSearch size={18} /> Документы дела <span>{availableDocs.length}</span></h2>
+            <h2 className="file-heading"><FileSearch size={18} /> {say("Документы дела")} <span>{availableDocs.length}</span></h2>
             <div
-              aria-label="Документы дела"
+              aria-label={say("Документы дела")}
               className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-stretch gap-1.5"
             >
               {availableDocs.map((doc) => {
@@ -526,7 +528,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                     type="button"
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.96 }}
-                    onMouseEnter={() => playDocHover(saveData.soundMuted)}
                     onClick={() => selectDocument(doc.id)}
                     className={`min-h-[44px] w-full lg:w-auto inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold border transition-colors cursor-pointer whitespace-normal ${
                       isActive
@@ -538,9 +539,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   >
                     <span className="leading-snug">{doc.title}</span>
                     {!isOpened && (
-                      <span className="text-[10px] font-bold text-amber-700 shrink-0">
-                        Новый
-                      </span>
+                      <span className="text-[10px] font-bold text-amber-700 shrink-0">{say("Новый")} </span>
                     )}
                   </motion.button>
                 );
@@ -551,14 +550,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               <div ref={readerRef} tabIndex={-1} className="case-reader">
                 <div className="case-controls">
                   <button type="button" onClick={() => jumpTo(taskRef.current)}>
-                    <ArrowUp size={16} /> К заданию
-                  </button>
-                  <button type="button" aria-label="Предыдущий документ" disabled={docIndex <= 0}
+                    <ArrowUp size={16} /> {say("К заданию")} </button>
+                  <button type="button" aria-label={say("Предыдущий документ")} disabled={docIndex <= 0}
                     onClick={() => selectDocument(availableDocs[docIndex - 1].id)}>
                     <ArrowLeft size={18} />
                   </button>
                   <span aria-live="polite">{docIndex + 1} / {availableDocs.length}</span>
-                  <button type="button" aria-label="Следующий документ" disabled={docIndex >= availableDocs.length - 1}
+                  <button type="button" aria-label={say("Следующий документ")} disabled={docIndex >= availableDocs.length - 1}
                     onClick={() => selectDocument(availableDocs[docIndex + 1].id)}>
                     <ArrowRight size={18} />
                   </button>
@@ -577,11 +575,9 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 />
                 <div className="case-controls case-footer mt-3">
                   <button type="button" onClick={() => jumpTo(taskRef.current)}>
-                    <ArrowUp size={16} /> К заданию
-                  </button>
+                    <ArrowUp size={16} /> {say("К заданию")} </button>
                   {unread && unread.id !== activeDoc.id && (
-                    <button type="button" onClick={() => selectDocument(unread.id)}>
-                      Ещё документ <ArrowRight size={16} />
+                    <button type="button" onClick={() => selectDocument(unread.id)}>{say("Ещё документ")} <ArrowRight size={16} />
                     </button>
                   )}
                 </div>
@@ -598,9 +594,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 className="case-brief rounded-2xl bg-white border border-[#c0cfe2] p-4 sm:p-5"
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-xs font-semibold text-amber-700">
-                    Шаг 1 из 5
-                  </span>
+                  <span className="text-xs font-semibold text-amber-700">{say("Шаг 1 из 5")} </span>
                   {onOpenHelp && (
                     <button
                       type="button"
@@ -611,12 +605,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 hover:text-amber-700 cursor-pointer whitespace-nowrap"
                     >
                       <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Как играть?</span>
+                      <span>{say("Как играть?")}</span>
                     </button>
                   )}
                 </div>
-                <h2 className="font-display font-bold text-lg text-[#18272C] mb-2">
-                  Что произошло? <Trail />
+                <h2 className="font-display font-bold text-lg text-[#18272C] mb-2">{say("Что произошло?")} <Trail />
                 </h2>
                 <p className="text-sm text-[#243F47] leading-relaxed mb-3.5">
                   {caseData.introNarration}
@@ -626,15 +619,12 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                 {caseData.previousClassTheoryRef && (
                   <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 mb-4">
-                    <p className="text-xs font-bold text-amber-900 mb-1">
-                      Связь с прошлым делом:
-                    </p>
+                    <p className="text-xs font-bold text-amber-900 mb-1">{say("Связь с прошлым делом:")} </p>
                     <p className="text-xs text-[#18272C]">
                       {caseData.previousClassTheoryRef.characterLine}
                     </p>
                     {prevClassTheory && (
-                      <p className="text-xs text-[#3E5257] mt-1">
-                        Ваша заметка: «{prevClassTheory}»
+                      <p className="text-xs text-[#3E5257] mt-1">{say("Ваша заметка: «")}{prevClassTheory}»
                       </p>
                     )}
                   </div>
@@ -646,15 +636,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   whileTap={{ scale: 0.96 }}
                   onClick={() => goToStage('facts')}
                   className="facts-link"
-                >
-                  Перейти к поиску фактов <ArrowRight size={17} />
+                >{say("Перейти к поиску фактов")} <ArrowRight size={17} />
                 </motion.button>
                 <details className="case-plan">
-                  <summary>План расследования</summary>
+                  <summary>{say("План расследования")}</summary>
                   <ol className="list-decimal pl-5 space-y-2">
-                    <li>Изучи документы и выдели важные строки маркером.</li>
-                    <li>Найди точный факт и сравни версии.</li>
-                    <li>Выбери виновного и подтверди ответ двумя документами.</li>
+                    <li>{say("Изучи документы и выдели важные строки маркером.")}</li>
+                    <li>{say("Найди точный факт и сравни версии.")}</li>
+                    <li>{say("Выбери виновного и подтверди ответ двумя документами.")}</li>
                   </ol>
                 </details>
               </motion.div>
@@ -666,15 +655,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 className="rounded-2xl bg-white border border-[#c0cfe2] p-4 sm:p-5"
               >
-                <div className="text-xs font-semibold text-sky-700 mb-1">
-                  Навык «Глаз» · Поиск точной информации
-                </div>
+                <div className="text-xs font-semibold text-sky-700 mb-1">{say("Навык «Глаз» · Поиск точной информации")} </div>
                 <h2 className="font-display font-bold text-lg text-[#18272C] mb-1">
                   {caseData.factChallenge.prompt}
                 </h2>
-                <p className="text-xs text-[#4F6266] mb-3">
-                  Выбери ответ и укажи документ, который его подтверждает.
-                </p>
+                <p className="text-xs text-[#4F6266] mb-3">{say("Выбери ответ и укажи документ, который его подтверждает.")} </p>
                 {documentTools}
 
                 <div className="space-y-2 my-4">
@@ -699,7 +684,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 </div>
 
                 <div className="mb-4">
-                  <div className="text-xs font-semibold text-[#18272C] mb-2">Где ты это прочитал? Без источника ответ не засчитывается.</div>
+                  <div className="text-xs font-semibold text-[#18272C] mb-2">{say("Где ты это прочитал? Без источника ответ не засчитывается.")}</div>
                   <div className="flex flex-wrap gap-1.5">
                     {caseData.documents.map((d) => (
                       <button
@@ -743,7 +728,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       onClick={handleCheckFact}
                       className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl btn-ochre disabled:opacity-45 text-[#0D1B22] font-bold text-sm px-4 py-3 cursor-pointer"
                     >
-                      <span>Проверить факт</span>
+                      <span>{say("Проверить факт")}</span>
                     </motion.button>
                   ) : (
                     <motion.button
@@ -753,7 +738,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       onClick={() => goToStage('comparison')}
                       className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm px-4 py-3 cursor-pointer"
                     >
-                      <span>Сравнить документы и версии</span>
+                      <span>{say("Сравнить документы и версии")}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </motion.button>
                   )}
@@ -768,15 +753,11 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   className="rounded-2xl bg-white border border-[#c0cfe2] p-4 sm:p-5"
                 >
-                  <div className="text-xs font-semibold text-teal-700 mb-1">
-                    Навык «Ум» · Сопоставление источников
-                  </div>
+                  <div className="text-xs font-semibold text-teal-700 mb-1">{say("Навык «Ум» · Сопоставление источников")} </div>
                   <h2 className="font-display font-bold text-lg text-[#18272C] mb-2">
                     {caseData.comparisonChallenge.prompt}
                   </h2>
-                  <p className="text-xs text-[#4F6266] mb-3">
-                    Сравни показания и записи в журналах.
-                  </p>
+                  <p className="text-xs text-[#4F6266] mb-3">{say("Сравни показания и записи в журналах.")} </p>
                   {documentTools}
 
                   <div className="space-y-2 my-4">
@@ -820,7 +801,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       onClick={handleCheckComparison}
                       className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-ochre disabled:opacity-45 text-[#0D1B22] font-bold text-sm px-4 py-3 cursor-pointer"
                     >
-                      <span>Проверить сопоставление</span>
+                      <span>{say("Проверить сопоставление")}</span>
                     </motion.button>
                   ) : (
                     <motion.button
@@ -830,7 +811,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                       onClick={() => goToStage('accusation')}
                       className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm px-4 py-3 cursor-pointer"
                     >
-                      <span>Перейти к доказательству</span>
+                      <span>{say("Перейти к доказательству")}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </motion.button>
                   )}
@@ -840,7 +821,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 <div className="rounded-2xl bg-[#e9f0f9] border border-[#c0cfe2] p-4 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#18272C]">
                     <UserCheck className="w-4 h-4 text-teal-700" aria-hidden="true" />
-                    <span>Подозреваемые и алиби</span>
+                    <span>{say("Подозреваемые и алиби")}</span>
                   </div>
                   <div className="space-y-2">
                     {caseData.suspects.map((s) => (
@@ -862,12 +843,10 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                             type="button"
                             onClick={() => selectDocument(s.statementDocId)}
                             className="text-teal-700 hover:text-teal-900 font-semibold cursor-pointer whitespace-nowrap"
-                          >
-                            Показание →
-                          </button>
+                          >{say("Показание →")} </button>
                         </div>
                         <p className="text-[#3E5257] leading-snug">
-                          <strong className="text-[#18272C]">Алиби:</strong> {s.alibi}
+                          <strong className="text-[#18272C]">{say("Алиби:")}</strong> {s.alibi}
                         </p>
                       </div>
                     ))}
@@ -885,21 +864,15 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 mb-1">
               <Scale className="w-4 h-4" aria-hidden="true" />
-              <span>Навык «Чутьё» · Докажи свою версию</span>
+              <span>{say("Навык «Чутьё» · Докажи свою версию")}</span>
             </div>
-            <h2 className="font-display font-bold text-xl text-[#18272C]">
-              Официальное обвинение по документам
-            </h2>
-            <p className="text-sm text-[#3E5257] mt-1">
-              Недостаточно просто угадать имя: выбери подозреваемого, минимум 2 подтверждающих документа и верное логическое объяснение.
-            </p>
+            <h2 className="font-display font-bold text-xl text-[#18272C]">{say("Официальное обвинение по документам")} </h2>
+            <p className="text-sm text-[#3E5257] mt-1">{say("Недостаточно просто угадать имя: выбери подозреваемого, минимум 2 подтверждающих документа и верное логическое объяснение.")} </p>
           </div>
 
           {/* Step A: Pick Culprit */}
           <div>
-            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">
-              1. Кто нарушил правила / скрыл правду?
-            </h3>
+            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">{say("1. Кто нарушил правила / скрыл правду?")} </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {caseData.suspects.map((s) => (
                 <motion.button
@@ -928,9 +901,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
           {/* Step B: Pick 2+ Evidence Documents */}
           <div>
-            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">
-              2. Какие документы это доказывают? (выбери от 2 источников)
-            </h3>
+            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">{say("2. Какие документы это доказывают? (выбери от 2 источников)")} </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {caseData.documents.map((doc) => {
                 const checked = progress.selectedEvidenceDocIds.includes(doc.id);
@@ -938,7 +909,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   <button
                     key={doc.id}
                     type="button"
-                    onMouseEnter={() => playDocHover(saveData.soundMuted)}
                     onClick={() => {
                       playClick(saveData.soundMuted);
                       onUpdateProgress((prev) => {
@@ -975,9 +945,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
           {/* Step C: Pick Explanation */}
           <div>
-            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">
-              3. Объясни, почему эти документы опровергают его версию:
-            </h3>
+            <h3 className="text-sm font-bold text-[#18272C] mb-2.5">{say("3. Объясни, почему эти документы опровергают его версию:")} </h3>
             <div className="space-y-2">
               {caseData.accusation.explanationOptions.map((opt) => (
                 <button
@@ -1022,7 +990,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3E5257] hover:text-[#18272C] cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" aria-hidden="true" />
-              <span>Вернуться и перечитать документы</span>
+              <span>{say("Вернуться и перечитать документы")}</span>
             </button>
             {onShelveCase && progress.mistakesCount >= 2 && !coldInfo && (
               <button
@@ -1035,7 +1003,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-800 hover:text-sky-950 cursor-pointer"
               >
                 <Snowflake className="w-4 h-4" aria-hidden="true" />
-                <span>Отложить в «холодные дела»</span>
+                <span>{say("Отложить в «холодные дела»")}</span>
               </button>
             )}
 
@@ -1048,7 +1016,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl btn-ochre text-[#0D1B22] font-bold text-sm px-6 py-3.5 shadow-sm cursor-pointer"
             >
               <FileCheck2 className="w-4 h-4" aria-hidden="true" />
-              <span>Предъявить доказательства</span>
+              <span>{say("Предъявить доказательства")}</span>
             </motion.button>
           </div>
         </section>
@@ -1064,9 +1032,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="inline-block px-3 py-1 border-2 border-emerald-700 text-emerald-800 font-mono-tabular text-xs font-bold rounded animate-stamp-pop mb-2">
-                ДЕЛО РАСКРЫТО · ОБЪЕКТ ВОССТАНОВЛЕН
-              </span>
+              <span className="inline-block px-3 py-1 border-2 border-emerald-700 text-emerald-800 font-mono-tabular text-xs font-bold rounded animate-stamp-pop mb-2">{say("ДЕЛО РАСКРЫТО · ОБЪЕКТ ВОССТАНОВЛЕН")} </span>
               <h2 className="font-display font-bold text-2xl text-[#18272C]">
                 {caseData.resolution.restoredLocationTitle}
               </h2>
@@ -1075,7 +1041,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2 text-sm font-bold text-amber-900">
                 <Award className="w-5 h-5 text-amber-600" aria-hidden="true" />
-                <span>Награда: «{caseData.resolution.earnedBadge}»</span>
+                <span>{say("Награда: «")}{caseText(caseData.resolution.earnedBadge, saveData.language)}» · {demo ? '∞' : '+150'} {say("монет за первое раскрытие")}</span>
               </div>
               {solvedWithoutHints && (
                 <div
@@ -1083,8 +1049,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-2 text-sm font-bold text-emerald-900"
                 >
                   <FileCheck2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
-                  <span>
-                    Достижение: «{solvedFlawlessly ? 'Безупречный детектив' : 'Без подсказок'}»
+                  <span>{say("Достижение: «")}{solvedFlawlessly ? say("Безупречный детектив") : say("Без подсказок")}»
                   </span>
                 </div>
               )}
@@ -1099,18 +1064,14 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl bg-[#e9f0f9] border border-[#c0cfe2] p-4">
-              <h3 className="font-display font-bold text-sm text-[#18272C] mb-2">
-                Почему твоя версия была правильной
-              </h3>
+              <h3 className="font-display font-bold text-sm text-[#18272C] mb-2">{say("Почему твоя версия была правильной")} </h3>
               <p className="text-sm text-[#2C454B] leading-relaxed">
                 {caseData.resolution.whyItMakesSense}
               </p>
             </div>
 
             <div className="rounded-xl bg-[#e9f0f9] border border-[#c0cfe2] p-4">
-              <h3 className="font-display font-bold text-sm text-[#18272C] mb-2">
-                Ключевые доказательства из текстов
-              </h3>
+              <h3 className="font-display font-bold text-sm text-[#18272C] mb-2">{say("Ключевые доказательства из текстов")} </h3>
               <ul className="space-y-1.5 text-sm text-[#2C454B]">
                 {caseData.resolution.keyCluesSummary.map((item) => (
                   <li key={item} className="flex items-start gap-1.5">
@@ -1130,23 +1091,22 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
               <span className="font-bold text-[#18272C]">
                 {solvedWithoutHints
-                  ? 'Блестяще! Ты прошёл все этапы дела без единой подсказки — достижение добавлено в «Коллекцию».'
-                  : 'Ты внимательно изучил источники и не поддался на угадывание!'}
+                  ? say("Блестяще! Ты прошёл все этапы дела без единой подсказки — достижение добавлено в «Коллекцию».")
+                  : say("Ты внимательно изучил источники и не поддался на угадывание!")}
               </span>
               <div className="flex flex-wrap items-center gap-4 font-mono-tabular text-xs font-semibold text-[#2C454B]">
-                <span>Глаз: {saveData.skills.eye}</span>
-                <span>Ум: {saveData.skills.mind}</span>
-                <span>Чутьё: {saveData.skills.intuition}</span>
-                <span>Ошибок: {progress.mistakesCount}</span>
-                <span>Подсказок: {progress.hintsCount}</span>
+                <span>{say("Глаз:")} {saveData.skills.eye}</span>
+                <span>{say("Ум:")} {saveData.skills.mind}</span>
+                <span>{say("Чутьё:")} {saveData.skills.intuition}</span>
+                <span>{say("Ошибок:")} {progress.mistakesCount}</span>
+                <span>{say("Подсказок:")} {progress.hintsCount}</span>
               </div>
             </div>
           </div>
 
           {/* Recurring Mystery Clue + Class Theory */}
           <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-3">
-            <p className="text-sm font-semibold text-amber-950">
-              Загадка сезона: {caseData.resolution.recurringMysteryClue}
+            <p className="text-sm font-semibold text-amber-950">{say("Загадка сезона:")} {caseData.resolution.recurringMysteryClue}
             </p>
             <div>
               <label
@@ -1199,7 +1159,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
               className="inline-flex items-center gap-2 rounded-xl border border-[#c0cfe2] bg-white hover:bg-[#e9f0f9] text-[#18272C] font-bold text-sm px-5 py-3 cursor-pointer"
             >
               <MapPin className="w-4 h-4" aria-hidden="true" />
-              <span>Посмотреть восстановленный аул</span>
+              <span>{say("Посмотреть восстановленный аул")}</span>
             </motion.button>
 
             {hasNextCase && (
@@ -1213,7 +1173,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                 }}
                 className="min-h-[48px] inline-flex items-center gap-2 rounded-xl btn-ochre text-[#0D1B22] font-bold text-sm px-6 py-3 cursor-pointer"
               >
-                <span>Следующее дело</span>
+                <span>{say("Следующее дело")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </motion.button>
             )}

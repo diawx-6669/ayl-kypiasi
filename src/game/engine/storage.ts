@@ -1,4 +1,4 @@
-import type { CaseProgressState, GlossaryStats, PlayerSaveData } from '../types/game';
+import type { Language, CaseProgressState, GlossaryStats, PlayerSaveData } from '../types/game';
 
 export function createEmptyGlossaryStats(): GlossaryStats {
   return { lookups: 0, unknown: {}, bySkill: { eye: 0, mind: 0, intuition: 0 }, byCase: {} };
@@ -31,7 +31,7 @@ export function createInitialCaseProgress(): CaseProgressState {
 
 export function createInitialSaveData(
   playerName = 'Алихан',
-  language: 'ru' | 'kk' = 'ru'
+  language: Language = 'kk'
 ): PlayerSaveData {
   return {
     version: 1,
@@ -81,11 +81,12 @@ export function loadSaveData(): PlayerSaveData {
     const parsed = JSON.parse(raw) as Partial<PlayerSaveData>;
     const base = createInitialSaveData(
       parsed.playerName || 'Алихан',
-      parsed.language === 'kk' ? 'kk' : 'ru'
+      parsed.language === 'ru' || parsed.language === 'en' ? parsed.language : 'kk'
     );
     const merged: PlayerSaveData = {
       ...base,
       ...parsed,
+      language: base.language,
       skills: { ...base.skills, ...(parsed.skills || {}) },
       skillStats: {
         eye: { ...base.skillStats.eye, ...(parsed.skillStats?.eye || {}) },
@@ -131,7 +132,7 @@ export function persistSaveData(data: PlayerSaveData): void {
 
 export function resetSaveData(
   playerName = 'Алихан',
-  language: 'ru' | 'kk' = 'ru'
+  language: Language = 'kk'
 ): PlayerSaveData {
   const fresh = createInitialSaveData(playerName, language);
   persistSaveData(fresh);

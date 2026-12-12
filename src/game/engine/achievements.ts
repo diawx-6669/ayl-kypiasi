@@ -1,3 +1,4 @@
+import { getLocale, type Locale as Language } from '../../shared/localeState';
 import type {
   AchievementBadge,
   CaseData,
@@ -5,7 +6,7 @@ import type {
   PlayerSaveData,
 } from '../types/game';
 
-export const ACHIEVEMENT_CATALOG: AchievementBadge[] = [
+const originalCatalog: AchievementBadge[] = [
   {
     id: 'no_hints_case',
     title: 'Без подсказок',
@@ -105,3 +106,105 @@ export function evaluateCaseCompletionBadges(
     newlyUnlocked,
   };
 }
+
+type BadgeText = Pick<AchievementBadge, 'title' | 'description' | 'criteria'>;
+
+// Use stable IDs rather than translated names so old saves retain their earned awards.
+const achievementCopy: Record<Exclude<Language, 'ru'>, Record<string, BadgeText>> = {
+  kk: {
+    "no_hints_case": {
+      title: "Кеңессіз",
+      description: "Істің барлық кезеңін Марал апайдың көмегінсіз аяқтады.",
+      criteria: "Бір істе бірде-бір кеңес алмау",
+    },
+    "flawless_case": {
+      title: "Мінсіз детектив",
+      description: "Істі бірден, қатесіз әрі кеңессіз ашты.",
+      criteria: "Бір істі қатесіз және кеңессіз аяқтау",
+    },
+    "first_proof": {
+      title: "Нақты айғақ",
+      description: "Алғашқы істегі болжамын құжаттармен дәлелдеді.",
+      criteria: "Кез келген істі айғақтармен дәлелдеп ашу",
+    },
+    "case_master_2": {
+      title: "Ауылдың ойшылы",
+      description: "Ауылдың әр жерінде кем дегенде екі істі ашты.",
+      criteria: "Осы маусымда екі түрлі істі ашу",
+    },
+    "streak_keeper": {
+      title: "Күнделікті із кесуші",
+      description: "Күн сайын ізденіп, айғақтарды сәтті тапты.",
+      criteria: "Кемінде бір күн қатарынан тапсырма орындау",
+    },
+    "Мастер фактов": {
+      title: "Дерек шебері",
+      description: "1-іс ашылды: мектептің жоғалған ақшасы қайтарылды.",
+      criteria: "1-істі аяқтау",
+    },
+    "Логик": {
+      title: "Кесте сақшысы",
+      description: "2-іс ашылды: кестенің жалған екені анықталды.",
+      criteria: "2-істі аяқтау",
+    },
+    "Разоблачитель": {
+      title: "Шындықты ашушы",
+      description: "3-іс ашылды: ауылдың бұлағы қалпына келтірілді.",
+      criteria: "3-істі аяқтау",
+    },
+  },
+  en: {
+    "no_hints_case": {
+      title: "No hints",
+      description: "Completed every stage without a hint from Ms Maral.",
+      criteria: "Finish a case without hints",
+    },
+    "flawless_case": {
+      title: "Flawless detective",
+      description: "Solved a case on the first try, without hints or mistakes.",
+      criteria: "Finish a case with no hints and no mistakes",
+    },
+    "first_proof": {
+      title: "Decisive clue",
+      description: "Proved a theory for the first time using documents.",
+      criteria: "Solve any case using evidence",
+    },
+    "case_master_2": {
+      title: "Village thinker",
+      description: "Solved at least two cases in different parts of the village.",
+      criteria: "Solve two different cases this season",
+    },
+    "streak_keeper": {
+      title: "Daily tracker",
+      description: "Found clues while keeping a daily streak.",
+      criteria: "Maintain a streak of at least one day",
+    },
+    "Мастер фактов": {
+      title: "Fact finder",
+      description: "Case 1 solved: the missing school funds were returned.",
+      criteria: "Complete Case 1",
+    },
+    "Логик": {
+      title: "Timetable keeper",
+      description: "Case 2 solved: the fake timetable was exposed.",
+      criteria: "Complete Case 2",
+    },
+    "Разоблачитель": {
+      title: "Truth seeker",
+      description: "Case 3 solved: the village spring was restored.",
+      criteria: "Complete Case 3",
+    },
+  },
+};
+
+
+function badgeCopy(badge: AchievementBadge) {
+  const lang = getLocale();
+  return lang === 'ru' ? badge : achievementCopy[lang][badge.id] ?? badge;
+}
+export const ACHIEVEMENT_CATALOG: AchievementBadge[] = originalCatalog.map(badge => ({
+  ...badge,
+  get title() {return badgeCopy(badge).title;},
+  get description() {return badgeCopy(badge).description;},
+  get criteria() {return badgeCopy(badge).criteria;},
+}));

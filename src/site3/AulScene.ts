@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { batchScenery, disposeTree, SettlementScene } from './SettlementScene';
+import type { Layout } from '../shared/settlement';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -59,7 +61,19 @@ export class AulScene {
   private mouseS = new THREE.Vector2();
   private camPos = new THREE.Vector3(18, 12, 22);
   private camLook = new THREE.Vector3(0, 0, 0);
-  private clock = new THREE.Clock();
+  private elapsed = 0;
+  private lastTick = 0;
+  private disposed = false;
+  private sceneObserver?: ResizeObserver;
+  private settlement?: SettlementScene;
+  private dragStart?: { x: number; y: number };
+  private dragged = false;
+  private readonly lowMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private cameraFlight?: { start: THREE.Vector3; look: THREE.Vector3; elapsed: number; duration: number };
+  private frameCost = 0;
+  private sampleCount = 0;
+  private baseDpr = 1;
+  private readonly projectPoint = new THREE.Vector3();
   private raf = 0;
   private small: boolean;
   readonly lite: boolean;
@@ -88,28 +102,34 @@ export class AulScene {
     this.small = Math.min(innerWidth, innerHeight) < 700;
     this.lite = isLite();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.lite, powerPreference: this.lite ? 'default' : 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.lite ? 1 : 1.75));
+    this.baseDpr = Math.min(devicePixelRatio || 1, this.lite ? 1 : 1.5);
+    this.renderer.setPixelRatio(this.baseDpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = !this.lite;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    const night = new THREE.Color('#0b1720');
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    const palette = getComputedStyle(canvas);
+    const night = new THREE.Color(palette.getPropertyValue('--night').trim() || '#0b1720');
+    const ice = new THREE.Color(palette.getPropertyValue('--ice').trim() || '#a9d4ff');
     this.scene.background = night;
-    this.scene.fog = new THREE.Fog(night, 34, 78);
+    this.scene.fog = new THREE.Fog(night, 27, 63);
 
-    const hemi = new THREE.HemisphereLight('#7f9cc8', '#2a1f18', 1.25);
+    const hemi = new THREE.HemisphereLight(ice, '#674d46', 1.62);
     this.scene.add(hemi);
-    const moon = new THREE.DirectionalLight('#b8c9ff', 2.1);
+    const moon = new THREE.DirectionalLight('#c7dbff', 2.34);
     moon.position.set(-14, 22, -10);
     moon.castShadow = !this.lite;
     moon.shadow.mapSize.set(this.small ? 1024 : 2048, this.small ? 1024 : 2048);
     const sc = moon.shadow.camera;
     sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 1; sc.far = 60;
     moon.shadow.bias = -0.0008;
-    moon.shadow.normalBias = 0.03;
+    moon.shadow.normalBias = 0.027;
+    moon.shadow.radius = 3.5;
     this.scene.add(moon);
-    const warm = new THREE.DirectionalLight('#ffb36b', 0.35);
+    const warm = new THREE.DirectionalLight('#ffc488', 0.64);
     warm.position.set(12, 6, 14);
     this.scene.add(warm);
 
@@ -124,6 +144,8 @@ export class AulScene {
       composer.addPass(new OutputPass());
       this.composer = composer;
     }
+    this.sceneObserver = new ResizeObserver(this.resize);
+    this.sceneObserver.observe(canvas);
     addEventListener('resize', this.resize);
     addEventListener('pointermove', this.onPointer, { passive: true });
     // stop drawing when the canvas is scrolled away or the tab is hidden
@@ -157,7 +179,7 @@ export class AulScene {
         void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); gl_Position = projectionMatrix*mv;
         vA = 0.35 + 0.65*abs(sin(uTime*(0.6+seed*1.4)+seed*40.0)); gl_PointSize = (1.0+seed*2.2)*uPx; }`,
       fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord-0.5); if(d>0.5) discard;
-        gl_FragColor = vec4(vec3(0.92,0.95,1.0), vA*smoothstep(0.5,0.0,d)); }`,
+        gl_FragColor = vec4(vec3(0.92,0.95,1.0), vA*(1.-smoothstep(0.,0.5,d))); }`,
     });
     this.stars = new THREE.Points(g, m);
     this.scene.add(this.stars);
@@ -183,6 +205,8 @@ export class AulScene {
   async load(url: string) {
     const gltf = await new GLTFLoader().loadAsync(url);
     const root = gltf.scene;
+    if (this.disposed) { disposeTree(root); return; }
+    root.updateMatrixWorld(true);
     const lampPositions: THREE.Vector3[] = [];
     root.traverse((o) => {
       if (o.name.startsWith('poi_')) this.pois[o.name] = o.getWorldPosition(new THREE.Vector3());
@@ -196,9 +220,12 @@ export class AulScene {
       mesh.receiveShadow = true;
       for (const m of mats) {
         m.flatShading = true;
-        if (m.name === 'window_glow') { m.emissiveIntensity = 1.7; m.toneMapped = true; }
+        if (m.name === 'window_glow') { m.emissive.set('#ffae52'); m.emissiveIntensity = 1.9; m.toneMapped = true; }
         if (m.name === 'lamp_glow') { m.emissiveIntensity = 4; lampPositions.push(mesh.getWorldPosition(new THREE.Vector3())); }
         if (m.name === 'water') { m.roughness = 0.08; m.metalness = 0.35; m.color.set('#1d4f6a'); }
+        if (m.name.startsWith('roof_')) m.roughness = .69;
+        if (m.name === 'steppe') m.color.set('#59765c');
+        if (m.name === 'steppe_dry') m.color.set('#7b8862');
         if (m.name === 'mountain' || m.name === 'snow') m.fog = true;
         m.needsUpdate = true;
       }
@@ -213,6 +240,13 @@ export class AulScene {
     }
     this.scene.add(root);
     for (const k of Object.keys(this.pois)) this.pois[k] = root.getObjectByName(k)!.getWorldPosition(new THREE.Vector3());
+    if (root.getObjectByName('terrain')) {
+      this.settlement = new SettlementScene(root, this.lite);
+      this.settlement.anchors(this.pois);
+      this.scene.add(this.settlement.group);
+    }
+    batchScenery(root);
+    this.renderer.shadowMap.needsUpdate = true;
     if (this.mode === 'site') { if (this.withThread) this.buildThread(); }
     else this.setupGame();
     this.ready = true;
@@ -269,70 +303,127 @@ export class AulScene {
     this.pins.forEach((p, i) => (p.userData.t = ts[i]));
   }
 
+  setBuildings(layout: Layout, preview: number | null = null) {
+    this.settlement?.update(layout, preview, this.lowMotion);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  private overview() {
+    const portrait = this.camera.aspect < 1;
+    const d = portrait ? Math.min(1.45, .87 / Math.max(this.camera.aspect, .45)) : 1;
+    return new THREE.Vector3(5.4, 17.9, 20.4).multiplyScalar(d);
+  }
+
   private setupGame() {
     const c = new OrbitControls(this.camera, this.canvas);
-    c.enableDamping = true;
-    c.enablePan = false;
-    c.minDistance = 9;
-    c.maxDistance = 40;
-    c.minPolarAngle = 0.35;
-    c.maxPolarAngle = 1.15;
-    c.autoRotate = true;
-    c.autoRotateSpeed = 0.5;
-    c.target.set(0, -0.5, 0);
-    const portrait = (this.canvas.clientWidth || 1) / (this.canvas.clientHeight || 1) < 0.9;
-    this.camera.position.set(portrait ? 11 : 14, portrait ? 13 : 12.5, portrait ? 15 : 18);
+    c.enableDamping = !this.lowMotion;
+    c.dampingFactor = .092;
+    c.enablePan = true;
+    c.screenSpacePanning = false;
+    c.zoomSpeed = .78;
+    c.panSpeed = .7;
+    c.rotateSpeed = .62;
+    c.minDistance = 6;
+    c.maxDistance = 43;
+    c.minPolarAngle = .26;
+    c.maxPolarAngle = 1.045;
+    c.target.set(0, .4, .3);
+    this.camera.position.copy(this.overview());
     c.update();
     this.controls = c;
-    this.canvas.addEventListener('pointerdown', () => { c.autoRotate = false; this.focusPos = null; this.focusLook = null; });
+    this.canvas.addEventListener('pointerdown', this.beginDrag);
+    this.canvas.addEventListener('wheel', this.breakFlight, { passive: true });
     this.canvas.addEventListener('click', this.onClick);
     this.canvas.addEventListener('pointermove', this.onHover);
+    this.canvas.addEventListener('pointerleave', this.leave);
   }
 
-  /** Fly the game camera to a place (or back to the overview with null). */
-  focus(poi: string | null) {
+  private breakFlight = () => {
+    this.cameraFlight = undefined;
+    this.focusPos = this.focusLook = null;
+  };
+  private beginDrag = (e: PointerEvent) => {
+    this.breakFlight();
+    this.dragged = !e.isPrimary;
+    this.dragStart = {x:e.clientX, y:e.clientY};
+  };
+  private leave = () => { this.hovered = null; };
+
+  private fly(target: THREE.Vector3, position: THREE.Vector3, duration: number) {
     if (!this.controls) return;
-    this.controls.autoRotate = false;
-    if (!poi || !this.pois[poi]) {
-      this.focusLook = new THREE.Vector3(0, -0.5, 0);
-      this.focusPos = new THREE.Vector3(14, 12.5, 18);
-      return;
-    }
-    const p = this.pois[poi];
-    const dir = new THREE.Vector3(p.x, 0, p.z).normalize();
-    if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
-    this.focusLook = p.clone();
-    this.focusPos = p.clone().add(dir.multiplyScalar(6.5)).add(new THREE.Vector3(0, 5.5, 0));
+    this.focusPos = position;
+    this.focusLook = target;
+    this.cameraFlight = {
+      start: this.camera.position.clone(), look:this.controls.target.clone(), elapsed:0,
+      duration: this.lowMotion ? 0 : duration,
+    };
   }
 
-  /** Close dive onto a place (used right before a case opens). */
+  focus(poi: string | null) {
+    const p = poi && this.pois[poi];
+    if (!p) { this.fly(new THREE.Vector3(0,.4,.3), this.overview(), .82); return; }
+    const plot = poi!.startsWith('plot_');
+    const look = p.clone().add(new THREE.Vector3(0,plot ? .48 : .45,0));
+    const dir = new THREE.Vector3(p.x*.42,0,5 + p.z*.25).normalize();
+    this.fly(look, look.clone().add(dir.multiplyScalar(plot ? 5.2 : 8.4)).add(new THREE.Vector3(0,plot ? 4.15 : 6.4,0)), .78);
+  }
+
   dive(poi: string) {
-    if (!this.controls || !this.pois[poi]) return;
     const p = this.pois[poi];
+    if (!this.controls || !p) return;
     const dir = this.camera.position.clone().sub(p).setY(0).normalize();
-    this.controls.autoRotate = false;
-    this.focusLook = p.clone();
-    this.focusPos = p.clone().add(dir.multiplyScalar(2.4)).add(new THREE.Vector3(0, 1.8, 0));
+    this.fly(p.clone(), p.clone().add(dir.multiplyScalar(4.8)).add(new THREE.Vector3(0,4.4,0)), .55);
+  }
+
+  zoom(scale: number) {
+    if (!this.controls) return;
+    const target = this.controls.target.clone();
+    const dir = this.camera.position.clone().sub(target);
+    dir.setLength(THREE.MathUtils.clamp(dir.length()*scale,6,43));
+    this.fly(target,target.clone().add(dir),.31);
+  }
+
+  private updateCamera(dt: number) {
+    const c = this.controls!;
+    const flight = this.cameraFlight;
+    if (flight && this.focusPos && this.focusLook) {
+      flight.elapsed += dt;
+      const t = flight.duration ? Math.min(1,flight.elapsed / flight.duration) : 1;
+      const factor = ease(t);
+      this.camera.position.lerpVectors(flight.start,this.focusPos,factor);
+      c.target.lerpVectors(flight.look,this.focusLook,factor);
+      if (flight.duration > .5) this.camera.position.y += Math.sin(factor*Math.PI)*1.9;
+      if (t === 1) this.breakFlight();
+    }
+    c.update(dt);
+    const x = THREE.MathUtils.clamp(c.target.x,-8.55,8.55), z = THREE.MathUtils.clamp(c.target.z,-8.5,9.1);
+    this.camera.position.x += x-c.target.x;
+    this.camera.position.z += z-c.target.z;
+    c.target.x = x;
+    c.target.z = z;
+    this.camera.position.y = Math.max(3.82,this.camera.position.y);
+    this.camera.lookAt(c.target);
+    this.camera.updateMatrixWorld();
   }
 
   /** Pushpins over case locations (game map). Colour = state. */
   setMarkers(list: Marker[]) {
-    for (const m of this.markers) this.scene.remove(m);
+    for (const m of this.markers) { this.scene.remove(m); disposeTree(m); }
     this.markers = [];
     for (const mk of list) {
       const p = this.pois[mk.poi];
       if (!p) continue;
       const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: mk.color, roughness: 0.35, emissive: mk.color, emissiveIntensity: 0.35 });
-      const head = new THREE.Mesh(new THREE.SphereGeometry(mk.locked ? 0.22 : 0.32, 18, 12), mat);
-      head.position.y = 0.3;
-      const needle = new THREE.Mesh(new THREE.ConeGeometry(0.05, 2.0, 6), new THREE.MeshStandardMaterial({ color: '#c9ccd1', metalness: 0.9, roughness: 0.25 }));
+      const mat = new THREE.MeshBasicMaterial({ color: mk.color });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(mk.locked ? 0.10 : 0.135, 18, 12), mat);
+      head.position.y = 0.0;
+      const needle = new THREE.Mesh(new THREE.ConeGeometry(0.028, .8, 6), new THREE.MeshBasicMaterial({ color: mk.color }));
       needle.rotation.x = Math.PI;
-      needle.position.y = -0.9;
+      needle.position.y = -.4;
       const hit = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
       hit.position.y = -0.2;
       g.add(head, needle, hit);
-      g.position.copy(p).add(new THREE.Vector3(0, 2.3, 0));
+      g.position.copy(p).add(new THREE.Vector3(0, mk.poi.startsWith('plot_') ? 1.47 : 1.7, 0));
       g.userData.id = mk.id;
       g.userData.locked = !!mk.locked;
       g.userData.base = g.position.y;
@@ -351,10 +442,13 @@ export class AulScene {
     return o ? (o.userData.id as string) : null;
   }
   private onClick = (e: MouseEvent) => {
+    if (this.dragged) return;
     const id = this.pick(e);
     if (id) this.onPick?.(id);
   };
   private onHover = (e: PointerEvent) => {
+    if (e.buttons && this.dragStart && Math.hypot(this.dragStart.x-e.clientX,this.dragStart.y-e.clientY)>5) this.dragged = true;
+    if (e.buttons) { this.hovered = null; return; }
     this.hovered = this.pick(e);
     this.canvas.style.cursor = this.hovered ? 'pointer' : 'grab';
   };
@@ -363,8 +457,10 @@ export class AulScene {
   project(name: string, w: number, h: number): { x: number; y: number; visible: boolean } | null {
     const p = this.pois[name];
     if (!p) return null;
-    const v = p.clone().add(new THREE.Vector3(0, 2.6, 0)).project(this.camera);
-    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, visible: v.z < 1 };
+    const v = this.projectPoint.copy(p);
+    v.y += name.startsWith('plot_') ? 1.5 : 1.75;
+    v.project(this.camera);
+    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, visible: v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.06 && Math.abs(v.y) < 1.06 };
   }
 
   private onPointer = (e: PointerEvent) => {
@@ -376,7 +472,7 @@ export class AulScene {
     const h = this.canvas.clientHeight || innerHeight;
     if (!w || !h) return;
     // mobile URL bar show/hide fires resize while scrolling; reallocating buffers then causes jank
-    if (this.lite && w === this.lastW && Math.abs(h - this.camera.aspect ** -1 * w) < 160 && this.lastW) return;
+    if (this.mode === 'site' && this.lite && w === this.lastW && Math.abs(h - this.camera.aspect ** -1 * w) < 160 && this.lastW) return;
     this.lastW = w;
     this.small = Math.min(w, h) < 700;
     this.renderer.setSize(w, h, false);
@@ -389,7 +485,7 @@ export class AulScene {
   /** Where the camera wants to be for the current scroll state. */
   private target(t: number, out: THREE.Vector3, look: THREE.Vector3) {
     const portrait = this.camera.aspect < 0.8;
-    const time = this.clock.elapsedTime;
+    const time = this.lowMotion ? 0 : this.elapsed;
     if (this.tour < 0 || !this.ready) {
       const a = 0.6 + time * 0.045;
       const r = portrait ? 34 : 27;
@@ -429,23 +525,36 @@ export class AulScene {
     const tmpPos = new THREE.Vector3();
     const tmpLook = new THREE.Vector3();
     const loop = () => {
+      if (this.disposed) return;
       this.raf = requestAnimationFrame(loop);
-      if (!this.running || !this.visible || document.hidden) { this.clock.getDelta(); return; }
+      if (!this.running || !this.visible || document.hidden) { this.lastTick = 0; return; }
       if (this.lite) {
         const now = performance.now();
         if (now - this.lastFrame < 31) return;
         this.lastFrame = now;
       }
-      const dt = Math.min(this.clock.getDelta(), 0.05);
-      const time = this.clock.elapsedTime;
-      if (this.controls) {
-        if (this.focusPos && this.focusLook) {
-          const k2 = 1 - Math.pow(0.03, dt);
-          this.camera.position.lerp(this.focusPos, k2);
-          this.controls.target.lerp(this.focusLook, k2);
-          if (this.camera.position.distanceTo(this.focusPos) < 0.05) { this.focusPos = null; this.focusLook = null; }
+      const now = performance.now();
+      const interval = this.lastTick ? now - this.lastTick : 16.66;
+      this.lastTick = now;
+      const dt = Math.min(interval/1000, 0.06);
+      this.elapsed += dt;
+      if (this.ready && !this.lite) {
+        this.frameCost += Math.min(interval, 65);
+        if (++this.sampleCount >= 90) {
+          const mean = this.frameCost / this.sampleCount;
+          const dpr = this.renderer.getPixelRatio();
+          const next = THREE.MathUtils.clamp(dpr + (mean > 23 ? -.18 : mean < 17.3 ? .08 : 0), .78, this.baseDpr);
+          if (Math.abs(next-dpr) > .05) {
+            this.renderer.setPixelRatio(next);
+            this.composer?.setPixelRatio(next);
+          }
+          this.sampleCount = this.frameCost = 0;
         }
-        this.controls.update();
+      }
+      const time = this.lowMotion ? 0 : this.elapsed;
+      this.settlement?.tick(time, this.lowMotion ? 0 : dt);
+      if (this.controls) {
+        this.updateCamera(dt);
         for (const m of this.markers) {
           const on = m.userData.id === this.hovered;
           m.position.y = m.userData.base + Math.sin(time * 2 + m.userData.base) * 0.12 + (on ? 0.3 : 0);
@@ -498,13 +607,21 @@ export class AulScene {
   }
 
   dispose() {
+    this.disposed = true;
     cancelAnimationFrame(this.raf);
+    this.sceneObserver?.disconnect();
+    this.canvas.removeEventListener('pointerdown',this.beginDrag);
+    this.canvas.removeEventListener('wheel',this.breakFlight);
+    this.canvas.removeEventListener('pointerleave',this.leave);
     this.io?.disconnect();
     removeEventListener('resize', this.resize);
     removeEventListener('pointermove', this.onPointer);
     this.controls?.dispose();
     this.canvas.removeEventListener('click', this.onClick);
     this.canvas.removeEventListener('pointermove', this.onHover);
+    this.composer?.passes.forEach(p => p.dispose());
+    this.composer?.dispose();
+    disposeTree(this.scene);
     this.renderer.dispose();
   }
 }

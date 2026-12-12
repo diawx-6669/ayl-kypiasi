@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { getNetMode, onNetChange, setNetMode, type NetMode } from './net';
+import { useLocale, withLocale } from './locale';
 import './sitebar.css';
 
 /** Brand mark: magnifier whose lens is a shanyraq (yurt crown). */
@@ -23,9 +24,39 @@ export function LogoMark({ size = 30 }: { size?: number }) {
   );
 }
 
-const NET_LABEL: Record<NetMode, string> = { online: 'Онлайн', '2g': '2G', offline: 'Офлайн' };
+const labels = {
+  kk: {
+    net: { online: 'Онлайн', '2g': '2G', offline: 'Офлайн' },
+    network: 'Желі', switchTo: 'Ауыстыру', simulation: 'Желіні сынау', turnOff: 'Желіні өшіру',
+    noInternet: 'Интернет жоқ.', noInternetText: 'Ойын, істер және мұғалім тақтасы құрылғы жадынан ашылады. Жетістіктеріңіз осында сақталады.',
+    slow: '2G режимі.', slowText: 'Беттер мен істер сақталған. Тек ЖИ куәгерінің жауабы желіден жүктеледі.',
+    restore: 'Желіні қосу', back: 'Сайтқа', home: 'Басты бет', game: 'Ойын', how: 'Ойын тәртібі',
+    teacher: 'Мұғалімге', roadmap: 'Жол картасы', sub: 'детектив ойыны', sections: 'Бөлімдер',
+    play: 'Ойнау', close: 'Мәзірді жабу', open: 'Мәзірді ашу', menu: 'Мәзір',
+  },
+  ru: {
+    net: { online: 'Онлайн', '2g': '2G', offline: 'Офлайн' },
+    network: 'Сеть', switchTo: 'Переключить на', simulation: 'Симуляция интернета', turnOff: 'Выкл. интернет',
+    noInternet: 'Интернета нет.', noInternetText: 'Игра, дела и панель учителя работают из памяти устройства. Прогресс сохраняется на нём.',
+    slow: 'Режим 2G.', slowText: 'Страницы и дела уже в кеше, загружается только ответ ИИ-свидетеля.',
+    restore: 'Вернуть сеть', back: 'На сайт', home: 'На главную', game: 'Игра', how: 'Как играть',
+    teacher: 'Учителю', roadmap: 'Дорожная карта', sub: 'тайна аула', sections: 'Разделы',
+    play: 'Играть', close: 'Закрыть меню', open: 'Открыть меню', menu: 'Меню',
+  },
+  en: {
+    net: { online: 'Online', '2g': '2G', offline: 'Offline' },
+    network: 'Network', switchTo: 'Switch to', simulation: 'Simulate a connection', turnOff: 'Go offline',
+    noInternet: 'Offline.', noInternetText: 'The game, cases and teacher dashboard use files on this device. Your progress stays here.',
+    slow: '2G mode.', slowText: 'Pages and cases are cached. Only the AI witness needs a connection.',
+    restore: 'Reconnect', back: 'Website', home: 'Home', game: 'Game', how: 'How to play',
+    teacher: 'For teachers', roadmap: 'Roadmap', sub: 'village mystery', sections: 'Sections',
+    play: 'Play', close: 'Close menu', open: 'Open menu', menu: 'Menu',
+  },
+};
 
 export function NetToggle({ compact = false }: { compact?: boolean }) {
+  const lang = useLocale();
+  const t = labels[lang];
   const [mode, setMode] = useState<NetMode>(getNetMode());
   useEffect(() => onNetChange(setMode), []);
   const order: NetMode[] = ['online', '2g', 'offline'];
@@ -36,16 +67,16 @@ export function NetToggle({ compact = false }: { compact?: boolean }) {
         type="button"
         className={`sb-net-compact is-${mode}`}
         onClick={() => setNetMode(next)}
-        aria-label={`Сеть: ${NET_LABEL[mode]}. Нажмите, чтобы переключить на ${NET_LABEL[next]}`}
-        title="Симуляция интернета: онлайн → 2G → офлайн"
+        aria-label={`${t.network}: ${t.net[mode]}. ${t.switchTo} ${t.net[next]}`}
+        title={t.simulation}
       >
         <NetIcon mode={mode} />
-        <span>{NET_LABEL[mode]}</span>
+        <span>{t.net[mode]}</span>
       </button>
     );
   }
   return (
-    <div className="sb-net" role="radiogroup" aria-label="Симуляция интернета">
+    <div className="sb-net" role="radiogroup" aria-label={t.simulation}>
       {order.map((m) => (
         <button
           key={m}
@@ -55,7 +86,7 @@ export function NetToggle({ compact = false }: { compact?: boolean }) {
           className={mode === m ? 'is-on' : ''}
           onClick={() => setNetMode(m)}
         >
-          {m === 'offline' ? 'Выкл. интернет' : NET_LABEL[m]}
+          {m === 'offline' ? t.turnOff : t.net[m]}
         </button>
       ))}
       <span className={`sb-net-pill is-${mode}`} aria-hidden="true" />
@@ -78,6 +109,8 @@ function NetIcon({ mode }: { mode: NetMode }) {
 
 /** Banner shown at the bottom while internet is (simulated) off or slow. */
 export function NetBanner() {
+  const lang = useLocale();
+  const t = labels[lang];
   const [mode, setMode] = useState<NetMode>(getNetMode());
   const [real, setReal] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   useEffect(() => {
@@ -98,17 +131,16 @@ export function NetBanner() {
       <span className="sb-banner-dot" />
       {offline ? (
         <span>
-          <b>Интернета нет</b> — игра, дела и панель учителя работают из памяти телефона. Прогресс сохраняется на
-          устройстве.
+          <b>{t.noInternet}</b> {t.noInternetText}
         </span>
       ) : (
         <span>
-          <b>Режим 2G</b> — страницы и дела уже в кеше, грузится только ИИ-свидетель.
+          <b>{t.slow}</b> {t.slowText}
         </span>
       )}
       {mode !== 'online' && (
         <button type="button" onClick={() => setNetMode('online')}>
-          Вернуть сеть
+          {t.restore}
         </button>
       )}
     </div>
@@ -125,6 +157,8 @@ interface SiteBarProps {
 }
 
 export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'night' }: SiteBarProps) {
+  const lang = useLocale();
+  const t = labels[lang];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -141,13 +175,13 @@ export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'nig
   if (variant === 'game') {
     return (
       <header className="sb sb--game" style={{ viewTransitionName: 'sitebar' }}>
-        <a className="sb-back" href="/">
+        <a className="sb-back" href={withLocale('/', lang)}>
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
             <path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span>на сайт</span>
+          <span>{t.back}</span>
         </a>
-        <a className="sb-brand" href="/" aria-label="Ауыл құпиясы — на главную">
+        <a className="sb-brand" href={withLocale('/', lang)} aria-label={`Ауыл құпиясы · ${t.home}`}>
           <LogoMark size={24} />
           <span className="sb-word">Ауыл құпиясы</span>
         </a>
@@ -160,10 +194,10 @@ export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'nig
   }
 
   const links = [
-    { href: '/game', label: 'Игра', key: 'game' },
-    { href: '/#how', label: 'Как работает', key: 'how' },
-    { href: '/#teacher', label: 'Учителю', key: 'teacher' },
-    { href: '/roadmap', label: 'Дорожная карта', key: 'roadmap' },
+    { href: '/game', label: t.game, key: 'game' },
+    { href: '/#how', label: t.how, key: 'how' },
+    { href: '/#teacher', label: t.teacher, key: 'teacher' },
+    { href: '/roadmap', label: t.roadmap, key: 'roadmap' },
   ];
 
   return (
@@ -172,15 +206,15 @@ export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'nig
         className={`sb sb--${tone} ${scrolled ? 'is-scrolled' : ''}`}
         style={{ viewTransitionName: 'sitebar' }}
       >
-        <a className="sb-brand" href="/" aria-label="Ауыл құпиясы — на главную">
+        <a className="sb-brand" href={withLocale('/', lang)} aria-label={`Ауыл құпиясы · ${t.home}`}>
           <LogoMark />
           <span className="sb-word">
-            Ауыл құпиясы<small>тайна аула</small>
+            Ауыл құпиясы<small>{t.sub}</small>
           </span>
         </a>
-        <nav className="sb-nav" aria-label="Разделы">
+        <nav className="sb-nav" aria-label={t.sections}>
           {links.map((l) => (
-            <a key={l.key} href={l.href} aria-current={current === l.key ? 'page' : undefined}>
+            <a key={l.key} href={withLocale(l.href, lang)} aria-current={current === l.key ? 'page' : undefined}>
               {l.label}
             </a>
           ))}
@@ -193,13 +227,13 @@ export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'nig
             <NetToggle compact />
           </div>
           {extra}
-          <a className="btn btn-primary btn-sm sb-play" href="/game">
-            Играть
+          <a className="btn btn-primary btn-sm sb-play" href={withLocale('/game', lang)}>
+            {t.play}
           </a>
           <button
             type="button"
             className="sb-burger"
-            aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
+            aria-label={open ? t.close : t.open}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
@@ -209,14 +243,14 @@ export function SiteBar({ current = 'home', extra, variant = 'full', tone = 'nig
         </div>
       </header>
       <div className={`sb-sheet ${open ? 'is-open' : ''}`} aria-hidden={!open} onClick={() => setOpen(false)}>
-        <nav onClick={(e) => e.stopPropagation()} aria-label="Меню">
+        <nav onClick={(e) => e.stopPropagation()} aria-label={t.menu}>
           {links.map((l, i) => (
-            <a key={l.key} href={l.href} style={{ transitionDelay: `${open ? 60 + i * 50 : 0}ms` }} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+            <a key={l.key} href={withLocale(l.href, lang)} style={{ transitionDelay: `${open ? 60 + i * 50 : 0}ms` }} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
               {l.label}
             </a>
           ))}
           <div className="sb-sheet-net">
-            <span>Симуляция интернета</span>
+            <span>{t.simulation}</span>
             <NetToggle />
           </div>
         </nav>

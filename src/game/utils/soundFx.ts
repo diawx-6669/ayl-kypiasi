@@ -50,7 +50,6 @@ function buildWavDataUri(
 
 type SfxName =
   | 'click'
-  | 'docHover'
   | 'pageFlip'
   | 'highlight'
   | 'puzzleSolved'
@@ -59,7 +58,7 @@ type SfxName =
   | 'stamp';
 
 let soundBank: Record<SfxName, Howl> | null = null;
-let lastHoverTimestamp = 0;
+
 
 function getSoundBank(): Record<SfxName, Howl> | null {
   if (typeof window === 'undefined' || typeof btoa === 'undefined') {
@@ -69,14 +68,8 @@ function getSoundBank(): Record<SfxName, Howl> | null {
 
   const clickUri = buildWavDataUri(0.055, (t, p) => {
     const env = Math.pow(1 - p, 2.2);
-    const freq = 520 - 260 * p;
+    const freq = 352 - 105 * p;
     return Math.sin(2 * Math.PI * freq * t) * 0.35 * env;
-  });
-
-  const docHoverUri = buildWavDataUri(0.05, (t, p) => {
-    const env = Math.sin(Math.PI * p) * 0.18;
-    const brush = Math.sin(2 * Math.PI * 1150 * t) * 0.45 + (Math.random() * 2 - 1) * 0.35;
-    return brush * env;
   });
 
   const pageFlipUri = buildWavDataUri(0.11, (t, p) => {
@@ -122,14 +115,13 @@ function getSoundBank(): Record<SfxName, Howl> | null {
   });
 
   soundBank = {
-    click: new Howl({ src: [clickUri], format: ['wav'], volume: 0.45 }),
-    docHover: new Howl({ src: [docHoverUri], format: ['wav'], volume: 0.3 }),
+    click: new Howl({ src: [clickUri], format: ['wav'], volume: 0.29 }),
     pageFlip: new Howl({ src: [pageFlipUri], format: ['wav'], volume: 0.42 }),
     highlight: new Howl({ src: [highlightUri], format: ['wav'], volume: 0.38 }),
-    puzzleSolved: new Howl({ src: [puzzleSolvedUri], format: ['wav'], volume: 0.55 }),
+    puzzleSolved: new Howl({ src: [puzzleSolvedUri], format: ['wav'], volume: 0.38 }),
     levelEnter: new Howl({ src: [levelEnterUri], format: ['wav'], volume: 0.5 }),
     error: new Howl({ src: [errorUri], format: ['wav'], volume: 0.42 }),
-    stamp: new Howl({ src: [stampUri], format: ['wav'], volume: 0.55 }),
+    stamp: new Howl({ src: [stampUri], format: ['wav'], volume: 0.38 }),
   };
 
   return soundBank;
@@ -156,14 +148,6 @@ export function syncHowlerMute(muted: boolean): void {
 
 export function playClick(muted: boolean): void {
   playSfx('click', muted);
-}
-
-export function playDocHover(muted: boolean): void {
-  if (muted) return;
-  const now = Date.now();
-  if (now - lastHoverTimestamp < 140) return;
-  lastHoverTimestamp = now;
-  playSfx('docHover', muted);
 }
 
 export function playPageFlip(muted: boolean): void {

@@ -1,3 +1,5 @@
+import { getLocale } from '../../shared/localeState';
+import { say } from '../data/copy';
 import type { InvestigationStage } from '../types/game';
 
 export interface SceneIllustration {
@@ -8,11 +10,11 @@ export interface SceneIllustration {
 }
 
 const PREBAKED_SCENES = {
-  title: '/img/title_aul_keyart.webp',
-  schoolHallway: '/img/scene_school_hallway.webp',
-  busStop: '/img/scene_aul_bus_stop.webp',
-  deskLedger: '/img/scene_canteen_ledger.webp',
-  springBridge: '/img/scene_aul_spring_bridge.webp',
+  title: '/motion/koktal.svg',
+  schoolHallway: '/motion/school.svg',
+  busStop: '/motion/bus.svg',
+  deskLedger: '/motion/ledger.svg',
+  springBridge: '/motion/spring.svg',
 } as const;
 
 const sceneCache = new Map<string, SceneIllustration>();
@@ -28,7 +30,7 @@ export function getStageIllustration(
   stage: InvestigationStage,
   caseTitle?: string
 ): SceneIllustration {
-  const cacheKey = `${caseId}:${stage}`;
+  const cacheKey = `${getLocale()}:${caseId}:${stage}`;
   const cached = sceneCache.get(cacheKey);
   if (cached) return cached;
 
@@ -40,8 +42,8 @@ export function getStageIllustration(
       case 'inspection':
         result = {
           src: PREBAKED_SCENES.schoolHallway,
-          alt: 'Коридор школы и открытый кабинет директора с пустым ящиком',
-          caption: 'Кабинет №102 и школьная доска объявлений после уроков',
+          alt: say("Коридор школы и открытый кабинет директора с пустым ящиком"),
+          caption: say("Кабинет №102 и школьная доска объявлений после уроков"),
           moodColor: '#D97706',
         };
         break;
@@ -49,8 +51,8 @@ export function getStageIllustration(
       case 'comparison':
         result = {
           src: PREBAKED_SCENES.busStop,
-          alt: 'Автобусная остановка у школьных ворот с расписанием и оброненным чеком',
-          caption: 'Утренняя остановка маршрута №12 у ворот школы',
+          alt: say("Автобусная остановка у школьных ворот с расписанием и оброненным чеком"),
+          caption: say("Утренняя остановка маршрута №12 у ворот школы"),
           moodColor: '#0F766E',
         };
         break;
@@ -59,16 +61,16 @@ export function getStageIllustration(
       case 'accusation':
         result = {
           src: PREBAKED_SCENES.deskLedger,
-          alt: 'Стол следователя в библиотеке с журналами, чеками и лупой',
-          caption: 'Рабочий стол в библиотеке: время сверять улики',
+          alt: say("Стол следователя в библиотеке с журналами, чеками и лупой"),
+          caption: say("Рабочий стол в библиотеке: время сверять улики"),
           moodColor: '#B45309',
         };
         break;
       case 'resolution':
         result = {
           src: PREBAKED_SCENES.title,
-          alt: 'Вечерняя школа аула Көктал с тёплым светом в окнах',
-          caption: 'Деньги возвращены — спортзал школы будет отремонтирован!',
+          alt: say("Вечерняя школа аула Көктал с тёплым светом в окнах"),
+          caption: say("Деньги возвращены — спортзал школы будет отремонтирован!"),
           moodColor: '#059669',
         };
         break;
@@ -79,8 +81,8 @@ export function getStageIllustration(
       case 'inspection':
         result = {
           src: PREBAKED_SCENES.springBridge,
-          alt: 'Деревянный мост в ауле на закате',
-          caption: 'Стенд с расписанием возле деревянного моста',
+          alt: say("Деревянный мост в ауле на закате"),
+          caption: say("Стенд с расписанием возле деревянного моста"),
           moodColor: '#0F766E',
         };
         break;
@@ -88,24 +90,24 @@ export function getStageIllustration(
       case 'comparison':
         result = {
           src: PREBAKED_SCENES.busStop,
-          alt: 'Остановка и дорожный график аула',
-          caption: 'Сверяем время выезда и журнал печати',
+          alt: say("Остановка и дорожный график аула"),
+          caption: say("Сверяем время выезда и журнал печати"),
           moodColor: '#2563EB',
         };
         break;
       case 'resolution':
         result = {
           src: PREBAKED_SCENES.springBridge,
-          alt: 'Восстановленный деревянный мост в тёплом свете фонаря',
-          caption: 'Олимпиада спасена, а мост приведён в порядок!',
+          alt: say("Восстановленный деревянный мост в тёплом свете фонаря"),
+          caption: say("Олимпиада спасена, а мост приведён в порядок!"),
           moodColor: '#059669',
         };
         break;
       default:
         result = {
           src: PREBAKED_SCENES.deskLedger,
-          alt: 'Стол следователя с расписаниями и заметками',
-          caption: 'Анализ печатных документов и переписок',
+          alt: say("Стол следователя с расписаниями и заметками"),
+          caption: say("Анализ печатных документов и переписок"),
           moodColor: '#D97706',
         };
         break;
@@ -117,25 +119,25 @@ export function getStageIllustration(
       case 'resolution':
         result = {
           src: PREBAKED_SCENES.springBridge,
-          alt: 'Каменный родник и ручей в ауле на закате',
-          caption: 'Старый родник аула и водомер у ручья',
+          alt: say("Каменный родник и ручей в ауле на закате"),
+          caption: say("Старый родник аула и водомер у ручья"),
           moodColor: '#0F766E',
         };
         break;
       default:
         result = {
           src: PREBAKED_SCENES.deskLedger,
-          alt: 'Архивные схемы и показания ночного водомера',
-          caption: 'Архивная папка «Б-04» и таблицы расхода воды',
+          alt: say("Архивные схемы и показания ночного водомера"),
+          caption: say("Архивная папка «Б-04» и таблицы расхода воды"),
           moodColor: '#B45309',
         };
         break;
     }
   } else {
     result = {
-      src: generateDynamicSceneSvgUri(caseTitle || 'Новое расследование', stage),
-      alt: `Иллюстрация сцены: ${caseTitle || caseId}`,
-      caption: 'Атмосферная сцена расследования',
+      src: generateDynamicSceneSvgUri(caseTitle || say("Новое расследование"), stage),
+      alt: say("Иллюстрация сцены: {0}", caseTitle || caseId),
+      caption: say("Атмосферная сцена расследования"),
       moodColor: '#0F766E',
     };
   }

@@ -1,3 +1,4 @@
+import { say } from '../data/copy';
 import type {
   CaseData,
   ComparisonChallenge,
@@ -50,7 +51,7 @@ export function verifyFactChallenge(
       skillAwarded: challenge.skill,
       xpEarned: 25,
       hintLevel: 0,
-      feedback: 'Верно, и источник указан правильно.',
+      feedback: say("Верно, и источник указан правильно."),
       explanation: challenge.explanation,
     };
   }
@@ -60,7 +61,7 @@ export function verifyFactChallenge(
       passed: false,
       xpEarned: 0,
       hintLevel: 1,
-      feedback: 'Ответ похож на правду, но в выбранном документе этого нет. Найди, где именно это написано.',
+      feedback: say("Ответ похож на правду, но в выбранном документе этого нет. Найди, где именно это написано."),
     };
   }
 
@@ -94,7 +95,7 @@ export function verifyComparisonChallenge(
       skillAwarded: challenge.skill,
       xpEarned: 35,
       hintLevel: 0,
-      feedback: 'Источники сопоставлены верно!',
+      feedback: say("Источники сопоставлены верно!"),
       explanation: challenge.explanation,
     };
   }
@@ -129,7 +130,7 @@ export function verifyAccusation(
       xpEarned: 0,
       hintLevel: hintIdx + 1,
       message:
-        'Версия не сходится с фактами в документах. Проверь алиби и время в материалах.',
+        say("Версия не сходится с фактами в документах. Проверь алиби и время в материалах."),
       hint: accusation.hints[hintIdx],
     };
   }
@@ -160,6 +161,6 @@ export function verifyAccusation(
     status: 'proven',
     xpEarned: 80,
     hintLevel: 0,
-    message: 'Версия полностью доказана документами!',
+    message: say("Версия полностью доказана документами!"),
   };
 }
