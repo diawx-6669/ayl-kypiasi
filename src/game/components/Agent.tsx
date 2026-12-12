@@ -19,9 +19,7 @@ export const Agent: React.FC<AgentProps> = ({
   soundMuted,
   onRequestHint,
 }) => {
-  const [collapsed, setCollapsed] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 640 : false
-  );
+  const [collapsed, setCollapsed] = useState(true);
 
   const moodAccent = {
     guiding: {

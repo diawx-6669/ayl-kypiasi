@@ -6,7 +6,7 @@ export function StageMark({ index, done }: { index: number; done: boolean }) {
   const Icon = marks[index] ?? BookOpen;
   return done ? (
     <svg className="stage-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" fill="#08675f" />
+      <circle cx="8" cy="8" r="8" fill="#a51a24" />
       <path d="M4 8l3 3 5-6" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" pathLength="1" />
     </svg>
   ) : <Icon size={16} className="stage-mark" aria-hidden="true" />;
@@ -23,7 +23,7 @@ export function Fingerprint() {
         <path pathLength="1" d="M18 44q4-6 4-17a6 6 0 0 1 12 0q0 11 5 17" />
         <path pathLength="1" d="M23 46q5-8 5-20m1 20 2-6 3 6" />
       </g>
-      <path className="print-sweep" d="M5 8h46" stroke="#8cffe1" />
+      <path className="print-sweep" d="M5 8h46" stroke="#ffca73" />
     </svg>
   );
 }
