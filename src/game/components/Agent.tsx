@@ -77,6 +77,7 @@ export const Agent: React.FC<AgentProps> = ({
           playClick(soundMuted);
           setCollapsed((prev) => !prev);
         }}
+        aria-expanded={!collapsed}
         aria-label={collapsed ? 'Открыть подсказку Марал апай' : 'Марал апай — гид игры'}
         className={`pointer-events-auto relative group rounded-full p-1 bg-[#FFFCF5] border-2 ${moodAccent.ring} animate-maral-float ${
           mood === 'celebrating' ? 'animate-maral-glow' : 'shadow-lg shadow-[#18272C]/15'

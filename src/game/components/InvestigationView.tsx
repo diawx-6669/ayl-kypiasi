@@ -1,7 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Award,
   CheckCircle2,
   FileCheck2,
@@ -140,7 +142,6 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
   const activeDoc =
     availableDocs.find((d) => d.id === activeDocId) ||
-    caseData.documents.find((d) => d.id === activeDocId) ||
     availableDocs[0];
 
   const sceneArt = getStageIllustration(caseData.id, stage, caseData.title);
@@ -163,9 +164,24 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
     onAgentFeedback(caseData.maralNarrationByStage[nextStage], 'guiding');
   };
 
+  const readerRef = useRef<HTMLDivElement>(null);
+  const taskRef = useRef<HTMLDivElement>(null);
+  const showReader = stage === 'intro' || stage === 'facts' || stage === 'comparison';
+  const unread = availableDocs.find(doc => !progress.openedDocIds.includes(doc.id));
+  const docIndex = availableDocs.findIndex(doc => doc.id === activeDoc?.id);
+
+  const jumpTo = (target: HTMLDivElement | null) => {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start',
+    });
+  };
+
   const selectDocument = (docId: string) => {
     playPageFlip(saveData.soundMuted);
     setActiveDocId(docId);
+    requestAnimationFrame(() => jumpTo(readerRef.current));
     onUpdateProgress((prev) => ({
       ...prev,
       openedDocIds: Array.from(new Set([...prev.openedDocIds, docId])),
@@ -363,7 +379,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             playClick(saveData.soundMuted);
             onGoToMap();
           }}
-          className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9C7A3] hover:border-[#18272C]/35 text-xs font-semibold text-[#2C454B] cursor-pointer whitespace-nowrap"
+          className="min-h-[40px] hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D9C7A3] hover:border-[#18272C]/35 text-xs font-semibold text-[#2C454B] cursor-pointer whitespace-nowrap"
         >
           <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Карта</span>
@@ -464,13 +480,26 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             </p>
             <p className="text-xs sm:text-base font-medium leading-snug">{sceneArt.caption}</p>
           </div>
-          <span className="text-[11px] sm:text-xs text-white/85 font-mono-tabular">
-            Документов: {progress.openedDocIds.length}/{caseData.documents.length}
-          </span>
         </div>
       </div>
 
-      {/* FRAMER MOTION PAGE-TURN STAGE TRANSITION CONTAINER */}
+      {showReader && activeDoc && (
+        <div className="case-tools">
+          <div aria-live="polite">
+            <strong>Открыто {progress.openedDocIds.length} из {caseData.documents.length}</strong>
+            <div className="case-meter" aria-hidden="true">
+              {caseData.documents.map(doc => (
+                <i key={doc.id} data-open={progress.openedDocIds.includes(doc.id)} />
+              ))}
+            </div>
+          </div>
+          <button type="button" onClick={() => selectDocument((unread ?? activeDoc).id)}>
+            <FileSearch size={17} />
+            {unread ? 'Новый документ' : 'Читать снова'}
+          </button>
+        </div>
+      )}
+
       <div className="relative overflow-x-clip">
         <AnimatePresence mode="wait" custom={pageTurnDir}>
           <motion.div
@@ -513,7 +542,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             />
 
       {/* STAGES 1–3: DOCUMENT VIEWER + COMPACT TASK PANEL */}
-      {(stage === 'intro' || stage === 'facts' || stage === 'comparison') && (
+      {showReader && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Document Shelf & Animated Document Viewer (below task on mobile, left on desktop) */}
           <div className="lg:col-span-7 space-y-3.5 order-2 lg:order-1 lg:max-h-[calc(100dvh-13.5rem)] lg:native-scroll">
@@ -552,23 +581,49 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
             </div>
 
             {activeDoc && (
-              <DocumentViewer
-                doc={activeDoc}
-                highlights={progress.highlights}
-                isArchived={progress.archivedDocIds.includes(activeDoc.id)}
-                fontScale={saveData.fontScale}
-                soundMuted={saveData.soundMuted}
-                onToggleFontScale={onToggleFontScale}
-                onToggleArchive={toggleArchiveDoc}
-                onToggleLineHighlight={toggleHighlight}
-                onGlossary={onGlossary}
-                onSecretTap={onSecretTap}
-              />
+              <div ref={readerRef} tabIndex={-1} className="case-reader">
+                <div className="case-controls">
+                  <button type="button" onClick={() => jumpTo(taskRef.current)}>
+                    <ArrowUp size={16} /> К заданию
+                  </button>
+                  <button type="button" aria-label="Предыдущий документ" disabled={docIndex <= 0}
+                    onClick={() => selectDocument(availableDocs[docIndex - 1].id)}>
+                    <ArrowLeft size={18} />
+                  </button>
+                  <span aria-live="polite">{docIndex + 1} / {availableDocs.length}</span>
+                  <button type="button" aria-label="Следующий документ" disabled={docIndex >= availableDocs.length - 1}
+                    onClick={() => selectDocument(availableDocs[docIndex + 1].id)}>
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+                <DocumentViewer
+                  doc={activeDoc}
+                  highlights={progress.highlights}
+                  isArchived={progress.archivedDocIds.includes(activeDoc.id)}
+                  fontScale={saveData.fontScale}
+                  soundMuted={saveData.soundMuted}
+                  onToggleFontScale={onToggleFontScale}
+                  onToggleArchive={toggleArchiveDoc}
+                  onToggleLineHighlight={toggleHighlight}
+                  onGlossary={onGlossary}
+                  onSecretTap={onSecretTap}
+                />
+                <div className="case-controls case-footer mt-3">
+                  <button type="button" onClick={() => jumpTo(taskRef.current)}>
+                    <ArrowUp size={16} /> К заданию
+                  </button>
+                  {unread && unread.id !== activeDoc.id && (
+                    <button type="button" onClick={() => selectDocument(unread.id)}>
+                      Ещё документ <ArrowRight size={16} />
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
           </div>
 
           {/* Task & Question Panel (shown FIRST on mobile so student immediately knows what to do) */}
-          <div className="lg:col-span-5 space-y-4 order-1 lg:order-2 lg:max-h-[calc(100dvh-13.5rem)] lg:native-scroll">
+          <div ref={taskRef} tabIndex={-1} className="case-task lg:col-span-5 space-y-4 order-1 lg:order-2 lg:max-h-[calc(100dvh-13.5rem)] lg:native-scroll">
             {stage === 'intro' && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}

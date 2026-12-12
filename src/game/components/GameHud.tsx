@@ -101,6 +101,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               return (
                 <button
                   key={id}
+                  aria-current={active ? "page" : undefined}
                   type="button"
                   onClick={() => {
                     playClick(saveData.soundMuted);
@@ -238,6 +239,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           return (
             <button
               key={id}
+              aria-current={active ? "page" : undefined}
               type="button"
               onClick={() => {
                 playClick(saveData.soundMuted);
