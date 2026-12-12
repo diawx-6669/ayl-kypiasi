@@ -1,3 +1,4 @@
+import { SkillIcon } from '../../shared/SkillIcon';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Play, RotateCcw, Globe } from 'lucide-react';
@@ -130,9 +131,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </p>
 
           <ol className="ts3-steps">
-            <li><b>Глаз</b><span>найди факт в документе</span></li>
-            <li><b>Ум</b><span>сверь время и алиби</span></li>
-            <li><b>Чутьё</b><span>докажи двумя уликами</span></li>
+            <li><SkillIcon kind="eye" /><b>Глаз</b><span>найди факт в документе</span></li>
+            <li><SkillIcon kind="compare" /><b>Ум</b><span>сверь время и алиби</span></li>
+            <li><SkillIcon kind="proof" /><b>Чутьё</b><span>докажи двумя уликами</span></li>
           </ol>
 
           <div className="ts3-card">

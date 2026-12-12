@@ -1,0 +1,10 @@
+.skill-icon { display: inline-block; flex: none; vertical-align: middle; }
+@media (prefers-reduced-motion: no-preference) {
+  .skill-icon.is-drawn path { stroke-dasharray: 1; animation: skill-draw .65s ease-out both; }
+  .skill-icon.is-drawn .skill-tick { animation-delay: .32s; }
+  .skill-icon.is-drawn .skill-slide { animation: skill-slide .65s ease-out both; }
+  .skill-icon.is-drawn .skill-pupil { animation: skill-search 1.3s ease-in-out .2s; }
+  @keyframes skill-draw { from { stroke-dashoffset: 1; } }
+  @keyframes skill-slide { from { transform: translate(-5px,-4px); opacity: 0; } }
+  @keyframes skill-search { 25% { transform: translateX(-4px); } 65% { transform: translateX(4px); } }
+}

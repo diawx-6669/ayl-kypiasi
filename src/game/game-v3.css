@@ -445,3 +445,6 @@ button.bg-teal-700:hover { background-color: #22323e !important; }
   .case-task > div.case-brief h2.font-display { font-size: 17px; }
   .clue-trail { width: 40px; }
 }
+.ts3-steps li:has(.skill-icon) { align-items: center; }
+.ts3-steps .skill-icon { width: 21px; height: 21px; color: var(--g-ice); }
+.case-task .skill-icon { margin-right: 4px; }

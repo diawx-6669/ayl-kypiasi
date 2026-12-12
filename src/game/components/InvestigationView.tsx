@@ -1,3 +1,4 @@
+import { SkillIcon } from '../../shared/SkillIcon';
 import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -723,13 +724,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                 {stageFeedback && (
                   <div
-                    className={`rounded-xl p-3 text-xs leading-relaxed mb-4 border ${
+                    role="status" className={`rounded-xl p-3 text-xs leading-relaxed mb-4 border ${
                       stageFeedback.type === 'success'
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                         : 'bg-amber-50 border-amber-200 text-amber-950'
                     }`}
                   >
-                    {stageFeedback.text}
+                    <SkillIcon key={stageFeedback.text} kind={stageFeedback.type === 'success' ? 'proof' : 'hint'} /> {stageFeedback.text}
                   </div>
                 )}
 
@@ -801,13 +802,13 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
 
                   {stageFeedback && (
                     <div
-                      className={`rounded-xl p-3 text-xs leading-relaxed mb-4 border ${
+                      role="status" className={`rounded-xl p-3 text-xs leading-relaxed mb-4 border ${
                         stageFeedback.type === 'success'
                           ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                           : 'bg-amber-50 border-amber-200 text-amber-950'
                       }`}
                     >
-                      {stageFeedback.text}
+                      <SkillIcon key={stageFeedback.text} kind={stageFeedback.type === 'success' ? 'proof' : 'hint'} /> {stageFeedback.text}
                     </div>
                   )}
 
@@ -1010,7 +1011,7 @@ export const InvestigationView: React.FC<InvestigationViewProps> = ({
                   : 'bg-amber-50 border-amber-300 text-amber-950'
               }`}
             >
-              {stageFeedback.text}
+              <SkillIcon key={stageFeedback.text} kind={stageFeedback.type === 'success' ? 'proof' : 'hint'} /> {stageFeedback.text}
             </div>
           )}
 

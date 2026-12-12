@@ -1,3 +1,4 @@
+import { SkillIcon, type Skill } from '../shared/SkillIcon';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -138,7 +139,7 @@ function Hero() {
             Ученик раскрывает дело только одним способом: внимательно читает документы аула и доказывает версию двумя уликами. Работает без интернета.
           </p>
           <div className="hero-cta">
-            <a className="btn btn--red" href="/game">Открыть дело №1</a>
+            <a className="btn btn--red" href="/game/"><SkillIcon kind="folder" /> Открыть дело №1</a>
             <a className="btn btn--ghost" href="#tour">Пройти по аулу ↓</a>
           </div>
         </div>
@@ -146,6 +147,16 @@ function Hero() {
       <div className="scroll-cue" aria-hidden="true"><span /></div>
     </section>
   );
+}
+
+const stopIcons: Skill[] = ['folder', 'eye', 'compare', 'hint'];
+const skills: Skill[] = ['eye', 'compare', 'proof'];
+
+function jumpToStop(index: number) {
+  const tour = ScrollTrigger.getById('village-tour');
+  if (!tour) return;
+  const fraction = (index + 1.5) / (CLUES.length + 1);
+  window.scrollTo({ top: tour.start + fraction * (tour.end - tour.start), behavior: 'instant' });
 }
 
 function Tour({ active }: { active: number }) {
@@ -168,7 +179,10 @@ function Tour({ active }: { active: number }) {
               </div>
               <h3>{c.title}</h3>
               <p>{c.text}</p>
-              <div className="clue-doc">{c.doc}</div>
+              <div className="clue-doc">
+                {active === i && <SkillIcon kind={stopIcons[i]} />}
+                {c.doc}
+              </div>
               <span className="clue-pin" aria-hidden="true" />
             </article>
           ))}
@@ -180,11 +194,15 @@ function Tour({ active }: { active: number }) {
             </p>
           </div>
         </div>
-        <ol className="tour-dots" aria-hidden="true">
+        <nav className="stop-picker" aria-label="Места аула">
           {CLUES.map((c, i) => (
-            <li key={c.n} className={i <= active ? 'on' : ''} />
+            <button type="button" key={c.n} onClick={() => jumpToStop(i)}
+              aria-current={active === i ? 'step' : undefined} aria-label={c.place}>
+              <SkillIcon kind={stopIcons[i]} />
+              <span>{['Школа', 'Остановка', 'Мост', 'Дом'][i]}</span>
+            </button>
           ))}
-        </ol>
+        </nav>
       </div>
       <div className="labels" aria-hidden="true">
         {STOPS.map((s, i) => (
@@ -252,7 +270,7 @@ function How() {
               <img src={s.img} alt="" loading="lazy" width={450} height={450} />
             </div>
             <div className="step-n">0{i + 1}</div>
-            <div className="step-k">«{s.k}»</div>
+            <div className="step-k"><SkillIcon kind={skills[i]} /> «{s.k}»</div>
             <h3>{s.h}</h3>
             <p>{s.p}</p>
           </article>
@@ -560,6 +578,7 @@ export default function App() {
     const ctx = gsap.context(() => {
       const n = CLUES.length;
       ScrollTrigger.create({
+        id: 'village-tour',
         trigger: '.tour',
         start: 'top top',
         end: 'bottom bottom',
